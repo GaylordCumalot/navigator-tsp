@@ -1,12 +1,12 @@
-const CACHE_NAME = 'spb-nav-shell-v5';
+const CACHE_NAME = 'spb-nav-shell-v6';
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
   './icons/apple-touch-icon-180.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-192.png?v=5',
+  './icons/icon-512.png?v=5'
 ];
 
 self.addEventListener('install', (event) => {
