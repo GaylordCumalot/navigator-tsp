@@ -1604,8 +1604,8 @@
             <span class="badge-obj ${objBadgeClass(c.obj)}">${escapeHtml(c.obj)}</span>
           </div>
           <div class="contact-meta">Контактное лицо (ПТО): <strong style="color:var(--text)">${highlight(c.person || '—', q)}</strong></div>
-          <div class="contact-value">Телефон: ${renderPhoneLinks(c.phone, q)} ${c.phone ? `<button class="copy-btn" type="button" data-copy="${escapeHtml(c.phone)}">Копировать</button>` : ''}</div>
-          <div class="contact-value">Email: ${renderEmailLinks(c.email, q)} ${c.email ? `<button class="copy-btn" type="button" data-copy="${escapeHtml(c.email)}">Копировать</button>` : ''}</div>
+          <div class="contact-value">Телефон: ${renderPhoneLinks(c.phone, q)}</div>
+          <div class="contact-value">Email: ${renderEmailLinks(c.email, q)}</div>
           ${c.note ? `<div class="contact-meta">${highlight(c.note, q)}</div>` : ''}
           <div class="contact-actions">
             <button class="btn btn-ghost btn-sm" type="button" data-edit="${escapeHtml(c.id)}">Редактировать</button>
@@ -1630,13 +1630,6 @@
 
       appEl.querySelectorAll('[data-obj]').forEach((btn) => {
         btn.addEventListener('click', () => { contactObjFilter = btn.dataset.obj; render(); });
-      });
-
-      appEl.querySelectorAll('[data-copy]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          await navigator.clipboard.writeText(btn.dataset.copy);
-          showToast('Скопировано в буфер обмена');
-        });
       });
 
       bindContactLinkFallbacks(appEl);
@@ -1691,8 +1684,8 @@
               </div>
             </div>
             <div class="contact-meta">Должность: <strong style="color:var(--text)">${highlight(e.role || '—', q)}</strong></div>
-            <div class="contact-value">Телефон: ${renderPhoneLinks(e.phone, q)} ${e.phone ? `<button class="copy-btn" type="button" data-copy="${escapeHtml(e.phone)}">Копировать</button>` : ''}</div>
-            <div class="contact-value">Email: ${renderEmailLinks(e.email, q)} ${e.email ? `<button class="copy-btn" type="button" data-copy="${escapeHtml(e.email)}">Копировать</button>` : ''}</div>
+            <div class="contact-value">Телефон: ${renderPhoneLinks(e.phone, q)}</div>
+            <div class="contact-value">Email: ${renderEmailLinks(e.email, q)}</div>
             <div class="contact-actions">
               <button class="btn btn-ghost btn-sm" type="button" data-edit-emp="${escapeHtml(e.id)}">Редактировать</button>
               <button class="btn btn-ghost btn-sm" type="button" data-del-emp="${escapeHtml(e.id)}">Удалить</button>
@@ -1727,13 +1720,6 @@
           render();
         });
       }
-
-      appEl.querySelectorAll('[data-copy]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          await navigator.clipboard.writeText(btn.dataset.copy);
-          showToast('Скопировано в буфер обмена');
-        });
-      });
 
       bindContactLinkFallbacks(appEl);
 
