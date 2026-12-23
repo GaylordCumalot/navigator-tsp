@@ -2502,11 +2502,12 @@
     function openTsPopover(anchorEl, ctx) {
       tsActivePop = ctx;
       const pop = document.getElementById('tsPopover');
-      const parsed = parseCellVal(ctx.rawVal, ctx.normHours);
+      const obj = TS_OBJECTS[ctx.objectId];
+      const parsed = parseCellValForObj(ctx.rawVal, ctx.normHours, obj);
       document.getElementById('tsPopTitle').textContent = `${ctx.rowName} · ${ctx.day} (${ctx.shift === 'night' ? 'Ночь' : 'День'})`;
       document.getElementById('tsPopShifts').value = parsed.shifts || '';
       document.getElementById('tsPopHours').value = parsed.hours || '';
-      document.getElementById('tsPopHoursWrap').style.display = ctx.isNamed ? '' : 'none';
+      document.getElementById('tsPopHoursWrap').style.display = (ctx.isNamed || (obj && obj.id === 'office')) ? '' : 'none';
 
       const rect = anchorEl.getBoundingClientRect();
       pop.classList.add('open');
@@ -2532,10 +2533,11 @@
           const norm = Number(row.norm_hours) || TS_OBJECTS[objectId]?.defaultNorm || 8;
           let sumS = 0, sumH = 0;
           const cols = [shLabel, row.org || '', row.name || '', norm];
+          const obj = TS_OBJECTS[objectId];
           for (let d = 1; d <= days; d++) {
             const key = `${row.id}::${sh}::${d}`;
             const raw = payload.cells[key];
-            const p = parseCellVal(raw, norm);
+            const p = parseCellValForObj(raw, norm, obj);
             sumS += p.shifts;
             sumH += p.hours;
             cols.push(p.code || (p.shifts ? String(p.shifts).replace('.', ',') : ''));
@@ -2889,7 +2891,7 @@
       });
     }
 
-    function applyTsCellUpdate(ctx, val) {
+    async function applyTsCellUpdate(ctx, val) {
       const store = loadTsLocal();
       const key = getTsLocalKey(ctx.objectId, ctx.month);
       if (!store[key]) store[key] = { object: TS_OBJECTS[ctx.objectId], roster: [], cells: {}, source: 'local' };
@@ -2897,6 +2899,9 @@
       if (val === '' || val === null || val === undefined) delete store[key].cells[cellKey];
       else store[key].cells[cellKey] = val;
       saveTsLocal(store);
+      if (tsCache[key]) {
+        tsCache[key].cells = Object.assign({}, store[key].cells);
+      }
       closeTsPopover();
       render();
       const nextCells = {};
@@ -2940,11 +2945,35 @@
     document.getElementById('tsPopCancel').addEventListener('click', closeTsPopover);
     document.getElementById('tsPopSave').addEventListener('click', () => {
       if (!tsActivePop) return;
-      const sRaw = document.getElementById('tsPopShifts').value.trim();
-      const hRaw = document.getElementById('tsPopHours').value.trim();
-      if (!sRaw && !hRaw) applyTsCellUpdate(tsActivePop, '');
-      else if (tsActivePop.isNamed && hRaw) applyTsCellUpdate(tsActivePop, { h: parseFloat(hRaw), s: parseFloat(sRaw) });
-      else applyTsCellUpdate(tsActivePop, parseFloat(sRaw));
+      const sRaw = document.getElementById('tsPopShifts').value.trim().replace(',', '.');
+      const hRaw = document.getElementById('tsPopHours').value.trim().replace(',', '.');
+      const sNum = sRaw === '' ? NaN : parseFloat(sRaw);
+      const hNum = hRaw === '' ? NaN : parseFloat(hRaw);
+      if (!sRaw && !hRaw) {
+        applyTsCellUpdate(tsActivePop, '');
+        return;
+      }
+      if (tsActivePop.objectId === 'office') {
+        const hoursVal = !Number.isNaN(hNum) ? hNum : (!Number.isNaN(sNum) ? sNum * tsActivePop.normHours : NaN);
+        if (!Number.isFinite(hoursVal) || hoursVal < 0) {
+          showToast('Введите корректное число часов');
+          return;
+        }
+        applyTsCellUpdate(tsActivePop, hoursVal);
+        return;
+      }
+      if (tsActivePop.isNamed && !Number.isNaN(hNum) && Number.isFinite(hNum)) {
+        const shiftsVal = !Number.isNaN(sNum) && Number.isFinite(sNum)
+          ? sNum
+          : (tsActivePop.normHours ? +(hNum / tsActivePop.normHours).toFixed(2) : 0);
+        applyTsCellUpdate(tsActivePop, { h: hNum, s: shiftsVal });
+        return;
+      }
+      if (!Number.isFinite(sNum) || sNum < 0) {
+        showToast('Введите корректное число смен');
+        return;
+      }
+      applyTsCellUpdate(tsActivePop, sNum);
     });
     document.querySelectorAll('[data-ts-quick]').forEach((btn) => {
       btn.addEventListener('click', () => {
