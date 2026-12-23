@@ -1345,7 +1345,7 @@
         layout: 'tiles',
         items: [
           { title: 'УЛК ГМТУ', route: '/timesheets/gmtu', icon: 'calendarCheck' },
-          { title: 'СПбГАСУ', route: '/timesheets/gasu', icon: 'calendarCheck' },
+          { title: 'УСК ГАСУ', route: '/timesheets/gasu', icon: 'calendarCheck' },
           { title: 'Офис ОП СПб', route: '/timesheets/office', icon: 'users' }
         ]
       }
@@ -2253,7 +2253,7 @@
       },
       gasu: {
         id: 'gasu',
-        title: 'СПбГАСУ',
+        title: 'УСК ГАСУ',
         subtitle: 'г. Санкт-Петербург, наб. р. Фонтанка, д. 123/5, литера А',
         hasNight: true,
         defaultNorm: 11,
@@ -2354,12 +2354,28 @@
           const data = await res.json();
           if (data && data.ok) {
             const rosterRaw = Array.isArray(data.roster) ? data.roster : [];
-            const roster = rosterRaw.map((r) => ({
-              ...r,
-              org: r.group_name || r.org || '',
-              category: r.group_type || r.category || (objectId === 'office' ? 'office' : 'workers'),
-              shift: r.shift || 'day'
-            }));
+            const dismissedNames = new Set(
+              (employees || [])
+                .filter((e) => String(e.status || '').toLowerCase() === 'уволен')
+                .map((e) => String(e.name || '').trim().toLowerCase())
+            );
+            const seenRosterKeys = new Set();
+            const roster = rosterRaw
+              .map((r) => ({
+                ...r,
+                org: r.group_name || r.org || '',
+                category: r.group_type || r.category || (objectId === 'office' ? 'office' : 'workers'),
+                shift: r.shift || 'day'
+              }))
+              .filter((r) => {
+                if (r.active === false || String(r.status || '').toLowerCase() === 'archived') return false;
+                const normName = String(r.name || '').trim().toLowerCase();
+                if (objectId === 'gasu' && dismissedNames.has(normName)) return false;
+                const dedupKey = `${r.shift}::${String(r.org || '').trim().toLowerCase()}::${normName}`;
+                if (seenRosterKeys.has(dedupKey)) return false;
+                seenRosterKeys.add(dedupKey);
+                return true;
+              });
             const cellsMap = {};
             const notesMap = {};
             if (data.cells && typeof data.cells === 'object' && !Array.isArray(data.cells)) {
@@ -2559,8 +2575,8 @@
           const norm = Number(row.norm_hours) || obj.defaultNorm;
           let rowHas = false;
           for (let d = 1; d <= days; d++) {
-            const p = parseCellVal(payload.cells[`${row.id}::${sh}::${d}`], norm);
-            if (p.shifts > 0) { totalShifts += p.shifts; totalHours += p.hours; rowHas = true; }
+            const p = parseCellValForObj(payload.cells[`${row.id}::${sh}::${d}`], norm, obj);
+            if (p.shifts > 0 || p.hours > 0) { totalShifts += p.shifts; totalHours += p.hours; rowHas = true; }
             if (p.code) specialCount++;
           }
           if (rowHas) activeRowSet.add(row.id);
@@ -2673,10 +2689,10 @@
             let d = 1;
             while (d <= days) {
               const raw = payload.cells[`${row.id}::${sh}::${d}`];
-              const p = parseCellVal(raw, norm);
+              const p = parseCellValForObj(raw, norm, obj);
               if (p.code === 'V' || p.code === 'S') {
                 let end = d;
-                while (end + 1 <= days && parseCellVal(payload.cells[`${row.id}::${sh}::${end + 1}`], norm).code === p.code) end++;
+                while (end + 1 <= days && parseCellValForObj(payload.cells[`${row.id}::${sh}::${end + 1}`], norm, obj).code === p.code) end++;
                 const span = end - d + 1;
                 const bandCls = p.code === 'V' ? 'cell-band-vac' : 'cell-band-sick';
                 const label = p.code === 'V' ? 'Отпуск' : 'Больничный';
@@ -2862,11 +2878,31 @@
       saveTsLocal(store);
       closeTsPopover();
       render();
+      const nextCells = {};
+      Object.entries(store[key].cells || {}).forEach(([k, v]) => {
+        const parts = k.split('::');
+        if (parts[0] === ctx.rowId && parts[1] === ctx.shift) {
+          nextCells[parts[2]] = v;
+        }
+      });
       postToServiceSheet({
         action: 'saveTimesheetCells',
         object_id: ctx.objectId,
         month: ctx.month,
-        updates: [{ row_id: ctx.rowId, shift: ctx.shift, day: ctx.day, value: val }]
+        row_id: ctx.rowId,
+        shift: ctx.shift,
+        updates: [{ row_id: ctx.rowId, shift: ctx.shift, day: ctx.day, value: val }],
+        record: {
+          object_id: ctx.objectId,
+          month: ctx.month,
+          shift: ctx.shift,
+          row_id: ctx.rowId,
+          cells: nextCells,
+          notes: {},
+          status: 'active',
+          updated: new Date().toISOString(),
+          updated_by: (currentSession && currentSession.user && currentSession.user.name) || 'web'
+        }
       });
     }
 
