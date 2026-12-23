@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Навигатор ОП СПб ООО «ТСП»</title>
+  <meta name="description" content="Единый навигатор по Google Таблицам ОП СПб, УСК ГАСУ и УЛК ГМТУ.">
+  <meta name="theme-color" content="#00465A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Навигатор ОП СПб">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='48 32 302 322'%3E%3Cpolygon fill='%2300465A' points='62,235.5 112,208.7 199,255.4 286,208.7 336,235.5 199,309'/%3E%3Cpolygon fill='%23539CBC' points='62,235.5 199,309 199,339.5 62,266'/%3E%3Cpolygon fill='%23217894' points='199,309 336,235.5 336,266 199,339.5'/%3E%3Cpolygon fill='%23F48221' points='152,231.8 199,206.6 246,231.8 199,257'/%3E%3Cpolygon fill='%23FDAF17' points='152,231.8 199,257 199,273.5 152,248.3'/%3E%3Cpolygon fill='%23F7941D' points='199,257 246,231.8 246,248.3 199,273.5'/%3E%3Cpolygon fill='%2300465A' points='62,155.5 112,128.7 199,175.4 286,128.7 336,155.5 199,229'/%3E%3Cpolygon fill='%23539CBC' points='62,155.5 199,229 199,259.5 62,186'/%3E%3Cpolygon fill='%23217894' points='199,229 336,155.5 336,186 199,259.5'/%3E%3Cpolygon fill='%23F48221' points='152,151.8 199,126.6 246,151.8 199,177'/%3E%3Cpolygon fill='%23FDAF17' points='152,151.8 199,177 199,193.5 152,168.3'/%3E%3Cpolygon fill='%23F7941D' points='199,177 246,151.8 246,168.3 199,193.5'/%3E%3Cpolygon fill='%2300465A' points='62,75.5 94,58.3 199,114.6 304,58.3 336,75.5 199,149'/%3E%3Cpolygon fill='%23539CBC' points='62,75.5 199,149 199,179.5 62,106'/%3E%3Cpolygon fill='%23217894' points='199,149 336,75.5 336,106 199,179.5'/%3E%3Cpolygon fill='%23F48221' points='152,71.8 199,46.6 246,71.8 199,97'/%3E%3Cpolygon fill='%23FDAF17' points='152,71.8 199,97 199,113.5 152,88.3'/%3E%3Cpolygon fill='%23F7941D' points='199,97 246,71.8 246,88.3 199,113.5'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #F3F6F8;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F4F7;
+      --border: #DCE4EA;
+      --border-strong: #C5D2DC;
+      --text: #0E2A35;
+      --text-muted: #5A717D;
+      --text-disabled: #8A9CA6;
+      --teal-dark: #00465A;
+      --teal-mid: #217894;
+      --teal-light: #539CBC;
+      --orange: #F48221;
+      --orange-soft: #FFF4EB;
+      --shadow-card: 0 2px 10px rgba(0, 42, 58, 0.05);
+      --shadow-tile-hover: 0 4px 12px rgba(0, 70, 90, 0.08);
+      --radius-card: 16px;
+      --radius-tile: 12px;
+      --radius-input: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 1px 4px rgba(0, 42, 58, 0.03);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--teal-dark);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .brand-logo { width: 38px; height: 38px; display: block; flex-shrink: 0; }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--teal-dark);
+      white-space: nowrap;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .back-btn:hover { background: var(--surface-muted); border-color: var(--teal-mid); }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      justify-content: flex-end;
+      max-width: 780px;
+    }
+
+    .search-wrap { position: relative; width: 100%; max-width: 340px; }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 42px;
+      padding: 0 38px 0 42px;
+      border-radius: var(--radius-input);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 14.5px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-input:focus {
+      background: var(--surface);
+      border-color: var(--teal-mid);
+      box-shadow: 0 0 0 3px rgba(33, 120, 148, 0.12);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+    .search-clear.visible { display: flex; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-input);
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary { background: var(--teal-dark); color: #FFFFFF; }
+    .btn-primary:hover { background: #003544; }
+    .btn-orange { background: var(--orange); color: #FFFFFF; }
+    .btn-orange:hover { background: #DF7216; }
+    .btn-ghost { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+    .btn-ghost:hover { background: var(--surface-muted); }
+    .btn-sm { height: 34px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
+
+    .pill-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill.active { background: var(--teal-dark); border-color: var(--teal-dark); color: #FFFFFF; }
+
+    /* Mobile Tabs */
+    .mobile-tabs {
+      display: none;
+      gap: 8px;
+      padding: 12px 16px 0;
+      overflow-x: auto;
+    }
+    .mobile-tab {
+      flex: 1 0 auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mobile-tab.active { background: var(--teal-dark); border-color: var(--teal-dark); color: #FFFFFF; }
+
+    .container { max-width: 1520px; margin: 0 auto; padding: 24px 28px 40px; }
+
+    /* Navigator Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .card-header svg { width: 22px; height: 22px; flex-shrink: 0; }
+    .card-header.teal-dark { background: var(--teal-dark); }
+    .card-header.teal-mid  { background: var(--teal-mid); }
+    .card-header.orange    { background: var(--orange); }
+
+    .card-body { padding: 12px 16px 16px; display: flex; flex-direction: column; flex: 1; }
+    .list-compact { display: flex; flex-direction: column; }
+
+    .row-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 10px;
+      min-height: 44px;
+      border-bottom: 1px solid #EDF2F5;
+      text-decoration: none;
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+    .row-link:last-child { border-bottom: none; }
+    .row-link:hover { background: #F4F8FA; color: var(--teal-dark); }
+
+    .list-tiles { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
+    .tile-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 15px 16px;
+      min-height: 58px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-tile);
+      background: var(--surface);
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .tile-link:hover { border-color: var(--border-strong); box-shadow: var(--shadow-tile-hover); background: #FAFCFD; transform: translateY(-1px); }
+    .tile-link.disabled { background: var(--surface-muted); border-color: #E2E8ED; color: var(--text-disabled); pointer-events: none; }
+
+    .item-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .item-icon { width: 20px; height: 20px; flex-shrink: 0; color: #2B4552; }
+    .tile-link.disabled .item-icon { color: var(--text-disabled); }
+    .item-title { font-size: 14.5px; line-height: 1.35; overflow-wrap: anywhere; }
+    .ext-icon { width: 17px; height: 17px; flex-shrink: 0; color: #6B828E; }
+
+    .badge-muted {
+      font-size: 12px;
+      font-weight: 600;
+      color: #71848F;
+      background: #E4EAF0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-obj {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-obj.gasu { background: #E3F1F5; color: var(--teal-dark); }
+    .badge-obj.gmtu { background: var(--orange-soft); color: #B85A08; }
+    .badge-obj.spb  { background: #EAF0F4; color: #2B4552; }
+
+    mark.hl { background: #FFE2B8; color: var(--text); border-radius: 3px; padding: 0 2px; }
+
+    /* Birthdays Page (Variant 1) */
+    .bday-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .bday-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding: 8px 4px 16px;
+    }
+
+    .month-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 112px;
+    }
+    .month-box:hover { border-color: var(--teal-mid); }
+    .month-box.active { border-color: var(--teal-dark); box-shadow: 0 0 0 2px rgba(0, 70, 90, 0.12); }
+    .month-box.has-bday { border-color: #F6BE8E; background: #FFFBF6; }
+
+    .month-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-weight: 700; font-size: 13.5px; }
+    .month-num { font-size: 11.5px; color: var(--text-muted); background: var(--surface-muted); padding: 2px 7px; border-radius: 999px; }
+    .month-entry { font-size: 12px; color: var(--text-muted); line-height: 1.4; margin-top: 3px; }
+
+    .upcoming-list { display: flex; flex-direction: column; gap: 12px; padding: 8px 4px; }
+    .upcoming-card {
+      border: 1px solid #F6BE8E;
+      border-left: 4px solid var(--orange);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #FFFDF9;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .upcoming-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      background: var(--orange);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .upcoming-name { font-size: 15px; font-weight: 700; color: var(--text); }
+    .upcoming-role { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    .emp-list { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px; }
+    .emp-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 6px;
+      border-bottom: 1px solid #EDF2F5;
+      font-size: 13.5px;
+    }
+    .emp-row:last-child { border-bottom: none; }
+
+    /* Contacts Page (Variant 1) */
+    .contacts-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .contacts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .contact-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .contact-org { font-size: 16.5px; font-weight: 700; color: var(--text); }
+    .contact-meta { font-size: 13.5px; color: var(--text-muted); }
+    .contact-value { font-size: 14px; color: var(--text); font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+    .copy-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { color: var(--teal-dark); border-color: var(--teal-mid); }
+    .contact-actions { display: flex; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid #EDF2F5; }
+
+    /* Slide-over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(14, 42, 53, 0.35);
+      z-index: 100;
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      height: 100%;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: -8px 0 28px rgba(0, 42, 58, 0.16);
+      overflow-y: auto;
+    }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; }
+    .drawer-title { font-size: 18px; font-weight: 700; color: var(--teal-dark); }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+    }
+    .drawer-footer { margin-top: auto; display: flex; gap: 10px; justify-content: flex-end; padding-top: 12px; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 200;
+      background: var(--teal-dark);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 6px 18px rgba(0, 42, 58, 0.22);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .empty-state { display: none; text-align: center; padding: 48px 20px; color: var(--text-muted); font-size: 16px; }
+    .empty-state.visible { display: block; }
+
+    @media (max-width: 1099px) {
+      .bday-grid { grid-template-columns: 1fr; }
+      .months-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 1099px) and (min-width: 700px) {
+      .grid { grid-template-columns: 1.15fr 1fr; align-items: start; }
+      .card[data-group="common"] { grid-row: span 2; }
+    }
+    @media (max-width: 699px) {
+      .topbar { padding: 12px 16px; flex-wrap: wrap; }
+      .topbar-actions { max-width: 100%; flex-wrap: wrap; justify-content: stretch; }
+      .search-wrap { max-width: 100%; }
+      .brand-title { font-size: 17px; }
+      .mobile-tabs { display: flex; }
+      .container { padding: 14px 16px 28px; }
+      .grid, .contacts-grid { grid-template-columns: 1fr; }
+      .months-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row-link { min-height: 48px; }
+      .tile-link { min-height: 54px; }
+    }
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--bg);
+    }
+    .auth-gate.visible { display: flex; }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 28px 24px;
+      text-align: center;
+    }
+    .auth-logo { width: 56px; height: 56px; margin: 0 auto 12px; display: block; }
+    .auth-title { margin: 0 0 8px; font-size: 20px; color: var(--teal-dark); }
+    .auth-text { margin: 0 0 18px; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+    .auth-error {
+      margin: 0 0 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--orange-soft);
+      border: 1px solid #F7C89E;
+      color: #8A4306;
+      font-size: 13px;
+      display: none;
+    }
+    .auth-error.visible { display: block; }
+    .auth-user { margin: 0 0 16px; font-size: 15px; font-weight: 600; color: var(--text); }
+    .auth-form { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; text-align: left; }
+    .auth-form input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+    }
+    .auth-form input:focus { outline: none; border-color: var(--teal-mid); }
+    .auth-hint { margin-top: 14px; font-size: 12px; color: var(--text-disabled); }
+    .app-locked .topbar, .app-locked .mobile-tabs, .app-locked .container, .app-locked .empty-state { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" id="brandHome" href="#/navigator" aria-label="ОП СПб — Навигатор таблиц">
+        <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="48 32 302 322" role="img" aria-label="Логотип компании">
+          <g>
+            <polygon fill="#00465A" points="62,235.5 112,208.7 199,255.4 286,208.7 336,235.5 199,309"/>
+            <polygon fill="#539CBC" points="62,235.5 199,309 199,339.5 62,266"/>
+            <polygon fill="#217894" points="199,309 336,235.5 336,266 199,339.5"/>
+          </g>
+          <g>
+            <polygon fill="#F48221" points="152,231.8 199,206.6 246,231.8 199,257"/>
+            <polygon fill="#FDAF17" points="152,231.8 199,257 199,273.5 152,248.3"/>
+            <polygon fill="#F7941D" points="199,257 246,231.8 246,248.3 199,273.5"/>
+          </g>
+          <g>
+            <polygon fill="#00465A" points="62,155.5 112,128.7 199,175.4 286,128.7 336,155.5 199,229"/>
+            <polygon fill="#539CBC" points="62,155.5 199,229 199,259.5 62,186"/>
+            <polygon fill="#217894" points="199,229 336,155.5 336,186 199,259.5"/>
+          </g>
+          <g>
+            <polygon fill="#F48221" points="152,151.8 199,126.6 246,151.8 199,177"/>
+            <polygon fill="#FDAF17" points="152,151.8 199,177 199,193.5 152,168.3"/>
+            <polygon fill="#F7941D" points="199,177 246,151.8 246,168.3 199,193.5"/>
+          </g>
+          <g>
+            <polygon fill="#00465A" points="62,75.5 94,58.3 199,114.6 304,58.3 336,75.5 199,149"/>
+            <polygon fill="#539CBC" points="62,75.5 199,149 199,179.5 62,106"/>
+            <polygon fill="#217894" points="199,149 336,75.5 336,106 199,179.5"/>
+          </g>
+          <g>
+            <polygon fill="#F48221" points="152,71.8 199,46.6 246,71.8 199,97"/>
+            <polygon fill="#FDAF17" points="152,71.8 199,97 199,113.5 152,88.3"/>
+            <polygon fill="#F7941D" points="199,97 246,71.8 246,88.3 199,113.5"/>
+          </g>
+        </svg>
+        <span class="brand-title" id="pageTitle">Навигатор ОП СПб ООО «ТСП»</span>
+      </a>
+      <button class="back-btn" id="backBtn" type="button" style="display:none;">← Навигатор</button>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input id="searchInput" class="search-input" type="search" placeholder="Поиск... (/ или Ctrl+K)" autocomplete="off" aria-label="Поиск">
+        <button id="searchClear" class="search-clear" type="button" aria-label="Очистить поиск">&times;</button>
+      </div>
+      <div id="headerExtraActions"></div>
+    </div>
+  </header>
+
+  <nav class="mobile-tabs" id="mobileTabs" aria-label="Фильтр по объектам">
+    <button class="mobile-tab active" type="button" data-filter="all">Все</button>
+    <button class="mobile-tab" type="button" data-filter="common">Общее</button>
+    <button class="mobile-tab" type="button" data-filter="gasu">УСК ГАСУ</button>
+    <button class="mobile-tab" type="button" data-filter="gmtu">УЛК ГМТУ</button>
+  </nav>
+
+  <main class="container" id="app"></main>
+  <div id="emptyState" class="empty-state">Ничего не найдено по запросу.</div>
+
+  <!-- Slide-over Drawer: Добавление / редактирование подрядчика -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true">
+    <form class="drawer" id="contactForm">
+      <div class="drawer-head">
+        <h2 class="drawer-title" id="drawerTitle">Новая подрядная организация</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeDrawerBtn">Закрыть</button>
+      </div>
+      <input type="hidden" id="contactId">
+      <div class="field">
+        <label for="contactOrg">Организация *</label>
+        <input id="contactOrg" type="text" required placeholder="ООО «Альфа Строй»">
+      </div>
+      <div class="field">
+        <label for="contactObj">Объект *</label>
+        <select id="contactObj" required>
+          <option value="ГАСУ">ГАСУ</option>
+          <option value="ГМТУ">ГМТУ</option>
+          <option value="ОП СПб">ОП СПб</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="contactPerson">Контактное лицо (ПТО)</label>
+        <input id="contactPerson" type="text" placeholder="ФИО сотрудника">
+      </div>
+      <div class="field">
+        <label for="contactPhone">Телефон</label>
+        <input id="contactPhone" type="tel" placeholder="+7 (911) 123-45-67">
+      </div>
+      <div class="field">
+        <label for="contactEmail">Email</label>
+        <input id="contactEmail" type="email" placeholder="name@company.ru">
+      </div>
+      <div class="field">
+        <label for="contactNote">Примечание</label>
+        <textarea id="contactNote" rows="2" placeholder="Раздел / работы / график ИД"></textarea>
+      </div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-ghost" id="cancelDrawerBtn">Отмена</button>
+        <button type="submit" class="btn btn-orange">Сохранить</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="auth-gate" id="authGate" aria-live="polite">
+    <div class="auth-card">
+      <svg class="auth-logo" xmlns="http://www.w3.org/2000/svg" viewBox="48 32 302 322" role="img" aria-label="Логотип компании">
+        <g>
+          <polygon fill="#00465A" points="62,235.5 112,208.7 199,255.4 286,208.7 336,235.5 199,309"/>
+          <polygon fill="#539CBC" points="62,235.5 199,309 199,339.5 62,266"/>
+          <polygon fill="#217894" points="199,309 336,235.5 336,266 199,339.5"/>
+        </g>
+        <g>
+          <polygon fill="#F48221" points="152,231.8 199,206.6 246,231.8 199,257"/>
+          <polygon fill="#FDAF17" points="152,231.8 199,257 199,273.5 152,248.3"/>
+          <polygon fill="#F7941D" points="199,257 246,231.8 246,248.3 199,273.5"/>
+        </g>
+        <g>
+          <polygon fill="#00465A" points="62,155.5 112,128.7 199,175.4 286,128.7 336,155.5 199,229"/>
+          <polygon fill="#539CBC" points="62,155.5 199,229 199,259.5 62,186"/>
+          <polygon fill="#217894" points="199,229 336,155.5 336,186 199,259.5"/>
+        </g>
+        <g>
+          <polygon fill="#F48221" points="152,151.8 199,126.6 246,151.8 199,177"/>
+          <polygon fill="#FDAF17" points="152,151.8 199,177 199,193.5 152,168.3"/>
+          <polygon fill="#F7941D" points="199,177 246,151.8 246,168.3 199,193.5"/>
+        </g>
+        <g>
+          <polygon fill="#00465A" points="62,75.5 94,58.3 199,114.6 304,58.3 336,75.5 199,149"/>
+          <polygon fill="#539CBC" points="62,75.5 199,149 199,179.5 62,106"/>
+          <polygon fill="#217894" points="199,149 336,75.5 336,106 199,179.5"/>
+        </g>
+        <g>
+          <polygon fill="#F48221" points="152,71.8 199,46.6 246,71.8 199,97"/>
+          <polygon fill="#FDAF17" points="152,71.8 199,97 199,113.5 152,88.3"/>
+          <polygon fill="#F7941D" points="199,97 246,71.8 246,88.3 199,113.5"/>
+        </g>
+      </svg>
+      <h1 class="auth-title" id="authTitle">Навигатор ОП СПб ООО «ТСП»</h1>
+      <p class="auth-text" id="authText">Доступ открыт только по именной ссылке сотрудника, выданной инженером ПТО.</p>
+      <div class="auth-error" id="authError"></div>
+      <div class="auth-user" id="authUser" style="display:none;"></div>
+      <button type="button" class="btn btn-orange" id="authActivateBtn" style="display:none; width:100%;">Активировать доступ на этом устройстве</button>
+      <form class="auth-form" id="authManualForm">
+        <input id="authInviteInput" type="text" placeholder="Вставьте именную ссылку или код inv_..." autocomplete="off">
+        <button type="submit" class="btn btn-primary">Войти по приглашению</button>
+      </form>
+      <div class="auth-hint">Используется та же система доступов, что и в мобильном «Подручном ПТО».</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /**
+     * КОНФИГУРАЦИЯ СЕРВИСНОЙ БАЗЫ И АВТОРИЗАЦИИ (Google Apps Script Web App)
+     * authEndpoint: Web App «Подручный ПТО» (общий файл mobile_access.json на Google Drive)
+     * endpoint: вставьте URL развёрнутого Web App из gas/Code.js после публикации
+     */
+    const API_CONFIG = {
+      endpoint: 'https://script.google.com/macros/s/AKfycbw9ZwgDF0ivRyiGiixpgZQuFjBM2DjnKkAGKMFyfA6ZgP8r1Wxs7zQpA-kPO_z4Gveb/exec',
+      authEndpoint: 'https://script.google.com/macros/s/AKfycbwHPNjbmfZB8_RN9EpW52bStB3YPcaHUPGuWHJ0_Q_kLNaWUTro_h6XEGcrDYp-GwYqsg/exec',
+      authRequired: true
+    };
+
+    const STORAGE_KEYS = {
+      session: 'spb_nav_session_v1',
+      contacts: 'spb_nav_contacts_v1',
+      birthdays: 'spb_nav_birthdays_v1',
+      lastNotify: 'lastBirthdayNotify',
+      notifyEnabled: 'spb_nav_notify_enabled_v1'
+    };
+
+    // Намеренно пусто: для безопасной публикации на GitHub Pages реальные контакты и ДР грузятся только после авторизации
+    const DEFAULT_CONTACTS = [];
+    const DEFAULT_BIRTHDAYS = [];
+
+    const NAV_DATA = [
+      {
+        id: 'common',
+        title: 'Общее ОП СПб',
+        headerClass: 'teal-dark',
+        headerIcon: 'docs',
+        layout: 'compact',
+        items: [
+          { title: 'Согласование проектной/рабочей документации', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=1637451495#gid=1637451495', icon: 'fileText' },
+          { title: 'Списки и приказы подрядчиков', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=1091282463#gid=1091282463', icon: 'clipboard' },
+          { title: 'Состояние исполнительной документации (ГАСУ)', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=1548892795#gid=1548892795', icon: 'folderCheck' },
+          { title: 'Состояние исполнительной документации (ГМТУ)', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=1926439142#gid=1926439142', icon: 'folderCheck' },
+          { title: 'Контакты подрядчиков', route: '/contacts', icon: 'phone' },
+          { title: 'Список сотрудников ОП СПб', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=796054497#gid=796054497', icon: 'users' },
+          { title: 'Дни рождения ОП СПб', route: '/birthdays', icon: 'calendar' },
+          { title: 'Табель ОП СПб', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=1665219390#gid=1665219390', icon: 'calendar' },
+          { title: 'График отпусков ОП СПб', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=1922067111#gid=1922067111', icon: 'calendarCheck' },
+          { title: 'Протокол внутреннего совещания ОП СПб', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=2030023972#gid=2030023972', icon: 'notebook' },
+          { title: 'Охрана труда ОП СПб', url: 'https://docs.google.com/spreadsheets/d/1lhYIeAtCRHD5svN5lCdE5rEk-TDM65xOptXWXRckaZk/edit?usp=drivesdk', icon: 'shield' }
+        ]
+      },
+      {
+        id: 'gasu',
+        title: 'УСК ГАСУ',
+        headerClass: 'teal-mid',
+        headerIcon: 'building',
+        layout: 'tiles',
+        items: [
+          { title: 'Реестр исполнительной документации', url: 'https://docs.google.com/spreadsheets/d/1TSZpRszQ5IY6_5lXlAPfTt4pbi3fGeLD5yFj54A6wQs/edit?gid=226588591#gid=226588591', icon: 'folderCheck' },
+          { title: 'Реестр заводской документации', url: 'https://docs.google.com/spreadsheets/d/1UaV-4xO2czr041Fz03tSzq423GbsiZp09xSFwesToeM/edit?gid=0#gid=0', icon: 'factory' },
+          { title: 'Сводная ведомость объемов', url: 'https://docs.google.com/spreadsheets/d/1M1iaAXOi4Chti5YBc2MUvs727a85e9lQIM1Aq9COFJI/edit?gid=2005338082#gid=2005338082', icon: 'table' }
+        ]
+      },
+      {
+        id: 'gmtu',
+        title: 'УЛК ГМТУ',
+        headerClass: 'orange',
+        headerIcon: 'building',
+        layout: 'tiles',
+        items: [
+          { title: 'Реестр исполнительной документации', url: 'https://docs.google.com/spreadsheets/d/16_Uk_ymRFx5P0d6oAWU_LrvH6_1F6XQQ5VR7WJNYf5E/edit?gid=1135156830#gid=1135156830', icon: 'folderCheck' },
+          { title: 'Реестр заводской документации', url: 'https://docs.google.com/spreadsheets/d/1ig2sqOC0_ArllQKCsnjdVGvMYRFgqG0atlzVwWVUyNI/edit?gid=0#gid=0', icon: 'factory' },
+          { title: 'Сводная ведомость объемов', url: null, icon: 'table' }
+        ]
+      }
+    ];
+
+    const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+    const ICONS = {
+      docs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>',
+      building: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/></svg>',
+      fileText: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>',
+      clipboard: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>',
+      folderCheck: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9l-2-2H4a2 2 0 0 0-2 2v14z"/><path d="m9 13 2 2 4-4"/></svg>',
+      factory: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 20h20V8l-7 5V8l-7 5V4H2z"/></svg>',
+      table: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
+      phone: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5l2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+      users: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>',
+      calendar: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+      calendarCheck: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M9 16l2 2 4-4"/></svg>',
+      notebook: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15z"/></svg>',
+      shield: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+      ext: '<svg class="ext-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>'
+    };
+
+    const appEl = document.getElementById('app');
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    const emptyState = document.getElementById('emptyState');
+    const backBtn = document.getElementById('backBtn');
+    const pageTitle = document.getElementById('pageTitle');
+    const mobileTabs = document.getElementById('mobileTabs');
+    const headerExtraActions = document.getElementById('headerExtraActions');
+
+    let activeNavFilter = 'all';
+    let contactObjFilter = 'ALL';
+    let selectedMonth = null;
+
+    function loadList(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return structuredClone(fallback);
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : structuredClone(fallback);
+      } catch {
+        return structuredClone(fallback);
+      }
+    }
+
+    let contacts = loadList(STORAGE_KEYS.contacts, DEFAULT_CONTACTS);
+    let birthdays = loadList(STORAGE_KEYS.birthdays, DEFAULT_BIRTHDAYS);
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEYS.contacts, JSON.stringify(contacts));
+      localStorage.setItem(STORAGE_KEYS.birthdays, JSON.stringify(birthdays));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function highlight(text, q) {
+      if (!q) return escapeHtml(text);
+      const safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return escapeHtml(text).replace(new RegExp(`(${safe})`, 'ig'), '<mark class="hl">$1</mark>');
+    }
+
+    function getRoute() {
+      const h = location.hash || '#/navigator';
+      if (h.startsWith('#/contacts')) return '/contacts';
+      if (h.startsWith('#/birthdays')) return '/birthdays';
+      return '/navigator';
+    }
+
+    function navigate(route) {
+      location.hash = '#' + route;
+    }
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.session);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.token) ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+
+    let currentSession = loadSession();
+    let pendingInviteCode = '';
+
+    function saveSession(session) {
+      currentSession = session;
+      if (session) localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+      else localStorage.removeItem(STORAGE_KEYS.session);
+    }
+
+    function clearSessionAndLock(message = '') {
+      saveSession(null);
+      localStorage.removeItem(STORAGE_KEYS.contacts);
+      localStorage.removeItem(STORAGE_KEYS.birthdays);
+      contacts = [];
+      birthdays = [];
+      showAuthGate(message);
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('authError');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.classList.toggle('visible', Boolean(msg));
+    }
+
+    function showAuthGate(errorMsg = '') {
+      document.body.classList.add('app-locked');
+      document.getElementById('authGate').classList.add('visible');
+      document.getElementById('authActivateBtn').style.display = 'none';
+      document.getElementById('authUser').style.display = 'none';
+      document.getElementById('authManualForm').style.display = 'flex';
+      showAuthError(errorMsg);
+    }
+
+    function hideAuthGate() {
+      document.body.classList.remove('app-locked');
+      document.getElementById('authGate').classList.remove('visible');
+      showAuthError('');
+    }
+
+    function extractInviteCode(raw) {
+      const text = String(raw || '').trim();
+      const match = text.match(/inv_[A-Za-z0-9_-]+/);
+      return match ? match[0] : '';
+    }
+
+    function isStandaloneMode() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    async function checkInviteCode(code) {
+      if (!code) return;
+      showAuthGate('');
+      document.getElementById('authText').textContent = 'Проверяем именную ссылку...';
+      document.getElementById('authManualForm').style.display = 'none';
+      try {
+        const url = `${API_CONFIG.authEndpoint}?action=mobile_check_invite&invite=${encodeURIComponent(code)}`;
+        const res = await fetch(url, { method: 'GET' });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          document.getElementById('authText').textContent = 'Доступ открыт только по именной ссылке сотрудника, выданной инженером ПТО.';
+          document.getElementById('authManualForm').style.display = 'flex';
+          showAuthError((data && data.message) ? data.message : 'Ссылка-приглашение недействительна.');
+          return;
+        }
+        pendingInviteCode = code;
+        const userName = (data.user && data.user.name) ? data.user.name : 'Сотрудник';
+        const userRole = (data.user && data.user.role) ? data.user.role : '';
+        document.getElementById('authText').textContent = 'Подтвердите активацию доступа на этом устройстве:';
+        const userEl = document.getElementById('authUser');
+        userEl.textContent = userRole ? `${userName} — ${userRole}` : userName;
+        userEl.style.display = 'block';
+        document.getElementById('authActivateBtn').style.display = 'inline-flex';
+        document.getElementById('authActivateBtn').style.justifyContent = 'center';
+      } catch {
+        document.getElementById('authText').textContent = 'Доступ открыт только по именной ссылке сотрудника, выданной инженером ПТО.';
+        document.getElementById('authManualForm').style.display = 'flex';
+        showAuthError('Не удалось связаться с сервером авторизации. Проверьте интернет.');
+      }
+    }
+
+    async function activatePendingInvite() {
+      if (!pendingInviteCode) return;
+      const btn = document.getElementById('authActivateBtn');
+      btn.disabled = true;
+      btn.textContent = 'Активация...';
+      showAuthError('');
+      try {
+        const deviceInfo = `${navigator.platform || 'Web'} / ${navigator.userAgent.slice(0, 60)}`;
+        const res = await fetch(API_CONFIG.authEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'mobile_redeem_invite',
+            invite_code: pendingInviteCode,
+            device_info: deviceInfo,
+            is_standalone: isStandaloneMode()
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.ok || !data.session_token) {
+          showAuthError((data && data.message) ? data.message : 'Не удалось активировать ссылку.');
+          return;
+        }
+        saveSession({ token: data.session_token, user: data.user || { name: 'Сотрудник' } });
+        pendingInviteCode = '';
+        history.replaceState(null, '', '#/navigator');
+        hideAuthGate();
+        showToast('Доступ активирован');
+        render();
+        await syncFromServiceSheet();
+      } catch {
+        showAuthError('Ошибка сети при активации ссылки.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Активировать доступ на этом устройстве';
+      }
+    }
+
+    async function verifyCurrentSession() {
+      if (!API_CONFIG.authRequired) return true;
+      if (!currentSession || !currentSession.token) return false;
+      try {
+        const url = `${API_CONFIG.authEndpoint}?action=ping&token=${encodeURIComponent(currentSession.token)}`;
+        const res = await fetch(url, { method: 'GET' });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          clearSessionAndLock((data && data.message) ? data.message : 'Ваш доступ отозван или сессия устарела.');
+          return false;
+        }
+        return true;
+      } catch {
+        // Оффлайн: разрешаем работу с локальным кэшем
+        return true;
+      }
+    }
+
+    async function syncFromServiceSheet() {
+      if (!API_CONFIG.endpoint) return;
+      if (API_CONFIG.authRequired && (!currentSession || !currentSession.token)) return;
+      try {
+        const tokenParam = currentSession && currentSession.token ? `?token=${encodeURIComponent(currentSession.token)}` : '';
+        const res = await fetch(API_CONFIG.endpoint + tokenParam, { method: 'GET' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok === false && (data.error === 'unauthorized' || data.error === 'revoked')) {
+          clearSessionAndLock(data.message || 'Доступ отозван администратором.');
+          return;
+        }
+        if (Array.isArray(data.contacts)) {
+          contacts = data.contacts;
+          localStorage.setItem(STORAGE_KEYS.contacts, JSON.stringify(contacts));
+        }
+        if (Array.isArray(data.birthdays)) {
+          birthdays = data.birthdays;
+          localStorage.setItem(STORAGE_KEYS.birthdays, JSON.stringify(birthdays));
+        }
+        render();
+        checkMorningBirthdayNotification();
+      } catch {
+        // Работаем с кэшем localStorage
+      }
+    }
+
+    async function postToServiceSheet(payload) {
+      if (!API_CONFIG.endpoint) return;
+      try {
+        const body = Object.assign({}, payload, {
+          token: currentSession ? currentSession.token : ''
+        });
+        const res = await fetch(API_CONFIG.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (data && data.ok === false) {
+          if (data.error === 'unauthorized' || data.error === 'revoked') {
+            clearSessionAndLock(data.message || 'Доступ отозван администратором.');
+            return;
+          }
+          showToast(data.error || 'Ошибка сохранения в таблице');
+          return;
+        }
+        if (data && Array.isArray(data.contacts)) {
+          contacts = data.contacts;
+          localStorage.setItem(STORAGE_KEYS.contacts, JSON.stringify(contacts));
+          render();
+        }
+      } catch {
+        showToast('Сохранено локально; ошибка сети при синхронизации с таблицей');
+      }
+    }
+
+    function daysUntilBirthday(ddmm) {
+      const parts = String(ddmm || '').split('.');
+      if (parts.length !== 2) return 9999;
+      const day = parseInt(parts[0], 10);
+      const month = parseInt(parts[1], 10) - 1;
+      if (Number.isNaN(day) || Number.isNaN(month)) return 9999;
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let target = new Date(now.getFullYear(), month, day);
+      if (target < today) target = new Date(now.getFullYear() + 1, month, day);
+      return Math.round((target - today) / 86400000);
+    }
+
+    function checkMorningBirthdayNotification() {
+      const enabled = localStorage.getItem(STORAGE_KEYS.notifyEnabled) === '1';
+      if (!enabled || !('Notification' in window) || Notification.permission !== 'granted') return;
+
+      const now = new Date();
+      const isoToday = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+      if (localStorage.getItem(STORAGE_KEYS.lastNotify) === isoToday) return;
+
+      const todayList = birthdays.filter((b) => daysUntilBirthday(b.date) === 0);
+      if (!todayList.length) return;
+
+      const names = todayList.map((b) => `${b.name} (${b.role})`).join(', ');
+      new Notification('День рождения сегодня — ОП СПб', {
+        body: names,
+        tag: `bday-${isoToday}`
+      });
+      localStorage.setItem(STORAGE_KEYS.lastNotify, isoToday);
+    }
+
+    async function toggleMorningNotifications() {
+      if (!('Notification' in window)) {
+        showToast('Браузер не поддерживает уведомления');
+        return;
+      }
+      const current = localStorage.getItem(STORAGE_KEYS.notifyEnabled) === '1';
+      if (current) {
+        localStorage.setItem(STORAGE_KEYS.notifyEnabled, '0');
+        showToast('Утренние уведомления о ДР выключены');
+        render();
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') {
+        localStorage.setItem(STORAGE_KEYS.notifyEnabled, '1');
+        localStorage.removeItem(STORAGE_KEYS.lastNotify);
+        showToast('Утренние уведомления о ДР включены');
+        checkMorningBirthdayNotification();
+      } else {
+        showToast('Разрешение на уведомления не выдано');
+      }
+      render();
+    }
+
+    /* Drawer logic */
+    const backdrop = document.getElementById('drawerBackdrop');
+    const contactForm = document.getElementById('contactForm');
+
+    function openDrawer(contact = null) {
+      document.getElementById('drawerTitle').textContent = contact ? 'Редактировать организацию' : 'Новая подрядная организация';
+      document.getElementById('contactId').value = contact ? contact.id : '';
+      document.getElementById('contactOrg').value = contact ? contact.org : '';
+      document.getElementById('contactObj').value = contact ? contact.obj : 'ГАСУ';
+      document.getElementById('contactPerson').value = contact ? contact.person : '';
+      document.getElementById('contactPhone').value = contact ? contact.phone : '';
+      document.getElementById('contactEmail').value = contact ? contact.email : '';
+      document.getElementById('contactNote').value = contact ? (contact.note || '') : '';
+      backdrop.classList.add('open');
+      document.getElementById('contactOrg').focus();
+    }
+
+    function closeDrawer() { backdrop.classList.remove('open'); }
+
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+    document.getElementById('cancelDrawerBtn').addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeDrawer(); });
+
+    contactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('contactId').value || 'cnt-' + Date.now();
+      const isEdit = Boolean(document.getElementById('contactId').value);
+      const record = {
+        id,
+        org: document.getElementById('contactOrg').value.trim(),
+        obj: document.getElementById('contactObj').value,
+        person: document.getElementById('contactPerson').value.trim(),
+        phone: document.getElementById('contactPhone').value.trim(),
+        email: document.getElementById('contactEmail').value.trim(),
+        note: document.getElementById('contactNote').value.trim(),
+        updatedAt: new Date().toLocaleDateString('ru-RU')
+      };
+
+      if (isEdit) {
+        contacts = contacts.map((c) => (c.id === id ? record : c));
+      } else {
+        contacts.unshift(record);
+      }
+      saveLocal();
+      closeDrawer();
+      render();
+      showToast(isEdit ? 'Организация обновлена' : 'Организация добавлена');
+      await postToServiceSheet({ action: isEdit ? 'updateContact' : 'addContact', record });
+    });
+
+    function objBadgeClass(obj) {
+      if (obj === 'ГАСУ') return 'gasu';
+      if (obj === 'ГМТУ') return 'gmtu';
+      return 'spb';
+    }
+
+    function renderNavigator(q) {
+      pageTitle.textContent = 'Навигатор ОП СПб ООО «ТСП»';
+      backBtn.style.display = 'none';
+      mobileTabs.style.display = '';
+      headerExtraActions.innerHTML = '';
+
+      let visibleCount = 0;
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+
+      NAV_DATA.forEach((group) => {
+        if (activeNavFilter !== 'all' && activeNavFilter !== group.id) return;
+        const items = group.items.filter((it) => !q || it.title.toLowerCase().includes(q) || group.title.toLowerCase().includes(q));
+        if (!items.length) return;
+        visibleCount += items.length;
+
+        const card = document.createElement('section');
+        card.className = 'card';
+        card.dataset.group = group.id;
+
+        const head = document.createElement('div');
+        head.className = `card-header ${group.headerClass}`;
+        head.innerHTML = `${ICONS[group.headerIcon] || ''}<span>${escapeHtml(group.title)}</span>`;
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        const list = document.createElement('div');
+        list.className = group.layout === 'compact' ? 'list-compact' : 'list-tiles';
+
+        items.forEach((it) => {
+          const isInternal = Boolean(it.route);
+          const isExternal = Boolean(it.url);
+          const tag = isExternal ? 'a' : 'div';
+          const el = document.createElement(tag);
+          el.className = group.layout === 'compact' ? 'row-link' : 'tile-link';
+
+          if (isExternal) {
+            el.href = it.url;
+            el.target = '_blank';
+            el.rel = 'noopener noreferrer';
+          } else if (isInternal) {
+            el.addEventListener('click', () => navigate(it.route));
+          } else {
+            el.classList.add('disabled');
+          }
+
+          const right = isExternal ? ICONS.ext : (isInternal ? '<span class="badge-muted">Внутри</span>' : '<span class="badge-muted">Нет ссылки</span>');
+          el.innerHTML = `<div class="item-left">${ICONS[it.icon] || ICONS.fileText}<span class="item-title">${highlight(it.title, q)}</span></div>${right}`;
+          list.appendChild(el);
+        });
+
+        body.appendChild(list);
+        card.appendChild(head);
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+
+      appEl.innerHTML = '';
+      appEl.appendChild(grid);
+      emptyState.classList.toggle('visible', visibleCount === 0);
+    }
+
+    function renderBirthdays(q) {
+      pageTitle.textContent = 'ОП СПб — Дни рождения';
+      backBtn.style.display = 'inline-flex';
+      mobileTabs.style.display = 'none';
+
+      const enabled = localStorage.getItem(STORAGE_KEYS.notifyEnabled) === '1';
+      headerExtraActions.innerHTML = `
+        <button class="btn ${enabled ? 'btn-primary' : 'btn-ghost'}" id="notifyToggleBtn" type="button">
+          ${enabled ? 'Уведомления: ВКЛ' : 'Утренние уведомления'}
+        </button>
+      `;
+      document.getElementById('notifyToggleBtn').addEventListener('click', toggleMorningNotifications);
+
+      const filtered = birthdays.filter((b) => {
+        const mOk = selectedMonth === null || (b.date && parseInt(b.date.split('.')[1], 10) - 1 === selectedMonth);
+        const qOk = !q || b.name.toLowerCase().includes(q) || b.role.toLowerCase().includes(q) || b.obj.toLowerCase().includes(q);
+        return mOk && qOk;
+      });
+
+      const upcoming = [...birthdays]
+        .map((b) => ({ ...b, days: daysUntilBirthday(b.date) }))
+        .filter((b) => b.days <= 14)
+        .sort((a, b) => a.days - b.days);
+
+      const monthCardsHtml = MONTHS.map((mName, idx) => {
+        const entries = birthdays.filter((b) => b.date && parseInt(b.date.split('.')[1], 10) - 1 === idx);
+        const activeCls = selectedMonth === idx ? 'active' : '';
+        const hasCls = entries.length ? 'has-bday' : '';
+        const listHtml = entries.slice(0, 3).map((e) => `<div class="month-entry">${escapeHtml(e.date)} — ${escapeHtml(e.name)}</div>`).join('');
+        return `
+          <div class="month-box ${activeCls} ${hasCls}" data-month="${idx}">
+            <div class="month-head"><span>${mName}</span><span class="month-num">${idx + 1}</span></div>
+            ${listHtml || '<div class="month-entry">—</div>'}
+          </div>
+        `;
+      }).join('');
+
+      const upcomingHtml = upcoming.length
+        ? upcoming.map((u) => {
+            const label = u.days === 0 ? `Сегодня • ${u.date}` : `Через ${u.days} дн. • ${u.date}`;
+            const greet = `С днём рождения, ${u.name}! Желаем успехов и лёгкого закрытия всех разделов.`;
+            return `
+              <div class="upcoming-card">
+                <div>
+                  <span class="upcoming-tag">${label}</span>
+                  <div class="upcoming-name">${escapeHtml(u.name)}</div>
+                  <div class="upcoming-role">${escapeHtml(u.role)} • ${escapeHtml(u.obj)}</div>
+                </div>
+                <button class="copy-btn" type="button" data-greet="${escapeHtml(greet)}">Копировать</button>
+              </div>
+            `;
+          }).join('')
+        : '<div class="month-entry">В ближайшие 14 дней дней рождения нет.</div>';
+
+      const rowsHtml = filtered.map((b) => `
+        <div class="emp-row">
+          <div><strong>${highlight(b.name, q)}</strong> <span class="contact-meta">— ${escapeHtml(b.role)}</span></div>
+          <div><span class="badge-obj ${objBadgeClass(b.obj)}">${escapeHtml(b.obj)}</span> <strong>${escapeHtml(b.date)}</strong></div>
+        </div>
+      `).join('');
+
+      appEl.innerHTML = `
+        <div class="bday-toolbar">
+          <div class="pill-group">
+            <button class="pill ${selectedMonth === null ? 'active' : ''}" type="button" data-reset-month="1">Все месяцы</button>
+            ${selectedMonth !== null ? `<span class="badge-muted">Фильтр: ${MONTHS[selectedMonth]}</span>` : ''}
+          </div>
+          <span class="contact-meta">Проверка утреннего уведомления — по локальному времени и localStorage</span>
+        </div>
+        <div class="bday-grid">
+          <section class="card">
+            <div class="card-header teal-dark"><span>Календарь месяцев</span></div>
+            <div class="card-body">
+              <div class="months-grid">${monthCardsHtml}</div>
+              <div class="emp-list">${rowsHtml || '<div class="contact-meta">Совпадений нет</div>'}</div>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-header orange"><span>Ближайшие 14 дней</span></div>
+            <div class="card-body">
+              <div class="upcoming-list">${upcomingHtml}</div>
+            </div>
+          </section>
+        </div>
+      `;
+
+      appEl.querySelectorAll('.month-box').forEach((box) => {
+        box.addEventListener('click', () => {
+          const m = Number(box.dataset.month);
+          selectedMonth = selectedMonth === m ? null : m;
+          render();
+        });
+      });
+
+      const resetBtn = appEl.querySelector('[data-reset-month]');
+      if (resetBtn) resetBtn.addEventListener('click', () => { selectedMonth = null; render(); });
+
+      appEl.querySelectorAll('[data-greet]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(btn.dataset.greet);
+          showToast('Поздравление скопировано');
+        });
+      });
+
+      emptyState.classList.remove('visible');
+    }
+
+    function renderContacts(q) {
+      pageTitle.textContent = 'ОП СПб — Контакты подрядчиков';
+      backBtn.style.display = 'inline-flex';
+      mobileTabs.style.display = 'none';
+
+      headerExtraActions.innerHTML = `
+        <button class="btn btn-primary" id="addContactBtn" type="button">+ Добавить организацию</button>
+      `;
+      document.getElementById('addContactBtn').addEventListener('click', () => openDrawer(null));
+
+      const filtered = contacts.filter((c) => {
+        const objOk = contactObjFilter === 'ALL' || c.obj === contactObjFilter;
+        const qOk = !q || [c.org, c.person, c.phone, c.email, c.note].some((v) => String(v || '').toLowerCase().includes(q));
+        return objOk && qOk;
+      });
+
+      const cardsHtml = filtered.map((c) => `
+        <article class="contact-card">
+          <div class="contact-top">
+            <div class="contact-org">${highlight(c.org, q)}</div>
+            <span class="badge-obj ${objBadgeClass(c.obj)}">${escapeHtml(c.obj)}</span>
+          </div>
+          <div class="contact-meta">Контактное лицо (ПТО): <strong style="color:var(--text)">${highlight(c.person || '—', q)}</strong></div>
+          <div class="contact-value">Телефон: ${escapeHtml(c.phone || '—')} ${c.phone ? `<button class="copy-btn" type="button" data-copy="${escapeHtml(c.phone)}">Копировать</button>` : ''}</div>
+          <div class="contact-value">Email: ${escapeHtml(c.email || '—')} ${c.email ? `<button class="copy-btn" type="button" data-copy="${escapeHtml(c.email)}">Копировать</button>` : ''}</div>
+          ${c.note ? `<div class="contact-meta">${highlight(c.note, q)}</div>` : ''}
+          <div class="contact-actions">
+            <button class="btn btn-ghost btn-sm" type="button" data-edit="${escapeHtml(c.id)}">Редактировать</button>
+            <button class="btn btn-ghost btn-sm" type="button" data-del="${escapeHtml(c.id)}">Удалить</button>
+          </div>
+        </article>
+      `).join('');
+
+      appEl.innerHTML = `
+        <div class="contacts-toolbar">
+          <div class="pill-group">
+            ${['ALL','ГАСУ','ГМТУ','ОП СПб'].map((o) => `
+              <button class="pill ${contactObjFilter === o ? 'active' : ''}" type="button" data-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>
+            `).join('')}
+          </div>
+          <span class="contact-meta">${API_CONFIG.endpoint ? 'Синхронизация с Google Таблицей активна' : 'Локальный режим (подключите API_CONFIG.endpoint)'}</span>
+        </div>
+        <div class="contacts-grid">${cardsHtml || ''}</div>
+      `;
+
+      emptyState.classList.toggle('visible', filtered.length === 0);
+
+      appEl.querySelectorAll('[data-obj]').forEach((btn) => {
+        btn.addEventListener('click', () => { contactObjFilter = btn.dataset.obj; render(); });
+      });
+
+      appEl.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          showToast('Скопировано в буфер обмена');
+        });
+      });
+
+      appEl.querySelectorAll('[data-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = contacts.find((c) => c.id === btn.dataset.edit);
+          if (item) openDrawer(item);
+        });
+      });
+
+      appEl.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.del;
+          contacts = contacts.filter((c) => c.id !== id);
+          saveLocal();
+          render();
+          showToast('Организация удалена');
+          await postToServiceSheet({ action: 'deleteContact', id });
+        });
+      });
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      searchClear.classList.toggle('visible', q.length > 0);
+      const route = getRoute();
+
+      if (route === '/contacts') renderContacts(q);
+      else if (route === '/birthdays') renderBirthdays(q);
+      else renderNavigator(q);
+    }
+
+    backBtn.addEventListener('click', () => navigate('/navigator'));
+    searchInput.addEventListener('input', render);
+    searchClear.addEventListener('click', () => { searchInput.value = ''; searchInput.focus(); render(); });
+
+    document.querySelectorAll('.mobile-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mobile-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeNavFilter = tab.dataset.filter;
+        render();
+      });
+    });
+
+    window.addEventListener('hashchange', render);
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement.tagName;
+      if ((e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === 'Escape') {
+        if (backdrop.classList.contains('open')) closeDrawer();
+        else if (document.activeElement === searchInput) { searchInput.value = ''; searchInput.blur(); render(); }
+      }
+    });
+
+    document.getElementById('authActivateBtn').addEventListener('click', activatePendingInvite);
+    document.getElementById('authManualForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const code = extractInviteCode(document.getElementById('authInviteInput').value);
+      if (!code) {
+        showAuthError('Введите корректную ссылку или код вида inv_...');
+        return;
+      }
+      checkInviteCode(code);
+    });
+
+    async function initApp() {
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+
+      const inviteFromHash = extractInviteCode(location.hash);
+      if (inviteFromHash) {
+        await checkInviteCode(inviteFromHash);
+        return;
+      }
+
+      if (API_CONFIG.authRequired) {
+        if (!currentSession || !currentSession.token) {
+          showAuthGate('');
+          return;
+        }
+        hideAuthGate();
+        render();
+        const ok = await verifyCurrentSession();
+        if (!ok) return;
+      }
+
+      render();
+      checkMorningBirthdayNotification();
+      setInterval(checkMorningBirthdayNotification, 3600000);
+      syncFromServiceSheet();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

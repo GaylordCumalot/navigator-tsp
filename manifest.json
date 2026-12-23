@@ -1,0 +1,18 @@
+{
+  "name": "Навигатор ОП СПб ООО «ТСП»",
+  "short_name": "Навигатор ОП СПб",
+  "description": "Единый навигатор по Google Таблицам ОП СПб, УСК ГАСУ и УЛК ГМТУ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F6F8",
+  "theme_color": "#00465A",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
