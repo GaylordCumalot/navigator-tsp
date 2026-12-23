@@ -2343,6 +2343,27 @@
       return { shifts: 0, hours: 0, code: '', display: '' };
     }
 
+    function parseCellValForObj(raw, normHours, obj) {
+      const p = parseCellVal(raw, normHours);
+      if (obj && obj.id === 'office') {
+        if (typeof raw === 'number' && !isNaN(raw)) {
+          const hours = raw;
+          const shifts = normHours ? +(hours / normHours).toFixed(2) : 0;
+          return { shifts, hours, code: '', display: String(hours).replace('.', ',') + 'ч' };
+        }
+        if (typeof raw === 'string') {
+          const s = raw.trim();
+          const m = s.match(/^(\d+(?:[.,]\d+)?)\s*ч?$/i);
+          if (m && !['V','S','?'].includes(s.toUpperCase())) {
+            const hours = parseFloat(m[1].replace(',', '.'));
+            const shifts = normHours ? +(hours / normHours).toFixed(2) : 0;
+            return { shifts, hours, code: '', display: String(hours).replace('.', ',') + 'ч' };
+          }
+        }
+      }
+      return p;
+    }
+
     async function fetchTimesheetData(objectId, month) {
       const key = getTsLocalKey(objectId, month);
       const localStore = loadTsLocal();
