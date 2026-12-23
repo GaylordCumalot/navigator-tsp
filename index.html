@@ -322,6 +322,9 @@
     .badge-obj.gasu { background: #E3F1F5; color: var(--teal-dark); }
     .badge-obj.gmtu { background: var(--orange-soft); color: #B85A08; }
     .badge-obj.spb  { background: #EAF0F4; color: #2B4552; }
+    .badge-obj.dismissed { background: #ECEFF2; color: #71848F; }
+    .contact-card.dismissed { opacity: 0.72; background: #FAFBFC; }
+    .badge-group { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 
     mark.hl { background: #FFE2B8; color: var(--text); border-radius: 3px; padding: 0 2px; }
 
@@ -430,7 +433,15 @@
     .contact-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .contact-org { font-size: 16.5px; font-weight: 700; color: var(--text); }
     .contact-meta { font-size: 13.5px; color: var(--text-muted); }
-    .contact-value { font-size: 14px; color: var(--text); font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+    .contact-value { font-size: 14px; color: var(--text); font-weight: 500; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .contact-link {
+      color: var(--teal-mid);
+      text-decoration: none;
+      font-weight: 600;
+      border-bottom: 1px dashed rgba(33, 120, 148, 0.35);
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .contact-link:hover { color: var(--teal-dark); border-bottom-color: var(--teal-dark); }
     .copy-btn {
       border: 1px solid var(--border);
       background: var(--surface-muted);
@@ -681,6 +692,53 @@
     </form>
   </div>
 
+  <!-- Slide-over Drawer: Добавление / редактирование сотрудника -->
+  <div class="drawer-backdrop" id="employeeDrawerBackdrop" aria-hidden="true">
+    <form class="drawer" id="employeeForm">
+      <div class="drawer-head">
+        <h2 class="drawer-title" id="employeeDrawerTitle">Новый сотрудник</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeEmployeeDrawerBtn">Закрыть</button>
+      </div>
+      <input type="hidden" id="employeeId">
+      <div class="field">
+        <label for="employeeName">ФИО *</label>
+        <input id="employeeName" type="text" required placeholder="Иванов Иван Иванович">
+      </div>
+      <div class="field">
+        <label for="employeeRole">Должность</label>
+        <input id="employeeRole" type="text" placeholder="Инженер ПТО">
+      </div>
+      <div class="field">
+        <label for="employeeObj">Объект / офис *</label>
+        <select id="employeeObj" required>
+          <option value="Офис СПб">Офис СПб</option>
+          <option value="Офис МСК">Офис МСК</option>
+          <option value="СПбГАСУ">СПбГАСУ</option>
+          <option value="СПбГМТУ">СПбГМТУ</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="employeePhone">Телефон</label>
+        <input id="employeePhone" type="tel" placeholder="+7 900 123-45-67">
+      </div>
+      <div class="field">
+        <label for="employeeEmail">Email</label>
+        <input id="employeeEmail" type="email" placeholder="name@tsp.msk.ru">
+      </div>
+      <div class="field">
+        <label for="employeeStatus">Статус</label>
+        <select id="employeeStatus">
+          <option value="активен">активен</option>
+          <option value="уволен">уволен</option>
+        </select>
+      </div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-ghost" id="cancelEmployeeDrawerBtn">Отмена</button>
+        <button type="submit" class="btn btn-orange">Сохранить</button>
+      </div>
+    </form>
+  </div>
+
   <div class="auth-gate" id="authGate" aria-live="polite">
     <div class="auth-card">
       <svg class="auth-logo" xmlns="http://www.w3.org/2000/svg" viewBox="48 32 302 322" role="img" aria-label="Логотип компании">
@@ -746,13 +804,15 @@
       session: 'spb_nav_session_v1',
       contacts: 'spb_nav_contacts_v1',
       birthdays: 'spb_nav_birthdays_v1',
+      employees: 'spb_nav_employees_v1',
       lastNotify: 'lastBirthdayNotify',
       notifyEnabled: 'spb_nav_notify_enabled_v1'
     };
 
-    // Намеренно пусто: для безопасной публикации на GitHub Pages реальные контакты и ДР грузятся только после авторизации
+    // Намеренно пусто: для безопасной публикации на GitHub Pages реальные контакты, ДР и сотрудники грузятся только после авторизации
     const DEFAULT_CONTACTS = [];
     const DEFAULT_BIRTHDAYS = [];
+    const DEFAULT_EMPLOYEES = [];
 
     const NAV_DATA = [
       {
@@ -767,7 +827,7 @@
           { title: 'Состояние исполнительной документации (ГАСУ)', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=1548892795#gid=1548892795', icon: 'folderCheck' },
           { title: 'Состояние исполнительной документации (ГМТУ)', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=1926439142#gid=1926439142', icon: 'folderCheck' },
           { title: 'Контакты подрядчиков', route: '/contacts', icon: 'phone' },
-          { title: 'Список сотрудников ОП СПб', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=796054497#gid=796054497', icon: 'users' },
+          { title: 'Список сотрудников ОП СПб', route: '/employees', icon: 'users' },
           { title: 'Дни рождения ОП СПб', route: '/birthdays', icon: 'calendar' },
           { title: 'Табель ОП СПб', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=1665219390#gid=1665219390', icon: 'calendar' },
           { title: 'График отпусков ОП СПб', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=1922067111#gid=1922067111', icon: 'calendarCheck' },
@@ -831,6 +891,8 @@
 
     let activeNavFilter = 'all';
     let contactObjFilter = 'ALL';
+    let employeeObjFilter = 'ALL';
+    let showDismissedEmployees = false;
     let selectedMonth = null;
 
     function loadList(key, fallback) {
@@ -846,10 +908,12 @@
 
     let contacts = loadList(STORAGE_KEYS.contacts, DEFAULT_CONTACTS);
     let birthdays = loadList(STORAGE_KEYS.birthdays, DEFAULT_BIRTHDAYS);
+    let employees = loadList(STORAGE_KEYS.employees, DEFAULT_EMPLOYEES);
 
     function saveLocal() {
       localStorage.setItem(STORAGE_KEYS.contacts, JSON.stringify(contacts));
       localStorage.setItem(STORAGE_KEYS.birthdays, JSON.stringify(birthdays));
+      localStorage.setItem(STORAGE_KEYS.employees, JSON.stringify(employees));
     }
 
     function showToast(msg) {
@@ -870,9 +934,96 @@
       return escapeHtml(text).replace(new RegExp(`(${safe})`, 'ig'), '<mark class="hl">$1</mark>');
     }
 
+    function normalizePhoneHref(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      const extMatch = s.match(/(?:доб\.?|ext\.?|вн\.?)\s*(\d+)/i);
+      const ext = extMatch ? extMatch[1] : '';
+      const mainPart = extMatch ? s.slice(0, extMatch.index) : s;
+      const hasPlus = mainPart.trim().startsWith('+');
+      const digits = mainPart.replace(/\D/g, '');
+      if (digits.length < 5) return '';
+      let normalized = digits;
+      if (hasPlus) {
+        normalized = '+' + digits;
+      } else if (digits.length === 11 && digits.startsWith('8')) {
+        normalized = '+7' + digits.slice(1);
+      } else if (digits.length === 11 && digits.startsWith('7')) {
+        normalized = '+' + digits;
+      } else if (digits.length === 10) {
+        normalized = '+7' + digits;
+      }
+      return 'tel:' + normalized + (ext ? ',' + ext : '');
+    }
+
+    function renderPhoneLinks(raw, q) {
+      const s = String(raw || '').trim();
+      if (!s) return '—';
+      return s.split(/[,;\n]+/).map((part) => part.trim()).filter(Boolean).map((part) => {
+        const href = normalizePhoneHref(part);
+        if (!href) return highlight(part, q);
+        return `<a class="contact-link" href="${escapeHtml(href)}" data-fallback-copy="${escapeHtml(part)}" data-fallback-kind="phone">${highlight(part, q)}</a>`;
+      }).join(', ');
+    }
+
+    function renderEmailLinks(raw, q) {
+      const s = String(raw || '').trim();
+      if (!s) return '—';
+      return s.split(/[,;\s\n]+/).map((part) => part.trim()).filter(Boolean).map((part) => {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(part)) return highlight(part, q);
+        return `<a class="contact-link" href="mailto:${escapeHtml(part)}" data-fallback-copy="${escapeHtml(part)}" data-fallback-kind="email">${highlight(part, q)}</a>`;
+      }).join(', ');
+    }
+
+    function copyTextSilent(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+      }
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Promise.resolve(ok);
+      } catch {
+        return Promise.resolve(false);
+      }
+    }
+
+    function bindContactLinkFallbacks(root) {
+      root.querySelectorAll('a.contact-link[data-fallback-copy]').forEach((link) => {
+        link.addEventListener('click', () => {
+          const val = link.dataset.fallbackCopy;
+          const kind = link.dataset.fallbackKind;
+          const copiedPromise = copyTextSilent(val);
+          let leftPage = false;
+          const markLeft = () => { leftPage = true; };
+          const onVis = () => { if (document.visibilityState === 'hidden') leftPage = true; };
+          window.addEventListener('blur', markLeft, { once: true });
+          document.addEventListener('visibilitychange', onVis);
+          setTimeout(async () => {
+            window.removeEventListener('blur', markLeft);
+            document.removeEventListener('visibilitychange', onVis);
+            if (!leftPage && document.visibilityState === 'visible') {
+              const ok = await copiedPromise;
+              if (ok) {
+                showToast(kind === 'email' ? 'Email скопирован в буфер обмена' : 'Телефон скопирован в буфер обмена');
+              }
+            }
+          }, 750);
+        });
+      });
+    }
+
     function getRoute() {
       const h = location.hash || '#/navigator';
       if (h.startsWith('#/contacts')) return '/contacts';
+      if (h.startsWith('#/employees')) return '/employees';
       if (h.startsWith('#/birthdays')) return '/birthdays';
       return '/navigator';
     }
@@ -905,8 +1056,10 @@
       saveSession(null);
       localStorage.removeItem(STORAGE_KEYS.contacts);
       localStorage.removeItem(STORAGE_KEYS.birthdays);
+      localStorage.removeItem(STORAGE_KEYS.employees);
       contacts = [];
       birthdays = [];
+      employees = [];
       showAuthGate(message);
     }
 
@@ -1049,6 +1202,10 @@
           birthdays = data.birthdays;
           localStorage.setItem(STORAGE_KEYS.birthdays, JSON.stringify(birthdays));
         }
+        if (Array.isArray(data.employees)) {
+          employees = data.employees;
+          localStorage.setItem(STORAGE_KEYS.employees, JSON.stringify(employees));
+        }
         render();
         checkMorningBirthdayNotification();
       } catch {
@@ -1079,6 +1236,11 @@
         if (data && Array.isArray(data.contacts)) {
           contacts = data.contacts;
           localStorage.setItem(STORAGE_KEYS.contacts, JSON.stringify(contacts));
+          render();
+        }
+        if (data && Array.isArray(data.employees)) {
+          employees = data.employees;
+          localStorage.setItem(STORAGE_KEYS.employees, JSON.stringify(employees));
           render();
         }
       } catch {
@@ -1193,9 +1355,60 @@
       await postToServiceSheet({ action: isEdit ? 'updateContact' : 'addContact', record });
     });
 
+    /* Employee Drawer logic */
+    const employeeBackdrop = document.getElementById('employeeDrawerBackdrop');
+    const employeeForm = document.getElementById('employeeForm');
+
+    function openEmployeeDrawer(emp = null) {
+      document.getElementById('employeeDrawerTitle').textContent = emp ? 'Редактировать сотрудника' : 'Новый сотрудник';
+      document.getElementById('employeeId').value = emp ? emp.id : '';
+      document.getElementById('employeeName').value = emp ? (emp.name || '') : '';
+      document.getElementById('employeeRole').value = emp ? (emp.role || '') : '';
+      document.getElementById('employeeObj').value = emp ? (emp.obj || 'Офис СПб') : 'Офис СПб';
+      document.getElementById('employeePhone').value = emp ? (emp.phone || '') : '';
+      document.getElementById('employeeEmail').value = emp ? (emp.email || '') : '';
+      document.getElementById('employeeStatus').value = emp ? (emp.status || 'активен') : 'активен';
+      employeeBackdrop.classList.add('open');
+      document.getElementById('employeeName').focus();
+    }
+
+    function closeEmployeeDrawer() { employeeBackdrop.classList.remove('open'); }
+
+    document.getElementById('closeEmployeeDrawerBtn').addEventListener('click', closeEmployeeDrawer);
+    document.getElementById('cancelEmployeeDrawerBtn').addEventListener('click', closeEmployeeDrawer);
+    employeeBackdrop.addEventListener('click', (e) => { if (e.target === employeeBackdrop) closeEmployeeDrawer(); });
+
+    employeeForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const existingId = document.getElementById('employeeId').value;
+      const id = existingId || 'emp-' + Date.now();
+      const isEdit = Boolean(existingId);
+      const record = {
+        id,
+        name: document.getElementById('employeeName').value.trim(),
+        role: document.getElementById('employeeRole').value.trim(),
+        obj: document.getElementById('employeeObj').value,
+        phone: document.getElementById('employeePhone').value.trim(),
+        email: document.getElementById('employeeEmail').value.trim(),
+        status: document.getElementById('employeeStatus').value,
+        updated: new Date().toLocaleDateString('ru-RU')
+      };
+
+      if (isEdit) {
+        employees = employees.map((emp) => (emp.id === id ? record : emp));
+      } else {
+        employees.unshift(record);
+      }
+      saveLocal();
+      closeEmployeeDrawer();
+      render();
+      showToast(isEdit ? 'Данные сотрудника обновлены' : 'Сотрудник добавлен');
+      await postToServiceSheet({ action: isEdit ? 'updateEmployee' : 'addEmployee', record });
+    });
+
     function objBadgeClass(obj) {
-      if (obj === 'ГАСУ') return 'gasu';
-      if (obj === 'ГМТУ') return 'gmtu';
+      if (obj === 'ГАСУ' || obj === 'СПбГАСУ') return 'gasu';
+      if (obj === 'ГМТУ' || obj === 'СПбГМТУ') return 'gmtu';
       return 'spb';
     }
 
@@ -1391,8 +1604,8 @@
             <span class="badge-obj ${objBadgeClass(c.obj)}">${escapeHtml(c.obj)}</span>
           </div>
           <div class="contact-meta">Контактное лицо (ПТО): <strong style="color:var(--text)">${highlight(c.person || '—', q)}</strong></div>
-          <div class="contact-value">Телефон: ${escapeHtml(c.phone || '—')} ${c.phone ? `<button class="copy-btn" type="button" data-copy="${escapeHtml(c.phone)}">Копировать</button>` : ''}</div>
-          <div class="contact-value">Email: ${escapeHtml(c.email || '—')} ${c.email ? `<button class="copy-btn" type="button" data-copy="${escapeHtml(c.email)}">Копировать</button>` : ''}</div>
+          <div class="contact-value">Телефон: ${renderPhoneLinks(c.phone, q)} ${c.phone ? `<button class="copy-btn" type="button" data-copy="${escapeHtml(c.phone)}">Копировать</button>` : ''}</div>
+          <div class="contact-value">Email: ${renderEmailLinks(c.email, q)} ${c.email ? `<button class="copy-btn" type="button" data-copy="${escapeHtml(c.email)}">Копировать</button>` : ''}</div>
           ${c.note ? `<div class="contact-meta">${highlight(c.note, q)}</div>` : ''}
           <div class="contact-actions">
             <button class="btn btn-ghost btn-sm" type="button" data-edit="${escapeHtml(c.id)}">Редактировать</button>
@@ -1426,6 +1639,8 @@
         });
       });
 
+      bindContactLinkFallbacks(appEl);
+
       appEl.querySelectorAll('[data-edit]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const item = contacts.find((c) => c.id === btn.dataset.edit);
@@ -1445,12 +1660,109 @@
       });
     }
 
+    function renderEmployees(q) {
+      pageTitle.textContent = 'ОП СПб — Список сотрудников';
+      backBtn.style.display = 'inline-flex';
+      mobileTabs.style.display = 'none';
+
+      headerExtraActions.innerHTML = `
+        <button class="btn btn-primary" id="addEmployeeBtn" type="button">+ Добавить сотрудника</button>
+      `;
+      document.getElementById('addEmployeeBtn').addEventListener('click', () => openEmployeeDrawer(null));
+
+      const dismissedCount = employees.filter((e) => String(e.status || '').toLowerCase() === 'уволен').length;
+      const filtered = employees.filter((e) => {
+        const isDismissed = String(e.status || '').toLowerCase() === 'уволен';
+        if (!showDismissedEmployees && isDismissed) return false;
+        const objOk = employeeObjFilter === 'ALL' || e.obj === employeeObjFilter;
+        const qOk = !q || [e.name, e.role, e.obj, e.phone, e.email, e.status].some((v) => String(v || '').toLowerCase().includes(q));
+        return objOk && qOk;
+      });
+
+      const cardsHtml = filtered.map((e) => {
+        const isDismissed = String(e.status || '').toLowerCase() === 'уволен';
+        return `
+          <article class="contact-card ${isDismissed ? 'dismissed' : ''}">
+            <div class="contact-top">
+              <div class="contact-org">${highlight(e.name, q)}</div>
+              <div class="badge-group">
+                ${isDismissed ? '<span class="badge-obj dismissed">уволен</span>' : ''}
+                <span class="badge-obj ${objBadgeClass(e.obj)}">${escapeHtml(e.obj || '—')}</span>
+              </div>
+            </div>
+            <div class="contact-meta">Должность: <strong style="color:var(--text)">${highlight(e.role || '—', q)}</strong></div>
+            <div class="contact-value">Телефон: ${renderPhoneLinks(e.phone, q)} ${e.phone ? `<button class="copy-btn" type="button" data-copy="${escapeHtml(e.phone)}">Копировать</button>` : ''}</div>
+            <div class="contact-value">Email: ${renderEmailLinks(e.email, q)} ${e.email ? `<button class="copy-btn" type="button" data-copy="${escapeHtml(e.email)}">Копировать</button>` : ''}</div>
+            <div class="contact-actions">
+              <button class="btn btn-ghost btn-sm" type="button" data-edit-emp="${escapeHtml(e.id)}">Редактировать</button>
+              <button class="btn btn-ghost btn-sm" type="button" data-del-emp="${escapeHtml(e.id)}">Удалить</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      appEl.innerHTML = `
+        <div class="contacts-toolbar">
+          <div class="pill-group">
+            ${['ALL','Офис СПб','Офис МСК','СПбГАСУ','СПбГМТУ'].map((o) => `
+              <button class="pill ${employeeObjFilter === o ? 'active' : ''}" type="button" data-emp-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>
+            `).join('')}
+            ${dismissedCount > 0 ? `<button class="pill ${showDismissedEmployees ? 'active' : ''}" type="button" id="toggleDismissedBtn">Уволенные (${dismissedCount})</button>` : ''}
+          </div>
+          <span class="contact-meta">Показано: ${filtered.length} • ${API_CONFIG.endpoint ? 'Синхронизация с Google Таблицей' : 'Локальный режим'}</span>
+        </div>
+        <div class="contacts-grid">${cardsHtml || ''}</div>
+      `;
+
+      emptyState.classList.toggle('visible', filtered.length === 0);
+
+      appEl.querySelectorAll('[data-emp-obj]').forEach((btn) => {
+        btn.addEventListener('click', () => { employeeObjFilter = btn.dataset.empObj; render(); });
+      });
+
+      const toggleDismissedBtn = document.getElementById('toggleDismissedBtn');
+      if (toggleDismissedBtn) {
+        toggleDismissedBtn.addEventListener('click', () => {
+          showDismissedEmployees = !showDismissedEmployees;
+          render();
+        });
+      }
+
+      appEl.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(btn.dataset.copy);
+          showToast('Скопировано в буфер обмена');
+        });
+      });
+
+      bindContactLinkFallbacks(appEl);
+
+      appEl.querySelectorAll('[data-edit-emp]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = employees.find((e) => e.id === btn.dataset.editEmp);
+          if (item) openEmployeeDrawer(item);
+        });
+      });
+
+      appEl.querySelectorAll('[data-del-emp]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.dataset.delEmp;
+          employees = employees.filter((e) => e.id !== id);
+          saveLocal();
+          render();
+          showToast('Сотрудник удалён');
+          await postToServiceSheet({ action: 'deleteEmployee', id });
+        });
+      });
+    }
+
     function render() {
       const q = searchInput.value.trim().toLowerCase();
       searchClear.classList.toggle('visible', q.length > 0);
       const route = getRoute();
 
       if (route === '/contacts') renderContacts(q);
+      else if (route === '/employees') renderEmployees(q);
       else if (route === '/birthdays') renderBirthdays(q);
       else renderNavigator(q);
     }
@@ -1477,6 +1789,7 @@
         searchInput.focus();
       } else if (e.key === 'Escape') {
         if (backdrop.classList.contains('open')) closeDrawer();
+        else if (employeeBackdrop.classList.contains('open')) closeEmployeeDrawer();
         else if (document.activeElement === searchInput) { searchInput.value = ''; searchInput.blur(); render(); }
       }
     });
