@@ -788,6 +788,136 @@
       transition: background .1s;
     }
     .ts-cell:hover { background: #E3F1F6 !important; }
+
+    /* Approved Design-Render v2 for Timesheets */
+    .ts-page-head {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-card);
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ts-head-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .ts-obj-tabs {
+      display: inline-flex; background: #F1F4F7; padding: 3px;
+      border-radius: 12px; border: 1px solid var(--border); gap: 2px; overflow-x: auto; max-width: 100%;
+    }
+    .ts-obj-tab {
+      border: none; background: transparent; color: var(--text-muted);
+      font-size: 13px; font-weight: 600; padding: 6px 13px; border-radius: 9px;
+      cursor: pointer; white-space: nowrap; transition: all .15s ease;
+    }
+    .ts-obj-tab:hover { color: var(--text); }
+    .ts-obj-tab.active { background: var(--surface); color: var(--teal-dark); box-shadow: 0 1px 4px rgba(0,42,58,.08); }
+    .ts-controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .ts-shift-banner.day {
+      background: #FFF4EB; color: #964400; border: 1px solid #F8CEA8;
+      border-radius: 12px; margin: 16px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .ts-shift-banner.night {
+      background: #1E3440; color: #F0F5F8; border: 1px solid #1E3440;
+      border-radius: 12px; margin: 16px 0 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .ts-shift-banner .meta { font-weight: 500; font-size: 12px; opacity: .88; }
+
+    .ts-org-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .ts-org-card.night { border-color: #CBD7DE; }
+    .ts-org-head {
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: #F7FAFC;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      user-select: none;
+    }
+    .ts-org-card.night .ts-org-head { background: #EDF3F6; border-bottom-color: #CBD7DE; }
+    .ts-org-head:hover { background: #E8F2F6; }
+    .ts-org-card.night .ts-org-head:hover { background: #E3ECEF; }
+    .ts-org-head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .ts-org-stripe { width: 4px; height: 22px; border-radius: 99px; background: #217894; flex-shrink: 0; }
+    .ts-org-card.night .ts-org-stripe { background: #2D4A59; }
+    .ts-org-card.machinery .ts-org-stripe { background: #F48221; }
+    .ts-org-chevron {
+      width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center;
+      color: var(--text-muted); font-size: 11px; transition: transform .15s ease;
+    }
+    .ts-org-card.collapsed .ts-org-chevron { transform: rotate(-90deg); }
+    .ts-org-card.collapsed .ts-org-body { display: none; }
+    .ts-org-name { font-size: 13.5px; font-weight: 700; color: #0E2A35; }
+    .ts-org-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ts-chip {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .ts-chip.norm { background: #E8F2F6; border-color: #C7DEE8; color: #00465A; }
+    .ts-chip.night-norm { background: #E0E8ED; border-color: #BDCBD3; color: #1E3440; }
+    .ts-chip.total { background: #00465A; border-color: #00465A; color: #fff; }
+    .ts-chip.night-total { background: #1E3440; border-color: #1E3440; color: #fff; }
+    .ts-mini-add {
+      border: 1px dashed #C5D2DC; background: var(--surface); color: #217894;
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 8px; cursor: pointer;
+    }
+    .ts-mini-add:hover { border-color: #00465A; color: #00465A; background: #E8F2F6; }
+    .ts-org-body { overflow-x: auto; }
+
+    .ts-role-badge {
+      display: inline-block; font-size: 9.5px; font-weight: 700; letter-spacing: .02em;
+      padding: 1px 5px; border-radius: 4px; margin-right: 6px; vertical-align: middle;
+      background: #E8F2F6; color: #00465A;
+    }
+    .ts-role-badge.workers { background: #F1F4F7; color: #475569; }
+    .ts-role-badge.office { background: #FFF4EB; color: #A64E00; }
+    .ts-role-badge.machinery { background: #FFF7E2; color: #8C5A00; }
+
+    .ts-table td.wknd { background: #EDF2F4; color: var(--text-muted); }
+    .ts-table.night-tbl td.wknd { background: #E6EDF1; }
+    .ts-table thead th.today-col { background: #F48221 !important; color: #fff !important; }
+    .ts-table tbody td.today-col { background: #FFF7EE; }
+    .ts-table tbody td.cell-overtime { font-weight: 700; color: #00465A; background: #E3F3EE !important; }
+    .ts-table tbody td.cell-partial { background: #FFF7E2 !important; color: #8C5A00; font-weight: 700; font-size: 10.5px; }
+    .ts-table tbody td.cell-question { background: #FFF4EB !important; color: #B45300; font-weight: 700; box-shadow: inset 0 0 0 1.5px #F48221; }
+    .ts-table tbody td.cell-band-vac {
+      background: #FFF4EB !important; color: #A64E00 !important; font-weight: 700 !important;
+      font-size: 10.5px !important; letter-spacing: .03em; text-transform: uppercase;
+      border-top: 1px solid #F8CEA8; border-bottom: 1px solid #F8CEA8;
+    }
+    .ts-table tbody td.cell-band-sick {
+      background: #FDEEEF !important; color: #9E2A36 !important; font-weight: 700 !important;
+      font-size: 10.5px !important; letter-spacing: .03em; text-transform: uppercase;
+    }
+    .ts-cell { position: relative; }
+    .ts-note-dot {
+      position: absolute; top: 2px; right: 2px; width: 5px; height: 5px;
+      border-radius: 50%; background: #F48221;
+    }
+    .ts-grand-card {
+      background: var(--surface); border: 1px solid #C5D2DC; border-radius: 14px;
+      overflow-x: auto; box-shadow: var(--shadow-card); margin-top: 14px; margin-bottom: 16px;
+    }
+    .ts-legend {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 9px 14px; font-size: 12px; color: var(--text-muted); margin-top: 10px;
+    }
+    .ts-leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .ts-leg-swatch {
+      width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--border); display: inline-block;
+    }
     .ts-cell.wknd { background: #F2F6F8; }
     .ts-cell.has-val { font-weight: 700; color: var(--teal-dark); }
     .ts-badge {
@@ -2223,10 +2353,43 @@
           const res = await fetch(API_CONFIG.endpoint + '?' + params.toString(), { method: 'GET' });
           const data = await res.json();
           if (data && data.ok) {
+            const rosterRaw = Array.isArray(data.roster) ? data.roster : [];
+            const roster = rosterRaw.map((r) => ({
+              ...r,
+              org: r.group_name || r.org || '',
+              category: r.group_type || r.category || (objectId === 'office' ? 'office' : 'workers'),
+              shift: r.shift || 'day'
+            }));
+            const cellsMap = {};
+            const notesMap = {};
+            if (data.cells && typeof data.cells === 'object' && !Array.isArray(data.cells)) {
+              Object.assign(cellsMap, data.cells);
+            }
+            if (Array.isArray(data.data)) {
+              data.data.forEach((entry) => {
+                const rowId = entry.row_id;
+                const sh = entry.shift || 'day';
+                if (!rowId) return;
+                if (entry.cells && typeof entry.cells === 'object') {
+                  Object.entries(entry.cells).forEach(([day, val]) => {
+                    if (val !== '' && val !== null && val !== undefined) {
+                      cellsMap[`${rowId}::${sh}::${day}`] = val;
+                    }
+                  });
+                }
+                if (entry.notes && typeof entry.notes === 'object') {
+                  Object.entries(entry.notes).forEach(([day, note]) => {
+                    if (note) notesMap[`${rowId}::${sh}::${day}`] = note;
+                  });
+                }
+              });
+            }
             const normalized = {
               object: data.object || TS_OBJECTS[objectId],
-              roster: Array.isArray(data.roster) ? data.roster : [],
-              cells: data.cells && typeof data.cells === 'object' ? data.cells : {},
+              months: Array.isArray(data.months) ? data.months : [],
+              roster,
+              cells: cellsMap,
+              notes: notesMap,
               source: 'cloud'
             };
             localStore[key] = normalized;
@@ -2242,6 +2405,7 @@
         object: TS_OBJECTS[objectId] || { id: objectId, title: objectId, hasNight: false, defaultNorm: 8 },
         roster: [],
         cells: {},
+        notes: {},
         source: 'local'
       };
       tsCache[key] = fallback;
@@ -2374,13 +2538,24 @@
 
       const days = daysInMonth(month);
       const [yy, mm] = month.split('-').map(Number);
+      const now = new Date();
+      const todayDay = (now.getFullYear() === yy && (now.getMonth() + 1) === mm) ? now.getDate() : -1;
       const shiftsToShow = shiftMode === 'both' ? ['day', 'night'] : [shiftMode];
+      const notesMap = payload.notes || {};
+
+      // Helper: role badge
+      const roleBadge = (cat) => {
+        if (cat === 'itr') return '<span class="ts-role-badge">ИТР</span>';
+        if (cat === 'office') return '<span class="ts-role-badge office">Офис</span>';
+        if (cat === 'machinery' || cat === 'tech') return '<span class="ts-role-badge machinery">Тех</span>';
+        return '<span class="ts-role-badge workers">Раб</span>';
+      };
 
       // Подсчёт KPI
       let totalShifts = 0, totalHours = 0, activeRows = 0, specialCount = 0;
       const activeRowSet = new Set();
       shiftsToShow.forEach((sh) => {
-        payload.roster.forEach((row) => {
+        payload.roster.filter((r) => (r.shift || 'day') === sh).forEach((row) => {
           const norm = Number(row.norm_hours) || obj.defaultNorm;
           let rowHas = false;
           for (let d = 1; d <= days; d++) {
@@ -2395,37 +2570,43 @@
 
       const frag = document.createDocumentFragment();
 
-      // Toolbar
-      const toolbar = document.createElement('div');
-      toolbar.className = 'ts-toolbar';
-      toolbar.innerHTML = `
-        <div class="ts-toolbar-group">
-          <div class="ts-month-nav">
-            <button type="button" id="tsPrevMonth" title="Предыдущий месяц">‹</button>
-            <span class="ts-month-label">${escapeHtml(formatMonthTitle(month))}</span>
-            <button type="button" id="tsNextMonth" title="Следующий месяц">›</button>
+      // Page Header (approved design-render v2)
+      const pageHead = document.createElement('div');
+      pageHead.className = 'ts-page-head';
+      const objTabsHtml = Object.values(TS_OBJECTS).map((o) =>
+        `<button type="button" class="ts-obj-tab${o.id === objectId ? ' active' : ''}" data-ts-obj="${o.id}">${escapeHtml(o.title)}</button>`
+      ).join('');
+      pageHead.innerHTML = `
+        <div class="ts-head-top">
+          <div>
+            <div style="font-size:19px;font-weight:700;color:var(--teal-dark);">${escapeHtml(obj.title)}</div>
+            <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px;">${escapeHtml(obj.subtitle)} · ${payload.source === 'cloud' ? 'Google Таблица' : 'Локальный режим (localStorage)'}</div>
           </div>
-          <button type="button" class="btn btn-ghost btn-sm" id="tsCurMonth">Текущий месяц</button>
-          ${obj.hasNight ? `
-          <div class="ts-seg">
-            <button type="button" data-ts-shift="day" class="${shiftMode === 'day' ? 'active' : ''}">День</button>
-            <button type="button" data-ts-shift="night" class="${shiftMode === 'night' ? 'active' : ''}">Ночь</button>
-            <button type="button" data-ts-shift="both" class="${shiftMode === 'both' ? 'active' : ''}">Обе смены</button>
-          </div>` : ''}
+          <div class="ts-obj-tabs">${objTabsHtml}</div>
         </div>
-        <div class="ts-toolbar-group">
-          <button type="button" class="btn btn-primary btn-sm" id="tsAddRowBtn">+ Строка</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="tsPrintBtn">Печать / PDF</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="tsCsvBtn">Экспорт CSV</button>
+        <div class="ts-controls">
+          <div class="ts-toolbar-group">
+            <div class="ts-month-nav">
+              <button type="button" id="tsPrevMonth" title="Предыдущий месяц">‹</button>
+              <span class="ts-month-label">${escapeHtml(formatMonthTitle(month))}</span>
+              <button type="button" id="tsNextMonth" title="Следующий месяц">›</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="tsCurMonth">Текущий месяц</button>
+            ${obj.hasNight ? `
+            <div class="ts-seg">
+              <button type="button" data-ts-shift="day" class="${shiftMode === 'day' ? 'active' : ''}">День</button>
+              <button type="button" data-ts-shift="night" class="${shiftMode === 'night' ? 'active' : ''}">Ночь</button>
+              <button type="button" data-ts-shift="both" class="${shiftMode === 'both' ? 'active' : ''}">Обе смены</button>
+            </div>` : ''}
+          </div>
+          <div class="ts-toolbar-group">
+            <button type="button" class="btn btn-primary btn-sm" id="tsAddRowBtn">+ Строка</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="tsPrintBtn">Печать / PDF</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="tsCsvBtn">Экспорт CSV</button>
+          </div>
         </div>
       `;
-      frag.appendChild(toolbar);
-
-      // Source note
-      const note = document.createElement('div');
-      note.className = 'ts-source-note';
-      note.innerHTML = `<span>${escapeHtml(obj.subtitle)}</span><span>${payload.source === 'cloud' ? 'Источник: Google Таблица' : 'Локальный режим (localStorage) — ждёт синхронизации с базой'}</span>`;
-      frag.appendChild(note);
+      frag.appendChild(pageHead);
 
       // KPIs
       const kpis = document.createElement('div');
@@ -2446,107 +2627,190 @@
         frag.appendChild(banner);
       }
 
-      // Render shift tables
+      // Render shifts as separate collapsible .ts-org-card blocks
       shiftsToShow.forEach((sh) => {
-        const wrap = document.createElement('div');
-        wrap.className = 'ts-table-wrap';
-        const banner = document.createElement('div');
-        banner.className = 'ts-shift-banner' + (sh === 'night' ? ' night' : '');
-        banner.textContent = sh === 'night' ? 'НОЧНАЯ СМЕНА' : (obj.hasNight ? 'ДНЕВНАЯ СМЕНА' : 'ТАБЕЛЬ ОФИСА');
-        wrap.appendChild(banner);
-
-        const tbl = document.createElement('table');
-        tbl.className = 'ts-table' + (sh === 'night' ? ' night-tbl' : '');
-
-        // Header
-        let theadHtml = '<thead><tr><th class="ts-col-name" rowspan="2">ФИО / Наименование</th>';
-        for (let d = 1; d <= days; d++) {
-          const wd = new Date(yy, mm - 1, d).getDay();
-          const isWknd = wd === 0 || wd === 6;
-          theadHtml += `<th class="${isWknd ? 'wknd' : ''}">${d}</th>`;
-        }
-        theadHtml += '<th rowspan="2">См.</th><th rowspan="2">Часы</th></tr><tr>';
-        for (let d = 1; d <= days; d++) {
-          const wd = new Date(yy, mm - 1, d).getDay();
-          const isWknd = wd === 0 || wd === 6;
-          theadHtml += `<th class="${isWknd ? 'wknd' : ''}">${TS_WEEKDAYS[wd]}</th>`;
-        }
-        theadHtml += '</tr></thead>';
-
-        // Group roster by org
-        const filteredRoster = payload.roster.filter((r) => {
+        const isNight = sh === 'night';
+        const shRoster = payload.roster.filter((r) => {
+          if ((r.shift || 'day') !== sh) return false;
           if (!q) return true;
           return (r.name || '').toLowerCase().includes(q) || (r.org || '').toLowerCase().includes(q);
         });
+
         const blocks = new Map();
-        filteredRoster.forEach((r) => {
+        shRoster.forEach((r) => {
           const k = r.org || 'Без блока';
           if (!blocks.has(k)) blocks.set(k, []);
           blocks.get(k).push(r);
         });
 
-        let tbodyHtml = '<tbody>';
+        const shiftBanner = document.createElement('div');
+        shiftBanner.className = 'ts-shift-banner ' + (isNight ? 'night' : 'day');
+        shiftBanner.innerHTML = `<span>${isNight ? '🌙 НОЧНАЯ СМЕНА' : (obj.hasNight ? '☀ ДНЕВНАЯ СМЕНА' : 'ТАБЕЛЬ ОФИСА')}</span><span class="meta">Блоков: ${blocks.size} · Позиций: ${shRoster.length}</span>`;
+        frag.appendChild(shiftBanner);
+
+        if (!blocks.size) {
+          const emptyCard = document.createElement('div');
+          emptyCard.className = 'ts-org-card';
+          emptyCard.innerHTML = '<div style="padding:18px;color:var(--text-muted);font-size:13px;">Состав пока пуст. Нажмите «+ Строка», чтобы добавить сотрудника или позицию.</div>';
+          frag.appendChild(emptyCard);
+          return;
+        }
+
         const grandDay = new Array(days + 1).fill(0);
         let grandS = 0, grandH = 0;
 
-        if (!blocks.size) {
-          tbodyHtml += `<tr><td colspan="${days + 3}" style="padding:18px;color:var(--text-muted);">Состав пока пуст. Нажмите «+ Строка», чтобы добавить сотрудника или позицию, либо заполните лист «Табели_Состав».</td></tr>`;
-        }
-
         blocks.forEach((rows, orgName) => {
           const blockNorm = Number(rows[0].norm_hours) || obj.defaultNorm;
-          tbodyHtml += `<tr class="ts-block-hdr"><td colspan="${days + 3}">${escapeHtml(orgName)}<span class="ts-norm-pill">×${blockNorm}</span></td></tr>`;
+          const isMachinery = rows[0].category === 'machinery' || rows[0].category === 'tech';
           const subDay = new Array(days + 1).fill(0);
           let subS = 0, subH = 0;
 
+          let rowsHtml = '';
           rows.forEach((row) => {
             const norm = Number(row.norm_hours) || obj.defaultNorm;
             let rowS = 0, rowH = 0;
-            tbodyHtml += `<tr><td class="ts-col-name" title="${escapeHtml(row.name)}">${escapeHtml(row.name)}<button type="button" class="ts-row-edit" data-ts-edit-row="${escapeHtml(row.id)}" title="Редактировать строку">✎</button></td>`;
-            for (let d = 1; d <= days; d++) {
-              const wd = new Date(yy, mm - 1, d).getDay();
-              const isWknd = wd === 0 || wd === 6;
+            rowsHtml += `<tr><td class="ts-col-name" title="${escapeHtml(row.name)}">${roleBadge(row.category)}${escapeHtml(row.name)}<button type="button" class="ts-row-edit" data-ts-edit-row="${escapeHtml(row.id)}" title="Редактировать строку">✎</button></td>`;
+            let d = 1;
+            while (d <= days) {
               const raw = payload.cells[`${row.id}::${sh}::${d}`];
               const p = parseCellVal(raw, norm);
-              if (p.shifts > 0) {
+              if (p.code === 'V' || p.code === 'S') {
+                let end = d;
+                while (end + 1 <= days && parseCellVal(payload.cells[`${row.id}::${sh}::${end + 1}`], norm).code === p.code) end++;
+                const span = end - d + 1;
+                const bandCls = p.code === 'V' ? 'cell-band-vac' : 'cell-band-sick';
+                const label = p.code === 'V' ? 'Отпуск' : 'Больничный';
+                rowsHtml += `<td class="ts-cell ${bandCls}" colspan="${span}" data-ts-cell="1" data-row-id="${escapeHtml(row.id)}" data-shift="${sh}" data-day="${d}" data-norm="${norm}" data-named="${row.is_named ? '1' : '0'}" data-row-name="${escapeHtml(row.name)}">${label}</td>`;
+                d = end + 1;
+                continue;
+              }
+              const wd = new Date(yy, mm - 1, d).getDay();
+              const isWknd = wd === 0 || wd === 6;
+              const isToday = d === todayDay;
+              const hasNote = !!notesMap[`${row.id}::${sh}::${d}`];
+              let cls = 'ts-cell';
+              if (isWknd) cls += ' wknd';
+              if (isToday) cls += ' today-col';
+              let inner = '·';
+              if (p.code === '?') { cls += ' cell-question'; inner = '?'; }
+              else if (p.shifts > 0) {
                 rowS += p.shifts;
                 rowH += p.hours;
                 subDay[d] += p.shifts;
                 grandDay[d] += p.shifts;
+                if (row.is_named && p.hours > norm) cls += ' cell-overtime';
+                else if (row.is_named && p.hours > 0 && p.hours < norm) cls += ' cell-partial';
+                else cls += ' has-val';
+                inner = escapeHtml(p.display);
               }
-              let inner = '·';
-              if (p.code === 'V') inner = '<span class="ts-badge ts-badge-V">V</span>';
-              else if (p.code === 'S') inner = '<span class="ts-badge ts-badge-S">S</span>';
-              else if (p.code === '?') inner = '<span class="ts-badge ts-badge-Q">?</span>';
-              else if (p.display) inner = escapeHtml(p.display);
-              tbodyHtml += `<td class="ts-cell${isWknd ? ' wknd' : ''}${p.shifts > 0 ? ' has-val' : ''}" data-ts-cell="1" data-row-id="${escapeHtml(row.id)}" data-shift="${sh}" data-day="${d}" data-norm="${norm}" data-named="${row.is_named ? '1' : '0'}" data-row-name="${escapeHtml(row.name)}">${inner}</td>`;
+              const noteDot = hasNote ? '<span class="ts-note-dot" title="Есть примечание"></span>' : '';
+              rowsHtml += `<td class="${cls}" data-ts-cell="1" data-row-id="${escapeHtml(row.id)}" data-shift="${sh}" data-day="${d}" data-norm="${norm}" data-named="${row.is_named ? '1' : '0'}" data-row-name="${escapeHtml(row.name)}">${inner}${noteDot}</td>`;
+              d++;
             }
             subS += rowS; subH += rowH;
-            tbodyHtml += `<td class="ts-col-sum">${rowS ? (+rowS.toFixed(2)).toString().replace('.', ',') : '0'}</td><td class="ts-col-sum">${rowH ? (+rowH.toFixed(1)).toString().replace('.', ',') : '0'}</td></tr>`;
+            rowsHtml += `<td class="ts-col-sum">${rowS ? (+rowS.toFixed(2)).toString().replace('.', ',') : '0'}</td><td class="ts-col-sum">${rowH ? (+rowH.toFixed(1)).toString().replace('.', ',') : '0'}</td></tr>`;
           });
 
           grandS += subS; grandH += subH;
-          tbodyHtml += `<tr class="ts-subtotal"><td class="ts-col-name">Всего (${escapeHtml(orgName)})</td>`;
-          for (let d = 1; d <= days; d++) tbodyHtml += `<td>${subDay[d] ? (+subDay[d].toFixed(2)).toString().replace('.', ',') : '·'}</td>`;
-          tbodyHtml += `<td>${(+subS.toFixed(2)).toString().replace('.', ',')}</td><td>${(+subH.toFixed(1)).toString().replace('.', ',')}</td></tr>`;
+
+          // Build thead
+          let theadHtml = '<thead><tr><th class="ts-col-name" rowspan="2">ФИО / Наименование</th>';
+          for (let d = 1; d <= days; d++) {
+            const wd = new Date(yy, mm - 1, d).getDay();
+            const isWknd = wd === 0 || wd === 6;
+            const isToday = d === todayDay;
+            theadHtml += `<th class="${isWknd ? 'wknd' : ''}${isToday ? ' today-col' : ''}">${d}</th>`;
+          }
+          theadHtml += '<th rowspan="2">См.</th><th rowspan="2">Часы</th></tr><tr>';
+          for (let d = 1; d <= days; d++) {
+            const wd = new Date(yy, mm - 1, d).getDay();
+            const isWknd = wd === 0 || wd === 6;
+            const isToday = d === todayDay;
+            theadHtml += `<th class="${isWknd ? 'wknd' : ''}${isToday ? ' today-col' : ''}">${TS_WEEKDAYS[wd]}</th>`;
+          }
+          theadHtml += '</tr></thead>';
+
+          let subHtml = `<tr class="ts-subtotal"><td class="ts-col-name">Всего</td>`;
+          for (let d = 1; d <= days; d++) {
+            subHtml += `<td>${subDay[d] ? (+subDay[d].toFixed(2)).toString().replace('.', ',') : '·'}</td>`;
+          }
+          subHtml += `<td>${(+subS.toFixed(2)).toString().replace('.', ',')}</td><td>${(+subH.toFixed(1)).toString().replace('.', ',')}</td></tr>`;
+
+          const card = document.createElement('div');
+          card.className = 'ts-org-card' + (isNight ? ' night' : '') + (isMachinery ? ' machinery' : '');
+          card.innerHTML = `
+            <div class="ts-org-head">
+              <div class="ts-org-head-left">
+                <span class="ts-org-chevron">▾</span>
+                <span class="ts-org-stripe"></span>
+                <span class="ts-org-name">${escapeHtml(orgName)}</span>
+                <span class="ts-chip ${isNight ? 'night-norm' : 'norm'}">Норма ×${blockNorm} ч</span>
+              </div>
+              <div class="ts-org-meta">
+                <span class="ts-chip">${rows.length} поз.</span>
+                <span class="ts-chip ${isNight ? 'night-total' : 'total'}">${(+subS.toFixed(2)).toString().replace('.', ',')} см. · ${(+subH.toFixed(1)).toString().replace('.', ',')} ч</span>
+                <button type="button" class="ts-mini-add" data-ts-add-org="${escapeHtml(orgName)}">+ строка</button>
+              </div>
+            </div>
+            <div class="ts-org-body">
+              <table class="ts-table${isNight ? ' night-tbl' : ''}">${theadHtml}<tbody>${rowsHtml}${subHtml}</tbody></table>
+            </div>
+          `;
+          card.querySelector('.ts-org-head').addEventListener('click', (e) => {
+            if (e.target.closest('.ts-mini-add')) return;
+            card.classList.toggle('collapsed');
+          });
+          card.querySelector('.ts-mini-add').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openTsRowDrawer(objectId, { org: orgName, norm_hours: blockNorm, category: rows[0].category, is_named: rows[0].is_named });
+          });
+          frag.appendChild(card);
         });
 
-        if (blocks.size) {
-          tbodyHtml += `<tr class="ts-grand"><td class="ts-col-name">ИТОГО ${sh === 'night' ? 'ночь' : 'день'}</td>`;
-          for (let d = 1; d <= days; d++) tbodyHtml += `<td>${grandDay[d] ? (+grandDay[d].toFixed(2)).toString().replace('.', ',') : '·'}</td>`;
-          tbodyHtml += `<td>${(+grandS.toFixed(2)).toString().replace('.', ',')}</td><td>${(+grandH.toFixed(1)).toString().replace('.', ',')}</td></tr>`;
+        // Grand total card for shift
+        let gThead = '<thead><tr><th class="ts-col-name">Сводка — ' + (isNight ? 'НОЧЬ' : (obj.hasNight ? 'ДЕНЬ' : 'ОФИС')) + '</th>';
+        for (let d = 1; d <= days; d++) {
+          const wd = new Date(yy, mm - 1, d).getDay();
+          gThead += `<th class="${(wd === 0 || wd === 6) ? 'wknd' : ''}${d === todayDay ? ' today-col' : ''}">${d}</th>`;
         }
-        tbodyHtml += '</tbody>';
-        tbl.innerHTML = theadHtml + tbodyHtml;
-        wrap.appendChild(tbl);
-        frag.appendChild(wrap);
+        gThead += '<th>См.</th><th>Часы</th></tr></thead>';
+        let gBody = `<tr class="ts-grand"><td class="ts-col-name">ИТОГО ${isNight ? 'ночь' : (obj.hasNight ? 'день' : 'месяц')}</td>`;
+        for (let d = 1; d <= days; d++) {
+          gBody += `<td>${grandDay[d] ? (+grandDay[d].toFixed(2)).toString().replace('.', ',') : '·'}</td>`;
+        }
+        gBody += `<td>${(+grandS.toFixed(2)).toString().replace('.', ',')}</td><td>${(+grandH.toFixed(1)).toString().replace('.', ',')}</td></tr>`;
+        const grandCard = document.createElement('div');
+        grandCard.className = 'ts-grand-card';
+        grandCard.innerHTML = `<table class="ts-table${isNight ? ' night-tbl' : ''}">${gThead}<tbody>${gBody}</tbody></table>`;
+        frag.appendChild(grandCard);
       });
+
+      // Legend
+      const legend = document.createElement('div');
+      legend.className = 'ts-legend';
+      legend.innerHTML = `
+        <span class="ts-leg-item"><span class="ts-leg-swatch" style="background:#EDF2F4"></span>Выходной</span>
+        <span class="ts-leg-item"><span class="ts-leg-swatch" style="background:#FFF7EE;border-color:#F48221"></span>Сегодня</span>
+        <span class="ts-leg-item"><span class="ts-leg-swatch" style="background:#E3F3EE"></span>Сверх нормы</span>
+        <span class="ts-leg-item"><span class="ts-leg-swatch" style="background:#FFF7E2;border-color:#F3D184"></span>Неполная смена</span>
+        <span class="ts-leg-item"><span class="ts-leg-swatch" style="background:#FFF4EB;border-color:#F8CEA8"></span>Отпуск</span>
+        <span class="ts-leg-item"><span class="ts-leg-swatch" style="background:#FDEEEF;border-color:#F2C1C7"></span>Больничный</span>
+        <span class="ts-leg-item"><span class="ts-leg-swatch" style="background:#FFF4EB;border:1.5px solid #F48221"></span>Уточнить (?)</span>
+      `;
+      frag.appendChild(legend);
 
       appEl.innerHTML = '';
       appEl.appendChild(frag);
 
       // Events
       const navToMonth = (newM, newS) => navigate(`/timesheets/${objectId}?m=${newM}` + (obj.hasNight ? `&s=${newS || shiftMode}` : ''));
+      appEl.querySelectorAll('[data-ts-obj]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const id = b.dataset.tsObj;
+          const o = TS_OBJECTS[id];
+          navigate(`/timesheets/${id}?m=${month}` + (o && o.hasNight ? `&s=${shiftMode}` : ''));
+        });
+      });
       document.getElementById('tsPrevMonth').addEventListener('click', () => navToMonth(shiftMonthStr(month, -1)));
       document.getElementById('tsNextMonth').addEventListener('click', () => navToMonth(shiftMonthStr(month, 1)));
       document.getElementById('tsCurMonth').addEventListener('click', () => navToMonth(getCurrentMonthStr()));
