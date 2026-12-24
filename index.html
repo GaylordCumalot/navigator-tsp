@@ -3241,6 +3241,7 @@
     let safetyList = loadList(STORAGE_KEYS.safety, DEFAULT_SAFETY);
     let vacationsList = loadList(STORAGE_KEYS.vacations, DEFAULT_VACATIONS);
     let selectedVacMonth = null;
+    let selectedVacYear = new Date().getFullYear();
 
     function isVacationVal(raw) {
       const s = String(raw || '').trim().toUpperCase();
@@ -3514,7 +3515,8 @@
       dl.innerHTML = activeEmps.map((e) => `<option value="${escapeHtml(e.name)}">`).join('');
 
       document.getElementById('vacEmpName').value = '';
-      const defMonth = selectedVacMonth || getCurrentMonthStr();
+      const curYear = new Date().getFullYear();
+      const defMonth = selectedVacMonth || (selectedVacYear === curYear ? getCurrentMonthStr() : `${selectedVacYear}-01`);
       document.getElementById('vacStartDate').value = `${defMonth}-01`;
       document.getElementById('vacEndDate').value = `${defMonth}-14`;
       vacDrawerBackdrop.classList.add('open');
@@ -3596,6 +3598,7 @@
         await applyVacationChangeToTimesheet(rec, addedDays, []);
       }
 
+      selectedVacYear = dStart.getFullYear();
       closeVacDrawer();
       render();
       showToast('Отпуск добавлен и передан в табель');
@@ -3610,6 +3613,7 @@
       `;
       document.getElementById('addVacBtn').addEventListener('click', openVacDrawer);
 
+      const curYear = new Date().getFullYear();
       const dismissedNames = new Set(
         (employees || [])
           .filter((e) => String(e.status || '').toLowerCase() === 'уволен')
@@ -3619,11 +3623,14 @@
       const activeVac = (vacationsList || []).filter((v) => !dismissedNames.has(String(v.name || '').trim().toLowerCase()));
 
       const monthCardsHtml = MONTHS.map((mName, idx) => {
-        const ym = `2026-${String(idx + 1).padStart(2, '0')}`;
-        const entries = activeVac.filter((v) => v.month === ym);
+        const ym = `${selectedVacYear}-${String(idx + 1).padStart(2, '0')}`;
+        const entries = activeVac.filter((v) => {
+          if (v.month !== ym) return false;
+          return !q || [v.name, v.role, v.obj, v.period].some((s) => String(s || '').toLowerCase().includes(q));
+        });
         const activeCls = selectedVacMonth === ym ? 'active' : '';
         const hasCls = entries.length ? 'has-bday' : '';
-        const preview = entries.slice(0, 3).map((e) => `<div class="month-entry">${escapeHtml(e.name)} (${escapeHtml(e.period)})</div>`).join('');
+        const preview = entries.map((e) => `<div class="month-entry">${highlight(e.name, q)} (${escapeHtml(e.period)})</div>`).join('');
         return `
           <div class="month-box ${activeCls} ${hasCls}" data-vac-month="${ym}">
             <div class="month-head"><span>${mName}</span><span class="month-num">${idx + 1}</span></div>
@@ -3632,11 +3639,12 @@
         `;
       }).join('');
 
-      const detailItems = activeVac.filter((v) => {
-        const mOk = !selectedVacMonth || v.month === selectedVacMonth;
-        const qOk = !q || [v.name, v.role, v.obj, v.period].some((s) => String(s || '').toLowerCase().includes(q));
-        return mOk && qOk;
-      });
+      const detailItems = selectedVacMonth
+        ? activeVac.filter((v) => {
+            if (v.month !== selectedVacMonth) return false;
+            return !q || [v.name, v.role, v.obj, v.period].some((s) => String(s || '').toLowerCase().includes(q));
+          })
+        : [];
 
       const detailHtml = selectedVacMonth
         ? (() => {
@@ -3653,43 +3661,69 @@
               const objId = objectIdFromLabel(v.obj);
               const targetRoute = objId ? `#/timesheets/${objId}?m=${selectedVacMonth}` : '';
               let tds = `<td class="ts-col-name">${targetRoute ? `<a class="contact-link" href="${targetRoute}">${escapeHtml(v.name)}</a>` : escapeHtml(v.name)} <span class="contact-meta">(${escapeHtml(v.period)})</span> <button type="button" class="ts-row-edit" data-vac-del="${escapeHtml(v.id)}" title="Удалить отпуск из графика и табеля">✕</button></td>`;
-              for (let d = 1; d <= days; d++) {
-                const isVac = daySet.has(d);
+              let d = 1;
+              while (d <= days) {
+                if (daySet.has(d)) {
+                  let end = d;
+                  while (end + 1 <= days && daySet.has(end + 1)) end++;
+                  const span = end - d + 1;
+                  const rangeLabel = d === end ? `${d}` : `${d}–${end}`;
+                  tds += `<td class="ts-cell cell-band-vac" colspan="${span}" data-vac-toggle="1" data-vac-id="${escapeHtml(v.id)}" data-vac-start="${d}" data-vac-end="${end}" title="Нажмите, чтобы снять отпуск (${rangeLabel})">ОТПУСК</td>`;
+                  d = end + 1;
+                  continue;
+                }
                 const wd = new Date(yy, mm - 1, d).getDay();
-                const wkCls = (!isVac && (wd === 0 || wd === 6)) ? ' wknd' : '';
-                tds += `<td class="ts-cell${isVac ? ' cell-band-vac' : wkCls}" data-vac-toggle="1" data-vac-id="${escapeHtml(v.id)}" data-vac-day="${d}" title="Нажмите, чтобы ${isVac ? 'убрать' : 'добавить'} отпуск">${isVac ? 'Отпуск' : '·'}</td>`;
+                const wkCls = (wd === 0 || wd === 6) ? ' wknd' : '';
+                tds += `<td class="ts-cell${wkCls}" data-vac-toggle="1" data-vac-id="${escapeHtml(v.id)}" data-vac-day="${d}" title="Нажмите, чтобы добавить день отпуска">·</td>`;
+                d++;
               }
               return `<tr>${tds}</tr>`;
             }).join('');
             return `<div class="ts-table-wrap" style="margin-top:14px;"><table class="ts-table">${head}<tbody>${body || '<tr><td class="ts-col-name">Нет отпусков в выбранном месяце</td></tr>'}</tbody></table></div>`;
           })()
-        : `<div class="emp-list">${detailItems.map((v) => `
-            <div class="emp-row">
-              <div><strong>${highlight(v.name, q)}</strong> <span class="contact-meta">— ${escapeHtml(v.role)} (${escapeHtml(v.period)})</span></div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span class="badge-obj ${objBadgeClass(v.obj)}">${escapeHtml(v.obj)}</span>
-                <strong>${escapeHtml(formatMonthTitle(v.month))}</strong>
-                <button type="button" class="btn btn-ghost btn-sm" data-vac-del="${escapeHtml(v.id)}" title="Удалить отпуск">✕</button>
-              </div>
-            </div>
-          `).join('') || '<div class="contact-meta">Записей нет</div>'}</div>`;
+        : '';
 
       appEl.innerHTML = `
         <div class="bday-toolbar">
-          <div class="pill-group">
+          <div class="pill-group" style="align-items:center;">
+            <div class="ts-month-nav" aria-label="Выбор года">
+              <button type="button" id="vacPrevYear" title="Предыдущий год">‹</button>
+              <span class="ts-month-label" style="min-width:68px;">${selectedVacYear}</span>
+              <button type="button" id="vacNextYear" title="Следующий год">›</button>
+            </div>
+            ${selectedVacYear !== curYear ? `<button class="btn btn-ghost btn-sm" type="button" id="vacCurYear">Текущий год (${curYear})</button>` : ''}
             <button class="pill ${selectedVacMonth === null ? 'active' : ''}" type="button" id="vacResetMonth">Все месяцы</button>
             ${selectedVacMonth ? `<span class="badge-muted">Месяц: ${escapeHtml(formatMonthTitle(selectedVacMonth))}</span>` : ''}
           </div>
-          <span class="contact-meta">Двусторонняя синхронизация с табелями активна · клик по дню меняет отпуск сразу в обоих разделах</span>
+          <span class="contact-meta">Двусторонняя синхронизация с табелями активна · клик по дню или полосе «ОТПУСК» меняет отпуск сразу в обоих разделах</span>
         </div>
         <section class="card">
-          <div class="card-header teal-dark"><span>График отпусков по месяцам</span></div>
+          <div class="card-header teal-dark"><span>График отпусков по месяцам — ${selectedVacYear}</span></div>
           <div class="card-body">
             <div class="months-grid">${monthCardsHtml}</div>
             ${detailHtml}
           </div>
         </section>
       `;
+
+      document.getElementById('vacPrevYear').addEventListener('click', () => {
+        selectedVacYear -= 1;
+        selectedVacMonth = null;
+        render();
+      });
+      document.getElementById('vacNextYear').addEventListener('click', () => {
+        selectedVacYear += 1;
+        selectedVacMonth = null;
+        render();
+      });
+      const curYearBtn = document.getElementById('vacCurYear');
+      if (curYearBtn) {
+        curYearBtn.addEventListener('click', () => {
+          selectedVacYear = curYear;
+          selectedVacMonth = null;
+          render();
+        });
+      }
 
       appEl.querySelectorAll('[data-vac-month]').forEach((el) => {
         el.addEventListener('click', () => {
@@ -3702,24 +3736,37 @@
       const resetBtn = document.getElementById('vacResetMonth');
       if (resetBtn) resetBtn.addEventListener('click', () => { selectedVacMonth = null; render(); });
 
-      // Интерактивный клик по дню в развёртке месяца -> автообновление графика и табеля
+      // Интерактивный клик по дню или объединённой полосе «ОТПУСК» -> автообновление графика и табеля
       appEl.querySelectorAll('[data-vac-toggle]').forEach((td) => {
         td.addEventListener('click', async () => {
           const id = td.dataset.vacId;
-          const day = Number(td.dataset.vacDay);
           const idx = vacationsList.findIndex((v) => v.id === id);
           if (idx < 0) return;
 
           const vac = vacationsList[idx];
           const daySet = new Set(vac.days || []);
           let added = [], removed = [];
-          if (daySet.has(day)) {
-            daySet.delete(day);
-            removed = [day];
+
+          if (td.dataset.vacStart && td.dataset.vacEnd) {
+            const rStart = Number(td.dataset.vacStart);
+            const rEnd = Number(td.dataset.vacEnd);
+            for (let d = rStart; d <= rEnd; d++) {
+              if (daySet.has(d)) {
+                daySet.delete(d);
+                removed.push(d);
+              }
+            }
           } else {
-            daySet.add(day);
-            added = [day];
+            const day = Number(td.dataset.vacDay);
+            if (daySet.has(day)) {
+              daySet.delete(day);
+              removed = [day];
+            } else {
+              daySet.add(day);
+              added = [day];
+            }
           }
+
           const nextDays = Array.from(daySet).sort((a, b) => a - b);
           if (nextDays.length === 0) {
             vacationsList.splice(idx, 1);
@@ -3732,7 +3779,7 @@
           saveVacationsLocal();
           render();
           await applyVacationChangeToTimesheet(vac, added, removed);
-          showToast(added.length ? 'Отпуск добавлен и передан в табель' : 'День отпуска снят в графике и табеле');
+          showToast(added.length ? 'Отпуск добавлен и передан в табель' : 'Период отпуска снят в графике и табеле');
         });
       });
 
@@ -3786,8 +3833,15 @@
       });
     });
 
+    let _lastRoute = getRoute();
     window.addEventListener('hashchange', () => {
       closeTsPopover();
+      const nextRoute = getRoute();
+      if (nextRoute === '/vacations' && _lastRoute !== '/vacations') {
+        selectedVacYear = new Date().getFullYear();
+        selectedVacMonth = null;
+      }
+      _lastRoute = nextRoute;
       render();
     });
 
