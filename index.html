@@ -229,8 +229,11 @@
     .grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 22px;
-      align-items: stretch;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1260px) and (min-width: 700px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .card {
@@ -284,8 +287,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 15px 16px;
-      min-height: 58px;
+      padding: 14px 16px;
+      min-height: 54px;
       border: 1px solid var(--border);
       border-radius: var(--radius-tile);
       background: var(--surface);
@@ -1963,7 +1966,7 @@
             el.classList.add('disabled');
           }
 
-          const right = isExternal ? ICONS.ext : (isInternal ? '<span class="badge-muted">Внутри</span>' : '<span class="badge-muted">Нет ссылки</span>');
+          const right = isExternal ? ICONS.ext : (isInternal ? '' : '<span class="badge-muted">Нет ссылки</span>');
           el.innerHTML = `<div class="item-left">${ICONS[it.icon] || ICONS.fileText}<span class="item-title">${highlight(it.title, q)}</span></div>${right}`;
           list.appendChild(el);
         });
