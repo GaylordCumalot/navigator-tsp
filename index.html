@@ -229,8 +229,11 @@
     .grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 22px;
-      align-items: stretch;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1260px) and (min-width: 700px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .card {
@@ -284,8 +287,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 15px 16px;
-      min-height: 58px;
+      padding: 14px 16px;
+      min-height: 54px;
       border: 1px solid var(--border);
       border-radius: var(--radius-tile);
       background: var(--surface);
@@ -983,6 +986,12 @@
       cursor: pointer;
     }
     .ts-popover-quick button:hover { background: #E3F1F6; }
+
+    .ts-popover-quick button.ts-q-vac { background: #FFF4EB; border-color: #F48221; color: #964400; }
+    .ts-popover-quick button.ts-q-sick { background: #FDEEEF; border-color: #E07A85; color: #9E2A36; }
+    .ts-popover-quick button.ts-q-ask { background: #EEF2FF; border-color: #A5B4FC; color: #3730A3; }
+    .ts-popover-hint { font-size: 10.5px; color: var(--text-muted); margin-bottom: 6px; }
+
     .ts-popover-actions { display: flex; justify-content: flex-end; gap: 6px; }
 
     @media print {
@@ -1211,12 +1220,20 @@
       <input type="hidden" id="tsRowId">
       <input type="hidden" id="tsRowObjectId">
       <div class="field">
+        <label for="tsRowEmpSelect">Сотрудник из базы «Сотрудники»</label>
+        <select id="tsRowEmpSelect">
+          <option value="">— Выбрать сотрудника (или введите вручную ниже) —</option>
+        </select>
+        <div id="tsRowEmpHint" class="contact-meta" style="font-size:12px;display:none;"></div>
+      </div>
+      <div class="field">
         <label for="tsRowOrg">Блок / организация</label>
         <input id="tsRowOrg" type="text" required placeholder="Например: ИТР ООО «ТСП»">
       </div>
       <div class="field">
         <label for="tsRowName">ФИО или наименование</label>
-        <input id="tsRowName" type="text" required placeholder="Иванов И.И. или Рабочие">
+        <input id="tsRowName" type="text" list="tsEmpDatalist" required placeholder="Иванов И.И. или Рабочие">
+        <datalist id="tsEmpDatalist"></datalist>
       </div>
       <div class="field">
         <label for="tsRowCategory">Категория</label>
@@ -1243,11 +1260,55 @@
     </form>
   </div>
 
+  <!-- Slide-over Drawer: Добавление отпуска -->
+  <div class="drawer-backdrop" id="vacDrawerBackdrop" aria-hidden="true">
+    <form class="drawer" id="vacForm">
+      <div class="drawer-head">
+        <h2 class="drawer-title">Добавить отпуск</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeVacDrawerBtn">Закрыть</button>
+      </div>
+      <div class="field">
+        <label for="vacEmpSelect">Выбрать из базы «Сотрудники»</label>
+        <select id="vacEmpSelect">
+          <option value="">— Выбрать сотрудника из базы —</option>
+        </select>
+        <div id="vacEmpHint" class="contact-meta" style="font-size:12px;display:none;"></div>
+      </div>
+      <div class="field">
+        <label for="vacEmpName">ФИО сотрудника *</label>
+        <input id="vacEmpName" type="text" list="vacEmpDatalist" required placeholder="Начните вводить ФИО">
+        <datalist id="vacEmpDatalist"></datalist>
+      </div>
+      <div class="field">
+        <label for="vacEmpObj">Объект / подразделение *</label>
+        <select id="vacEmpObj" required>
+          <option value="Офис СПб">Офис СПб</option>
+          <option value="УСК ГАСУ">УСК ГАСУ</option>
+          <option value="УЛК ГМТУ">УЛК ГМТУ</option>
+          <option value="Офис МСК">Офис МСК</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="vacStartDate">Дата начала *</label>
+        <input id="vacStartDate" type="date" required>
+      </div>
+      <div class="field">
+        <label for="vacEndDate">Дата окончания *</label>
+        <input id="vacEndDate" type="date" required>
+      </div>
+      <div class="contact-meta" style="font-size:12px;">Отпуск автоматически появится в графике и проставится в табеле выбранного объекта.</div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-ghost" id="cancelVacDrawerBtn">Отмена</button>
+        <button type="submit" class="btn btn-orange">Сохранить</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Popover двойного ввода ячейки табеля -->
   <div class="ts-popover" id="tsPopover" role="dialog" aria-label="Редактирование ячейки">
     <div class="ts-popover-title" id="tsPopTitle">Ячейка</div>
     <div class="ts-popover-grid">
-      <label>Смены
+      <label id="tsPopShiftsWrap">Смены
         <input id="tsPopShifts" type="number" step="0.1" min="0" placeholder="1">
       </label>
       <label id="tsPopHoursWrap">Часы
@@ -1256,9 +1317,9 @@
     </div>
     <div class="ts-popover-quick">
       <button type="button" data-ts-quick="clear">Очистить</button>
-      <button type="button" data-ts-quick="V" title="Отпуск">V Отп.</button>
-      <button type="button" data-ts-quick="S" title="Больничный">S Бол.</button>
-      <button type="button" data-ts-quick="?" title="Уточнить">?</button>
+      <button type="button" class="ts-q-vac" data-ts-quick="V" title="Отпуск">Отпуск</button>
+      <button type="button" class="ts-q-sick" data-ts-quick="S" title="Больничный">Больничный</button>
+      <button type="button" class="ts-q-ask" data-ts-quick="?" title="Уточнить">?</button>
     </div>
     <div class="ts-popover-actions">
       <button type="button" class="btn btn-ghost btn-sm" id="tsPopCancel">Отмена</button>
@@ -1284,6 +1345,8 @@
       birthdays: 'spb_nav_birthdays_v1',
       employees: 'spb_nav_employees_v1',
       timesheets: 'spb_nav_timesheets_v1',
+      safety: 'spb_nav_safety_v1',
+      vacations: 'spb_nav_vacations_v1',
       lastNotify: 'lastBirthdayNotify',
       notifyEnabled: 'spb_nav_notify_enabled_v1'
     };
@@ -1292,6 +1355,111 @@
     const DEFAULT_CONTACTS = [];
     const DEFAULT_BIRTHDAYS = [];
     const DEFAULT_EMPLOYEES = [];
+    const DEFAULT_SAFETY = [
+      {
+        id: 'saf-1',
+        name: 'Круглов Андрей Сергеевич',
+        roles: ['Прораб', 'Начальник участка'],
+        obj: 'СПбГМТУ',
+        certs: {
+          elec: 'да (15.04.2025)',
+          fire: 'да (15.05.2025)',
+          ind: '—',
+          ohs: '—',
+          nostroy: 'да'
+        }
+      },
+      {
+        id: 'saf-2',
+        name: 'Диденко Руслан Петрович',
+        roles: ['Производитель работ'],
+        obj: 'СПбГМТУ',
+        certs: {
+          elec: 'да (30.04.2025)',
+          fire: 'да (15.09.2022)',
+          ind: '—',
+          ohs: 'да (27.06.2022)',
+          nostroy: '—'
+        }
+      },
+      {
+        id: 'saf-3',
+        name: 'Реджепаев Нурулла Нурметович',
+        roles: ['Производитель работ'],
+        obj: 'СПбГАСУ',
+        certs: { elec: '—', fire: '—', ind: '—', ohs: '—', nostroy: '—' }
+      },
+      {
+        id: 'saf-4',
+        name: 'Заикин Никита Александрович',
+        roles: ['Начальник участка'],
+        obj: 'СПбГАСУ',
+        certs: {
+          elec: 'да (17.09.2025)',
+          fire: 'да (09.12.2026)',
+          ind: '—',
+          ohs: 'да (10.08.2026)',
+          nostroy: '—'
+        }
+      },
+      {
+        id: 'saf-5',
+        name: 'Аскеров Натиг Али оглы',
+        roles: ['Производитель работ'],
+        obj: 'СПбГМТУ',
+        certs: {
+          elec: 'да (17.09.2025)',
+          fire: '—',
+          ind: '—',
+          ohs: 'да (10.08.2026)',
+          nostroy: 'да'
+        }
+      },
+      {
+        id: 'saf-6',
+        name: 'Риндёнок Вадим Викторович',
+        roles: ['Производитель работ'],
+        obj: 'СПбГМТУ',
+        certs: {
+          elec: 'да (17.09.2025)',
+          fire: '—',
+          ind: '—',
+          ohs: 'да (10.08.2026)',
+          nostroy: '—'
+        }
+      },
+      {
+        id: 'saf-7',
+        name: 'Алексеев Валерий Васильевич',
+        roles: ['Электромонтажник'],
+        obj: 'Офис СПб',
+        certs: { elec: 'да (16.09.2025)', fire: '—', ind: '—', ohs: '—', nostroy: '—' }
+      },
+      {
+        id: 'saf-8',
+        name: 'Ломзаков Алексей Николаевич',
+        roles: ['Тракторист'],
+        obj: 'СПбГМТУ',
+        certs: { elec: '—', fire: '—', ind: '—', ohs: '—', nostroy: '—' }
+      }
+    ];
+
+    const DEFAULT_VACATIONS = [
+      { id: 'vac-1', name: 'Горбачев Александр Николаевич', role: 'Заместитель генерального директора', obj: 'Офис СПб', month: '2026-07', period: 'с 13.07 по 26.07', days: [13,14,15,16,17,18,19,20,21,22,23,24,25,26] },
+      { id: 'vac-2', name: 'Костючик Александр Владимирович', role: 'Руководитель проекта', obj: 'Офис СПб', month: '2026-06', period: 'с 08.06 по 21.06', days: [8,9,10,11,12,13,14,15,16,17,18,19,20,21] },
+      { id: 'vac-3', name: 'Костючик Александр Владимирович', role: 'Руководитель проекта', obj: 'Офис СПб', month: '2026-10', period: 'с 01.10 по 14.10', days: [1,2,3,4,5,6,7,8,9,10,11,12,13,14] },
+      { id: 'vac-4', name: 'Круглов Андрей Сергеевич', role: 'Начальник участка', obj: 'СПбГМТУ', month: '2026-08', period: 'с 27.07 по 09.08', days: [1,2,3,4,5,6,7,8,9] },
+      { id: 'vac-5', name: 'Диденко Руслан Петрович', role: 'Производитель работ', obj: 'СПбГМТУ', month: '2026-06', period: 'с 15.06 по 29.06', days: [15,16,17,18,19,20,21,22,23,24,25,26,27,28,29] },
+      { id: 'vac-6', name: 'Диденко Руслан Петрович', role: 'Производитель работ', obj: 'СПбГМТУ', month: '2026-11', period: 'с 16.11 по 30.11', days: [16,17,18,19,20,21,22,23,24,25,26,27,28,29,30] },
+      { id: 'vac-7', name: 'Реджепаев Нурулла Нурметович', role: 'Производитель работ', obj: 'СПбГАСУ', month: '2026-04', period: 'с 13.04 по 26.04', days: [13,14,15,16,17,18,19,20,21,22,23,24,25,26] },
+      { id: 'vac-8', name: 'Реджепаев Нурулла Нурметович', role: 'Производитель работ', obj: 'СПбГАСУ', month: '2026-09', period: 'с 31.08 по 13.09', days: [1,2,3,4,5,6,7,8,9,10,11,12,13] },
+      { id: 'vac-9', name: 'Башкиров Артём Дмитриевич', role: 'Инженер ПТО', obj: 'Офис СПб', month: '2026-05', period: 'с 04.05 по 08.05', days: [4,5,6,7,8] },
+      { id: 'vac-10', name: 'Башкиров Артём Дмитриевич', role: 'Инженер ПТО', obj: 'Офис СПб', month: '2026-11', period: 'с 02.11 по 15.11', days: [2,3,4,5,6,7,8,9,10,11,12,13,14,15] },
+      { id: 'vac-11', name: 'Хачатурянц Руслан Рубенович', role: 'Инженер ПТО', obj: 'Офис МСК', month: '2026-07', period: 'с 29.06 по 05.07', days: [1,2,3,4,5] },
+      { id: 'vac-12', name: 'Нефедова Валентина Павловна', role: 'Ведущий инженер ПТО', obj: 'Офис СПб', month: '2026-05', period: 'с 12.05 по 15.05', days: [12,13,14,15] },
+      { id: 'vac-13', name: 'Нефедова Валентина Павловна', role: 'Ведущий инженер ПТО', obj: 'Офис СПб', month: '2026-07', period: 'с 15.07 по 31.07', days: [15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31] }
+    ];
+
 
     const NAV_DATA = [
       {
@@ -1308,9 +1476,9 @@
           { title: 'Контакты подрядчиков', route: '/contacts', icon: 'phone' },
           { title: 'Список сотрудников ОП СПб', route: '/employees', icon: 'users' },
           { title: 'Дни рождения ОП СПб', route: '/birthdays', icon: 'calendar' },
-          { title: 'График отпусков ОП СПб', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=1922067111#gid=1922067111', icon: 'calendarCheck' },
+          { title: 'График отпусков ОП СПб', route: '/vacations', icon: 'calendarCheck' },
           { title: 'Протокол внутреннего совещания ОП СПб', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=2030023972#gid=2030023972', icon: 'notebook' },
-          { title: 'Охрана труда ОП СПб', url: 'https://docs.google.com/spreadsheets/d/1lhYIeAtCRHD5svN5lCdE5rEk-TDM65xOptXWXRckaZk/edit?usp=drivesdk', icon: 'shield' }
+          { title: 'Охрана труда ОП СПб', route: '/safety', icon: 'shield' }
         ]
       },
       {
@@ -1515,6 +1683,8 @@
       if (h.startsWith('#/contacts')) return '/contacts';
       if (h.startsWith('#/employees')) return '/employees';
       if (h.startsWith('#/birthdays')) return '/birthdays';
+      if (h.startsWith('#/safety')) return '/safety';
+      if (h.startsWith('#/vacations')) return '/vacations';
       if (h === '#/timesheets' || h === '#/timesheets/') return '/timesheets';
       const tsMatch = h.match(/^#\/timesheets\/([a-z0-9_-]+)/i);
       if (tsMatch) return '/timesheets/' + tsMatch[1].toLowerCase();
@@ -1704,6 +1874,12 @@
         if (Array.isArray(data.employees)) {
           employees = data.employees;
           localStorage.setItem(STORAGE_KEYS.employees, JSON.stringify(employees));
+          if (document.getElementById('tsRowBackdrop')?.classList.contains('open')) {
+            populateTsEmpPicker(document.getElementById('tsRowObjectId').value, document.getElementById('tsRowName').value);
+          }
+          if (document.getElementById('vacDrawerBackdrop')?.classList.contains('open')) {
+            populateVacEmpPicker(document.getElementById('vacEmpName').value);
+          }
         }
         render();
         checkMorningBirthdayNotification();
@@ -1732,12 +1908,12 @@
           showToast(data.error || 'Ошибка сохранения в таблице');
           return;
         }
-        if (data && Array.isArray(data.contacts)) {
+        if (data && Array.isArray(data.contacts) && payload.action !== 'saveTimesheetCells') {
           contacts = data.contacts;
           localStorage.setItem(STORAGE_KEYS.contacts, JSON.stringify(contacts));
           render();
         }
-        if (data && Array.isArray(data.employees)) {
+        if (data && Array.isArray(data.employees) && payload.action !== 'saveTimesheetCells') {
           employees = data.employees;
           localStorage.setItem(STORAGE_KEYS.employees, JSON.stringify(employees));
           render();
@@ -1877,11 +2053,92 @@
     document.getElementById('cancelEmployeeDrawerBtn').addEventListener('click', closeEmployeeDrawer);
     employeeBackdrop.addEventListener('click', (e) => { if (e.target === employeeBackdrop) closeEmployeeDrawer(); });
 
+    function cascadeRenameEmployee(oldName, newName) {
+      const oldNorm = String(oldName || '').trim().toLowerCase();
+      const cleanNew = String(newName || '').trim();
+      if (!oldNorm || !cleanNew || oldNorm === cleanNew.toLowerCase()) {
+        return { updatedSections: [], rosterUpdates: [] };
+      }
+
+      const updatedSections = [];
+      let vacChanged = 0;
+      vacationsList = (vacationsList || []).map((v) => {
+        if (String(v.name || '').trim().toLowerCase() === oldNorm) {
+          vacChanged++;
+          return Object.assign({}, v, { name: cleanNew });
+        }
+        return v;
+      });
+      if (vacChanged) {
+        saveVacationsLocal();
+        updatedSections.push(`отпуска (${vacChanged})`);
+      }
+
+      let safChanged = 0;
+      safetyList = (safetyList || []).map((s) => {
+        if (String(s.name || '').trim().toLowerCase() === oldNorm) {
+          safChanged++;
+          return Object.assign({}, s, { name: cleanNew });
+        }
+        return s;
+      });
+      if (safChanged) {
+        localStorage.setItem(STORAGE_KEYS.safety, JSON.stringify(safetyList));
+        updatedSections.push(`охрана труда (${safChanged})`);
+      }
+
+      let bdayChanged = 0;
+      birthdays = (birthdays || []).map((b) => {
+        if (String(b.name || '').trim().toLowerCase() === oldNorm) {
+          bdayChanged++;
+          return Object.assign({}, b, { name: cleanNew });
+        }
+        return b;
+      });
+      if (bdayChanged) {
+        updatedSections.push(`дни рождения (${bdayChanged})`);
+      }
+
+      const rosterUpdates = [];
+      let tsChanged = 0;
+      const store = loadTsLocal();
+      Object.entries(store || {}).forEach(([k, entry]) => {
+        if (!entry || !Array.isArray(entry.roster)) return;
+        let entryChanged = false;
+        entry.roster = entry.roster.map((row) => {
+          if (String(row.name || '').trim().toLowerCase() === oldNorm) {
+            tsChanged++;
+            entryChanged = true;
+            const updatedRow = Object.assign({}, row, { name: cleanNew });
+            rosterUpdates.push(updatedRow);
+            return updatedRow;
+          }
+          return row;
+        });
+        if (entryChanged) {
+          store[k] = entry;
+          if (tsCache[k]) {
+            tsCache[k] = Object.assign({}, tsCache[k], { roster: entry.roster.slice() });
+          }
+        }
+      });
+      if (tsChanged) {
+        saveTsLocal(store);
+        updatedSections.push(`табели (${tsChanged})`);
+      }
+
+      saveLocal();
+      return { updatedSections, rosterUpdates };
+    }
+
     employeeForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const existingId = document.getElementById('employeeId').value;
       const id = existingId || 'emp-' + Date.now();
       const isEdit = Boolean(existingId);
+      const prevEmp = isEdit ? employees.find((emp) => emp.id === id) : null;
+      const oldName = prevEmp ? prevEmp.name : '';
+
       const record = {
         id,
         name: document.getElementById('employeeName').value.trim(),
@@ -1899,15 +2156,35 @@
         employees.unshift(record);
       }
       saveLocal();
+
+      let cascade = { updatedSections: [], rosterUpdates: [] };
+      if (isEdit && oldName) {
+        cascade = cascadeRenameEmployee(oldName, record.name);
+      }
+
       closeEmployeeDrawer();
       render();
-      showToast(isEdit ? 'Данные сотрудника обновлены' : 'Сотрудник добавлен');
-      await postToServiceSheet({ action: isEdit ? 'updateEmployee' : 'addEmployee', record });
+      if (cascade.updatedSections.length) {
+        showToast(`ФИО обновлено в разделах: ${cascade.updatedSections.join(', ')}`);
+      } else {
+        showToast(isEdit ? 'Данные сотрудника обновлены' : 'Сотрудник добавлен');
+      }
+
+      await postToServiceSheet({
+        action: isEdit ? 'updateEmployee' : 'addEmployee',
+        record,
+        oldName: isEdit ? oldName : '',
+        cascadeSections: cascade.updatedSections
+      });
+
+      for (const rowRec of cascade.rosterUpdates) {
+        await postToServiceSheet({ action: 'saveTimesheetRow', record: rowRec });
+      }
     });
 
     function objBadgeClass(obj) {
-      if (obj === 'ГАСУ' || obj === 'СПбГАСУ') return 'gasu';
-      if (obj === 'ГМТУ' || obj === 'СПбГМТУ') return 'gmtu';
+      if (obj === 'ГАСУ' || obj === 'СПбГАСУ' || obj === 'УСК ГАСУ') return 'gasu';
+      if (obj === 'ГМТУ' || obj === 'СПбГМТУ' || obj === 'УЛК ГМТУ') return 'gmtu';
       return 'spb';
     }
 
@@ -1957,7 +2234,7 @@
             el.classList.add('disabled');
           }
 
-          const right = isExternal ? ICONS.ext : (isInternal ? '<span class="badge-muted">Внутри</span>' : '<span class="badge-muted">Нет ссылки</span>');
+          const right = isExternal ? ICONS.ext : (isInternal ? '' : '<span class="badge-muted">Нет ссылки</span>');
           el.innerHTML = `<div class="item-left">${ICONS[it.icon] || ICONS.fileText}<span class="item-title">${highlight(it.title, q)}</span></div>${right}`;
           list.appendChild(el);
         });
@@ -2272,6 +2549,20 @@
     const TS_WEEKDAYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
     let tsCache = {};
     let tsActivePop = null;
+    let tsShowEmptyRows = false;
+
+    function normTsLabel(s) {
+      return String(s || '')
+        .replace(/"ТСП\s+"/g, '"ТСП"')
+        .replace(/\s+-\s*/g, '-')
+        .replace(/\s*-\s+/g, '-')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function normTsKey(s) {
+      return normTsLabel(s).toLowerCase().replace(/ё/g, 'е');
+    }
 
     function getCurrentMonthStr() {
       const d = new Date();
@@ -2364,9 +2655,24 @@
       return p;
     }
 
-    async function fetchTimesheetData(objectId, month) {
+    const TS_CACHE_TTL_MS = 60000;
+
+    async function fetchTimesheetData(objectId, month, opts = {}) {
       const key = getTsLocalKey(objectId, month);
       const localStore = loadTsLocal();
+      const cached = tsCache[key] || localStore[key];
+      const isFresh = cached && cached._fetchedAt && (Date.now() - cached._fetchedAt < TS_CACHE_TTL_MS);
+
+      if (cached && !opts.force) {
+        tsCache[key] = cached;
+        if (API_CONFIG.endpoint && !isFresh && !fetchTimesheetData._inflight?.[key]) {
+          fetchTimesheetData._inflight = fetchTimesheetData._inflight || {};
+          fetchTimesheetData._inflight[key] = fetchTimesheetData(objectId, month, { force: true, background: true })
+            .finally(() => { delete fetchTimesheetData._inflight[key]; });
+        }
+        return cached;
+      }
+
       if (API_CONFIG.endpoint) {
         try {
           const params = new URLSearchParams({ action: 'getTimesheet', object_id: objectId, month });
@@ -2380,37 +2686,50 @@
                 .filter((e) => String(e.status || '').toLowerCase() === 'уволен')
                 .map((e) => String(e.name || '').trim().toLowerCase())
             );
-            const seenRosterKeys = new Set();
-            const roster = rosterRaw
+            const seenRosterMap = new Map();
+            const aliasRowId = new Map();
+            const roster = [];
+            rosterRaw
               .map((r) => ({
                 ...r,
-                org: r.group_name || r.org || '',
+                org: normTsLabel(r.group_name || r.org || ''),
+                name: normTsLabel(r.name || ''),
                 category: r.group_type || r.category || (objectId === 'office' ? 'office' : 'workers'),
                 shift: r.shift || 'day'
               }))
-              .filter((r) => {
-                if (r.active === false || String(r.status || '').toLowerCase() === 'archived') return false;
+              .sort((a, b) => (Number(a.sort) || 9999) - (Number(b.sort) || 9999))
+              .forEach((r) => {
+                if (r.active === false || String(r.status || '').toLowerCase() === 'archived') return;
                 const normName = String(r.name || '').trim().toLowerCase();
-                if (objectId === 'gasu' && dismissedNames.has(normName)) return false;
-                const dedupKey = `${r.shift}::${String(r.org || '').trim().toLowerCase()}::${normName}`;
-                if (seenRosterKeys.has(dedupKey)) return false;
-                seenRosterKeys.add(dedupKey);
-                return true;
+                if (!normName || dismissedNames.has(normName)) return;
+                const dedupKey = `${r.shift}::${normTsKey(r.org)}::${normTsKey(r.name)}`;
+                if (seenRosterMap.has(dedupKey)) {
+                  aliasRowId.set(r.id, seenRosterMap.get(dedupKey));
+                  return;
+                }
+                seenRosterMap.set(dedupKey, r.id);
+                roster.push(r);
               });
             const cellsMap = {};
             const notesMap = {};
             if (data.cells && typeof data.cells === 'object' && !Array.isArray(data.cells)) {
-              Object.assign(cellsMap, data.cells);
+              Object.entries(data.cells).forEach(([ck, val]) => {
+                const parts = ck.split('::');
+                const canonicalId = aliasRowId.get(parts[0]) || parts[0];
+                cellsMap[`${canonicalId}::${parts[1]}::${parts[2]}`] = val;
+              });
             }
             if (Array.isArray(data.data)) {
               data.data.forEach((entry) => {
-                const rowId = entry.row_id;
+                const rawRowId = entry.row_id;
+                const rowId = aliasRowId.get(rawRowId) || rawRowId;
                 const sh = entry.shift || 'day';
                 if (!rowId) return;
                 if (entry.cells && typeof entry.cells === 'object') {
                   Object.entries(entry.cells).forEach(([day, val]) => {
                     if (val !== '' && val !== null && val !== undefined) {
-                      cellsMap[`${rowId}::${sh}::${day}`] = val;
+                      const ck = `${rowId}::${sh}::${day}`;
+                      if (cellsMap[ck] === undefined) cellsMap[ck] = val;
                     }
                   });
                 }
@@ -2421,17 +2740,34 @@
                 }
               });
             }
+            const prevCells = (cached && cached.cells) || {};
+            const mergedCells = Object.assign({}, cellsMap);
+            // Keep pending local edits if newer
+            if (cached && cached._dirtyKeys) {
+              for (const dk of cached._dirtyKeys) {
+                if (dk in prevCells) mergedCells[dk] = prevCells[dk];
+                else delete mergedCells[dk];
+              }
+            }
             const normalized = {
               object: data.object || TS_OBJECTS[objectId],
               months: Array.isArray(data.months) ? data.months : [],
               roster,
-              cells: cellsMap,
+              cells: mergedCells,
               notes: notesMap,
-              source: 'cloud'
+              source: 'cloud',
+              _fetchedAt: Date.now(),
+              _dirtyKeys: (cached && cached._dirtyKeys) || []
             };
             localStore[key] = normalized;
             saveTsLocal(localStore);
             tsCache[key] = normalized;
+            syncAllTimesheetVacationsToSchedule(objectId, month, roster, mergedCells);
+            if (opts.background && getRoute() === '/timesheets/' + objectId) {
+              const curParams = getHashParams();
+              const curM = /^\d{4}-\d{2}$/.test(curParams.get('m') || '') ? curParams.get('m') : getCurrentMonthStr();
+              if (curM === month) render();
+            }
             return normalized;
           }
         } catch (err) {
@@ -2474,6 +2810,117 @@
       appEl.appendChild(wrap);
     }
 
+    function getActiveEmployeesSorted(preferredObjectId = '') {
+      const list = (employees || []).filter(
+        (e) => e && e.name && String(e.status || '').toLowerCase() !== 'уволен'
+      );
+      return list.slice().sort((a, b) => {
+        if (preferredObjectId) {
+          const aMatch = objectIdFromLabel(a.obj) === preferredObjectId ? 0 : 1;
+          const bMatch = objectIdFromLabel(b.obj) === preferredObjectId ? 0 : 1;
+          if (aMatch !== bMatch) return aMatch - bMatch;
+        }
+        return String(a.name || '').localeCompare(String(b.name || ''), 'ru');
+      });
+    }
+
+    function findActiveEmployeeByName(rawName) {
+      const norm = String(rawName || '').trim().toLowerCase();
+      if (!norm) return null;
+      return (employees || []).find(
+        (e) => e && String(e.status || '').toLowerCase() !== 'уволен' &&
+               String(e.name || '').trim().toLowerCase() === norm
+      ) || null;
+    }
+
+    function mapEmpObjToSelectLabel(rawObj) {
+      const s = String(rawObj || '').trim().toLowerCase();
+      if (s.includes('гасу')) return 'УСК ГАСУ';
+      if (s.includes('гмту')) return 'УЛК ГМТУ';
+      if (s.includes('мск')) return 'Офис МСК';
+      if (s.includes('офис') || s.includes('спб')) return 'Офис СПб';
+      return 'Офис СПб';
+    }
+
+    function ensureEmployeesLoaded() {
+      if ((employees || []).length === 0 && API_CONFIG.endpoint) {
+        syncFromServiceSheet();
+      }
+    }
+
+    function populateTsEmpPicker(objectId, selectedName = '') {
+      const sel = document.getElementById('tsRowEmpSelect');
+      const dl = document.getElementById('tsEmpDatalist');
+      const hint = document.getElementById('tsRowEmpHint');
+      if (!sel || !dl) return;
+
+      const list = getActiveEmployeesSorted(objectId);
+      const opts = ['<option value="">— Выбрать сотрудника (или введите вручную ниже) —</option>'];
+      const dlOpts = [];
+      let matchedVal = '';
+
+      list.forEach((e) => {
+        const label = [e.name, e.role ? `— ${e.role}` : '', e.obj ? `(${e.obj})` : ''].filter(Boolean).join(' ');
+        opts.push(`<option value="${escapeHtml(e.name)}">${escapeHtml(label)}</option>`);
+        dlOpts.push(`<option value="${escapeHtml(e.name)}">${escapeHtml(e.role ? `${e.role} · ${e.obj || ''}` : (e.obj || ''))}</option>`);
+        if (selectedName && String(e.name || '').trim().toLowerCase() === String(selectedName).trim().toLowerCase()) {
+          matchedVal = e.name;
+        }
+      });
+
+      sel.innerHTML = opts.join('');
+      dl.innerHTML = dlOpts.join('');
+      sel.value = matchedVal;
+
+      if (hint) {
+        const emp = findActiveEmployeeByName(selectedName);
+        if (emp) {
+          hint.textContent = `Из базы «Сотрудники»: ${[emp.role, emp.obj].filter(Boolean).join(' · ')}`;
+          hint.style.display = 'block';
+        } else {
+          hint.textContent = '';
+          hint.style.display = 'none';
+        }
+      }
+    }
+
+    function applyEmployeeToTsRowForm(emp, objectId, forceOrg = false) {
+      const hint = document.getElementById('tsRowEmpHint');
+      if (!emp) {
+        if (hint) { hint.textContent = ''; hint.style.display = 'none'; }
+        return;
+      }
+      document.getElementById('tsRowName').value = emp.name;
+      document.getElementById('tsRowIsNamed').checked = true;
+
+      const roleL = String(emp.role || '').toLowerCase();
+      const isWorkerRole = /(рабоч|тракторист|машинист|электромонтаж|каменщик|сварщик|штукатур|монолитчик|разнорабоч)/.test(roleL);
+      const isOfficeObj = objectId === 'office';
+
+      const orgInput = document.getElementById('tsRowOrg');
+      const catSelect = document.getElementById('tsRowCategory');
+      const normInput = document.getElementById('tsRowNorm');
+
+      if (isOfficeObj) {
+        catSelect.value = 'office';
+        if (forceOrg || !orgInput.value.trim()) orgInput.value = 'Офис ООО "ТСП", СПб';
+        normInput.value = 8;
+      } else if (isWorkerRole) {
+        catSelect.value = 'workers';
+        if (forceOrg || !orgInput.value.trim()) orgInput.value = 'Собственные силы';
+        normInput.value = 11;
+      } else {
+        catSelect.value = 'itr';
+        if (forceOrg || !orgInput.value.trim()) orgInput.value = 'ИТР ООО "ТСП"';
+        normInput.value = 11;
+      }
+
+      if (hint) {
+        hint.textContent = `Из базы «Сотрудники»: ${[emp.role, emp.obj].filter(Boolean).join(' · ')}`;
+        hint.style.display = 'block';
+      }
+    }
+
     function openTsRowDrawer(objectId, row) {
       document.getElementById('tsRowObjectId').value = objectId;
       document.getElementById('tsRowId').value = row ? row.id : '';
@@ -2484,6 +2931,8 @@
       document.getElementById('tsRowNorm').value = row ? (row.norm_hours || 11) : (TS_OBJECTS[objectId]?.defaultNorm || 11);
       document.getElementById('tsRowIsNamed').checked = row ? Boolean(row.is_named) : (objectId === 'office');
       document.getElementById('tsRowArchiveBtn').style.display = row ? '' : 'none';
+      populateTsEmpPicker(objectId, row ? row.name : '');
+      ensureEmployeesLoaded();
       document.getElementById('tsRowBackdrop').classList.add('open');
       document.getElementById('tsRowBackdrop').setAttribute('aria-hidden', 'false');
     }
@@ -2503,11 +2952,26 @@
       tsActivePop = ctx;
       const pop = document.getElementById('tsPopover');
       const obj = TS_OBJECTS[ctx.objectId];
+      const isOffice = Boolean(obj && obj.id === 'office');
       const parsed = parseCellValForObj(ctx.rawVal, ctx.normHours, obj);
       document.getElementById('tsPopTitle').textContent = `${ctx.rowName} · ${ctx.day} (${ctx.shift === 'night' ? 'Ночь' : 'День'})`;
-      document.getElementById('tsPopShifts').value = parsed.shifts || '';
-      document.getElementById('tsPopHours').value = parsed.hours || '';
-      document.getElementById('tsPopHoursWrap').style.display = (ctx.isNamed || (obj && obj.id === 'office')) ? '' : 'none';
+
+      const shiftsWrap = document.getElementById('tsPopShiftsWrap');
+      const hoursWrap = document.getElementById('tsPopHoursWrap');
+      const shiftsInput = document.getElementById('tsPopShifts');
+      const hoursInput = document.getElementById('tsPopHours');
+
+      if (isOffice) {
+        shiftsWrap.style.display = 'none';
+        hoursWrap.style.display = '';
+        shiftsInput.value = parsed.shifts || '';
+        hoursInput.value = parsed.hours || '';
+      } else {
+        shiftsWrap.style.display = '';
+        hoursWrap.style.display = ctx.isNamed ? '' : 'none';
+        shiftsInput.value = parsed.shifts || '';
+        hoursInput.value = parsed.hours || '';
+      }
 
       const rect = anchorEl.getBoundingClientRect();
       pop.classList.add('open');
@@ -2515,44 +2979,14 @@
       const top = rect.bottom + 190 > window.innerHeight ? Math.max(8, rect.top - 180) : rect.bottom + 6;
       pop.style.left = left + 'px';
       pop.style.top = top + 'px';
-      document.getElementById('tsPopShifts').focus();
-    }
 
-    function exportTimesheetCsv(objectId, month, shiftMode, payload) {
-      const days = daysInMonth(month);
-      const shiftsToExport = (shiftMode === 'both' && TS_OBJECTS[objectId]?.hasNight) ? ['day', 'night'] : [shiftMode === 'night' ? 'night' : 'day'];
-      const lines = [];
-      const header = ['Смена', 'Блок / Организация', 'ФИО / Наименование', 'Норма (ч)'];
-      for (let d = 1; d <= days; d++) header.push(String(d));
-      header.push('См.', 'Часы');
-      lines.push(header.join(';'));
-
-      shiftsToExport.forEach((sh) => {
-        const shLabel = sh === 'night' ? 'Ночь' : 'День';
-        payload.roster.forEach((row) => {
-          const norm = Number(row.norm_hours) || TS_OBJECTS[objectId]?.defaultNorm || 8;
-          let sumS = 0, sumH = 0;
-          const cols = [shLabel, row.org || '', row.name || '', norm];
-          const obj = TS_OBJECTS[objectId];
-          for (let d = 1; d <= days; d++) {
-            const key = `${row.id}::${sh}::${d}`;
-            const raw = payload.cells[key];
-            const p = parseCellValForObj(raw, norm, obj);
-            sumS += p.shifts;
-            sumH += p.hours;
-            cols.push(p.code || (p.shifts ? String(p.shifts).replace('.', ',') : ''));
-          }
-          cols.push(String(+sumS.toFixed(2)).replace('.', ','), String(+sumH.toFixed(2)).replace('.', ','));
-          lines.push(cols.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(';'));
-        });
-      });
-
-      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = `tabel_${objectId}_${month}.csv`;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      if (isOffice) {
+        hoursInput.focus();
+        hoursInput.select();
+      } else {
+        shiftsInput.focus();
+        shiftsInput.select();
+      }
     }
 
     async function renderTimesheetPage(objectId, q) {
@@ -2571,7 +3005,12 @@
       emptyState.style.display = 'none';
       headerExtraActions.innerHTML = '';
 
-      appEl.innerHTML = '<div class="ts-source-note">Загрузка табеля…</div>';
+      const cacheKey = getTsLocalKey(objectId, month);
+      const localStore = loadTsLocal();
+      const hasCached = Boolean(tsCache[cacheKey] || localStore[cacheKey]);
+      if (!hasCached) {
+        appEl.innerHTML = '<div class="ts-source-note">Загрузка табеля…</div>';
+      }
       const payload = await fetchTimesheetData(objectId, month);
       if (getRoute() !== '/timesheets/' + objectId) return;
 
@@ -2590,19 +3029,26 @@
         return '<span class="ts-role-badge workers">Раб</span>';
       };
 
-      // Подсчёт KPI
-      let totalShifts = 0, totalHours = 0, activeRows = 0, specialCount = 0;
+      // Подсчёт KPI и определение строк с фактическими данными за выбранный месяц
+      let totalShifts = 0, totalHours = 0, activeRows = 0, specialCount = 0, hiddenEmptyCount = 0;
       const activeRowSet = new Set();
+      const rowHasAnyData = new Set();
       shiftsToShow.forEach((sh) => {
         payload.roster.filter((r) => (r.shift || 'day') === sh).forEach((row) => {
           const norm = Number(row.norm_hours) || obj.defaultNorm;
-          let rowHas = false;
+          let rowHasWork = false;
+          let rowHasSpecial = false;
           for (let d = 1; d <= days; d++) {
             const p = parseCellValForObj(payload.cells[`${row.id}::${sh}::${d}`], norm, obj);
-            if (p.shifts > 0 || p.hours > 0) { totalShifts += p.shifts; totalHours += p.hours; rowHas = true; }
-            if (p.code) specialCount++;
+            if (p.shifts > 0 || p.hours > 0) { totalShifts += p.shifts; totalHours += p.hours; rowHasWork = true; }
+            if (p.code) { specialCount++; rowHasSpecial = true; }
           }
-          if (rowHas) activeRowSet.add(row.id);
+          if (rowHasWork) activeRowSet.add(row.id);
+          if (rowHasWork || rowHasSpecial || row._manualMonth === month) {
+            rowHasAnyData.add(`${row.id}::${sh}`);
+          } else {
+            hiddenEmptyCount++;
+          }
         });
       });
       activeRows = activeRowSet.size;
@@ -2639,9 +3085,9 @@
             </div>` : ''}
           </div>
           <div class="ts-toolbar-group">
+            ${hiddenEmptyCount > 0 ? `<button type="button" class="btn ${tsShowEmptyRows ? 'btn-primary' : 'btn-ghost'} btn-sm" id="tsToggleEmptyBtn">${tsShowEmptyRows ? 'Скрыть пустые' : `Показать пустые (${hiddenEmptyCount})`}</button>` : ''}
             <button type="button" class="btn btn-primary btn-sm" id="tsAddRowBtn">+ Строка</button>
             <button type="button" class="btn btn-ghost btn-sm" id="tsPrintBtn">Печать / PDF</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="tsCsvBtn">Экспорт CSV</button>
           </div>
         </div>
       `;
@@ -2671,6 +3117,7 @@
         const isNight = sh === 'night';
         const shRoster = payload.roster.filter((r) => {
           if ((r.shift || 'day') !== sh) return false;
+          if (!tsShowEmptyRows && !rowHasAnyData.has(`${r.id}::${sh}`)) return false;
           if (!q) return true;
           return (r.name || '').toLowerCase().includes(q) || (r.org || '').toLowerCase().includes(q);
         });
@@ -2690,7 +3137,7 @@
         if (!blocks.size) {
           const emptyCard = document.createElement('div');
           emptyCard.className = 'ts-org-card';
-          emptyCard.innerHTML = '<div style="padding:18px;color:var(--text-muted);font-size:13px;">Состав пока пуст. Нажмите «+ Строка», чтобы добавить сотрудника или позицию.</div>';
+          emptyCard.innerHTML = '<div style="padding:18px;color:var(--text-muted);font-size:13px;">В этой смене за выбранный месяц работ не проводилось. Нажмите «Показать пустые» или «+ Строка», чтобы внести данные.</div>';
           frag.appendChild(emptyCard);
           return;
         }
@@ -2842,9 +3289,10 @@
       appEl.appendChild(frag);
 
       // Events
-      const navToMonth = (newM, newS) => navigate(`/timesheets/${objectId}?m=${newM}` + (obj.hasNight ? `&s=${newS || shiftMode}` : ''));
+      const navToMonth = (newM, newS) => { tsShowEmptyRows = false; navigate(`/timesheets/${objectId}?m=${newM}` + (obj.hasNight ? `&s=${newS || shiftMode}` : '')); };
       appEl.querySelectorAll('[data-ts-obj]').forEach((b) => {
         b.addEventListener('click', () => {
+          tsShowEmptyRows = false;
           const id = b.dataset.tsObj;
           const o = TS_OBJECTS[id];
           navigate(`/timesheets/${id}?m=${month}` + (o && o.hasNight ? `&s=${shiftMode}` : ''));
@@ -2856,9 +3304,15 @@
       appEl.querySelectorAll('[data-ts-shift]').forEach((b) => {
         b.addEventListener('click', () => navToMonth(month, b.dataset.tsShift));
       });
+      const toggleEmptyBtn = document.getElementById('tsToggleEmptyBtn');
+      if (toggleEmptyBtn) {
+        toggleEmptyBtn.addEventListener('click', () => {
+          tsShowEmptyRows = !tsShowEmptyRows;
+          render();
+        });
+      }
       document.getElementById('tsAddRowBtn').addEventListener('click', () => openTsRowDrawer(objectId, null));
       document.getElementById('tsPrintBtn').addEventListener('click', () => window.print());
-      document.getElementById('tsCsvBtn').addEventListener('click', () => exportTimesheetCsv(objectId, month, shiftMode, payload));
 
       appEl.querySelectorAll('[data-ts-edit-row]').forEach((btn) => {
         btn.addEventListener('click', (e) => {
@@ -2898,10 +3352,10 @@
       const cellKey = `${ctx.rowId}::${ctx.shift}::${ctx.day}`;
       if (val === '' || val === null || val === undefined) delete store[key].cells[cellKey];
       else store[key].cells[cellKey] = val;
+      store[key]._dirtyKeys = Array.from(new Set([...(store[key]._dirtyKeys || []), cellKey]));
       saveTsLocal(store);
-      if (tsCache[key]) {
-        tsCache[key].cells = Object.assign({}, store[key].cells);
-      }
+      tsCache[key] = Object.assign({}, store[key], { cells: Object.assign({}, store[key].cells) });
+      syncTimesheetRowToVacations(ctx.objectId, ctx.month, ctx.rowId, ctx.shift, ctx.rowName, store[key].cells, false);
       closeTsPopover();
       render();
       const nextCells = {};
@@ -2911,7 +3365,7 @@
           nextCells[parts[2]] = v;
         }
       });
-      postToServiceSheet({
+      void postToServiceSheet({
         action: 'saveTimesheetCells',
         object_id: ctx.objectId,
         month: ctx.month,
@@ -2942,8 +3396,16 @@
       const h = parseFloat(String(e.target.value).replace(',', '.'));
       document.getElementById('tsPopShifts').value = isNaN(h) ? '' : +(h / tsActivePop.normHours).toFixed(2);
     });
+
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('tsPopover');
+      if (!pop || !pop.classList.contains('open')) return;
+      if (e.target.closest('#tsPopover') || e.target.closest('[data-ts-cell]')) return;
+      closeTsPopover();
+    });
+
     document.getElementById('tsPopCancel').addEventListener('click', closeTsPopover);
-    document.getElementById('tsPopSave').addEventListener('click', () => {
+    function submitTsPopover() {
       if (!tsActivePop) return;
       const sRaw = document.getElementById('tsPopShifts').value.trim().replace(',', '.');
       const hRaw = document.getElementById('tsPopHours').value.trim().replace(',', '.');
@@ -2974,15 +3436,47 @@
         return;
       }
       applyTsCellUpdate(tsActivePop, sNum);
+    }
+
+    document.getElementById('tsPopSave').addEventListener('click', submitTsPopover);
+    ['tsPopShifts', 'tsPopHours'].forEach((id) => {
+      document.getElementById(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitTsPopover();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeTsPopover();
+        }
+      });
     });
     document.querySelectorAll('[data-ts-quick]').forEach((btn) => {
       btn.addEventListener('click', () => {
         if (!tsActivePop) return;
         const code = btn.dataset.tsQuick;
-        applyTsCellUpdate(tsActivePop, code === 'clear' ? '' : code);
+        const mapped = code === 'clear' ? '' : (code === 'V' ? 'Отпуск' : (code === 'S' ? 'Больничный' : code));
+        applyTsCellUpdate(tsActivePop, mapped);
       });
     });
 
+    document.getElementById('tsRowEmpSelect').addEventListener('change', (e) => {
+      const emp = findActiveEmployeeByName(e.target.value);
+      const objectId = document.getElementById('tsRowObjectId').value;
+      if (emp) applyEmployeeToTsRowForm(emp, objectId, false);
+    });
+    document.getElementById('tsRowName').addEventListener('input', (e) => {
+      const emp = findActiveEmployeeByName(e.target.value);
+      const objectId = document.getElementById('tsRowObjectId').value;
+      const sel = document.getElementById('tsRowEmpSelect');
+      if (emp) {
+        if (sel) sel.value = emp.name;
+        applyEmployeeToTsRowForm(emp, objectId, false);
+      } else {
+        if (sel) sel.value = '';
+        const hint = document.getElementById('tsRowEmpHint');
+        if (hint) { hint.textContent = ''; hint.style.display = 'none'; }
+      }
+    });
     document.getElementById('closeTsRowDrawerBtn').addEventListener('click', closeTsRowDrawer);
     document.getElementById('cancelTsRowBtn').addEventListener('click', closeTsRowDrawer);
     document.getElementById('tsRowForm').addEventListener('submit', (e) => {
@@ -2991,14 +3485,24 @@
       const params = getHashParams();
       const month = /^\d{4}-\d{2}$/.test(params.get('m') || '') ? params.get('m') : getCurrentMonthStr();
       const id = document.getElementById('tsRowId').value || ('row_' + Date.now());
+      const rowNameVal = document.getElementById('tsRowName').value.trim();
+      const isDismissedEmp = (employees || []).some(
+        (emp) => String(emp.status || '').toLowerCase() === 'уволен' &&
+                 String(emp.name || '').trim().toLowerCase() === rowNameVal.toLowerCase()
+      );
+      if (isDismissedEmp) {
+        showToast('Уволенный сотрудник не может быть добавлен в табель');
+        return;
+      }
       const record = {
         id,
         object_id: objectId,
-        org: document.getElementById('tsRowOrg').value.trim(),
-        name: document.getElementById('tsRowName').value.trim(),
+        org: normTsLabel(document.getElementById('tsRowOrg').value),
+        name: normTsLabel(rowNameVal),
         category: document.getElementById('tsRowCategory').value,
         norm_hours: parseFloat(document.getElementById('tsRowNorm').value) || 8,
-        is_named: document.getElementById('tsRowIsNamed').checked
+        is_named: document.getElementById('tsRowIsNamed').checked,
+        _manualMonth: month
       };
       const store = loadTsLocal();
       const key = getTsLocalKey(objectId, month);
@@ -3030,6 +3534,629 @@
       postToServiceSheet({ action: 'archiveTimesheetRow', object_id: objectId, id });
     });
 
+
+    let safetyList = loadList(STORAGE_KEYS.safety, DEFAULT_SAFETY);
+    let vacationsList = loadList(STORAGE_KEYS.vacations, DEFAULT_VACATIONS);
+    let selectedVacMonth = null;
+    let selectedVacYear = new Date().getFullYear();
+
+    function isVacationVal(raw) {
+      const s = String(raw || '').trim().toUpperCase();
+      return s === 'V' || s === 'ОТПУСК';
+    }
+
+    function objectIdFromLabel(objLabel) {
+      const s = String(objLabel || '').trim().toLowerCase();
+      if (s.includes('гмту')) return 'gmtu';
+      if (s.includes('гасу')) return 'gasu';
+      if (s.includes('офис спб') || s === 'офис оп спб') return 'office';
+      return '';
+    }
+
+    function labelFromObjectId(objectId) {
+      if (objectId === 'gmtu') return 'УЛК ГМТУ';
+      if (objectId === 'gasu') return 'УСК ГАСУ';
+      if (objectId === 'office') return 'Офис СПб';
+      return 'Офис СПб';
+    }
+
+    function formatVacPeriod(days, ym) {
+      const sorted = Array.from(new Set((days || []).map(Number).filter((n) => n >= 1 && n <= 31))).sort((a, b) => a - b);
+      if (!sorted.length) return '';
+      const mm = String(ym || '2026-01').split('-')[1] || '01';
+      const pad = (n) => String(n).padStart(2, '0');
+      const ranges = [];
+      let start = sorted[0], prev = sorted[0];
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i] === prev + 1) {
+          prev = sorted[i];
+        } else {
+          ranges.push([start, prev]);
+          start = prev = sorted[i];
+        }
+      }
+      ranges.push([start, prev]);
+      return ranges.map(([a, b]) => (a === b ? `${pad(a)}.${mm}` : `с ${pad(a)}.${mm} по ${pad(b)}.${mm}`)).join(', ');
+    }
+
+    function saveVacationsLocal() {
+      try { localStorage.setItem(STORAGE_KEYS.vacations, JSON.stringify(vacationsList)); } catch {}
+    }
+
+    function isDismissedName(name) {
+      const norm = String(name || '').trim().toLowerCase();
+      return (employees || []).some(
+        (e) => String(e.status || '').toLowerCase() === 'уволен' && String(e.name || '').trim().toLowerCase() === norm
+      );
+    }
+
+    // Направление 1: Табель -> График отпусков (автоматически при правке ячейки)
+    function syncTimesheetRowToVacations(objectId, month, rowId, shift, rowName, cellsMap, mergeOnly = false) {
+      const cleanName = String(rowName || '').trim();
+      if (!cleanName || isDismissedName(cleanName)) return;
+
+      const vacDays = [];
+      Object.entries(cellsMap || {}).forEach(([k, v]) => {
+        const parts = k.split('::');
+        if (parts[0] === rowId && parts[1] === shift && isVacationVal(v)) {
+          const d = Number(parts[2]);
+          if (d >= 1 && d <= 31) vacDays.push(d);
+        }
+      });
+      vacDays.sort((a, b) => a - b);
+
+      const normName = cleanName.toLowerCase();
+      const idx = (vacationsList || []).findIndex(
+        (v) => v.month === month && String(v.name || '').trim().toLowerCase() === normName
+      );
+
+      if (vacDays.length > 0) {
+        const period = formatVacPeriod(vacDays, month);
+        if (idx >= 0) {
+          vacationsList[idx] = Object.assign({}, vacationsList[idx], {
+            days: vacDays,
+            period
+          });
+        } else {
+          const emp = (employees || []).find((e) => String(e.name || '').trim().toLowerCase() === normName);
+          vacationsList.push({
+            id: 'vac-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            name: emp ? emp.name : cleanName,
+            role: emp ? (emp.role || '') : '',
+            obj: emp ? (emp.obj || labelFromObjectId(objectId)) : labelFromObjectId(objectId),
+            month,
+            period,
+            days: vacDays
+          });
+        }
+        saveVacationsLocal();
+      } else if (!mergeOnly && idx >= 0) {
+        vacationsList.splice(idx, 1);
+        saveVacationsLocal();
+      }
+    }
+
+    function syncAllTimesheetVacationsToSchedule(objectId, month, roster, cellsMap) {
+      (roster || []).forEach((row) => {
+        if (!row || !row.name) return;
+        const sh = row.shift || 'day';
+        const hasAnyVac = Object.entries(cellsMap || {}).some(([k, v]) => {
+          const parts = k.split('::');
+          return parts[0] === row.id && parts[1] === sh && isVacationVal(v);
+        });
+        if (hasAnyVac) {
+          syncTimesheetRowToVacations(objectId, month, row.id, sh, row.name, cellsMap, true);
+        }
+      });
+    }
+
+    // Направление 2: График отпусков -> Табель (автоматически + отправка в Google Таблицу)
+    async function applyVacationChangeToTimesheet(vac, addedDays = [], removedDays = []) {
+      if (!vac || isDismissedName(vac.name)) return false;
+      const objectId = objectIdFromLabel(vac.obj);
+      if (!objectId) return false;
+
+      const key = getTsLocalKey(objectId, vac.month);
+      let store = loadTsLocal();
+      if (!store[key] || !(store[key].roster || []).length) {
+        await fetchTimesheetData(objectId, vac.month);
+        store = loadTsLocal();
+      }
+      const entry = store[key];
+      if (!entry || !(entry.roster || []).length) return false;
+
+      const targetName = String(vac.name || '').trim().toLowerCase();
+      let matchingRows = entry.roster.filter((r) => String(r.name || '').trim().toLowerCase() === targetName && (r.shift || 'day') === 'day');
+      if (!matchingRows.length) {
+        matchingRows = entry.roster.filter((r) => String(r.name || '').trim().toLowerCase() === targetName);
+      }
+      if (!matchingRows.length) return false;
+
+      let anyChanged = false;
+      const dirty = new Set(entry._dirtyKeys || []);
+
+      matchingRows.forEach((row) => {
+        const sh = row.shift || 'day';
+        const updates = [];
+
+        (addedDays || []).forEach((d) => {
+          const ck = `${row.id}::${sh}::${d}`;
+          if (!isVacationVal(entry.cells[ck])) {
+            entry.cells[ck] = 'Отпуск';
+            dirty.add(ck);
+            updates.push({ row_id: row.id, shift: sh, day: d, value: 'Отпуск' });
+            anyChanged = true;
+          }
+        });
+
+        (removedDays || []).forEach((d) => {
+          const ck = `${row.id}::${sh}::${d}`;
+          if (isVacationVal(entry.cells[ck])) {
+            delete entry.cells[ck];
+            dirty.add(ck);
+            updates.push({ row_id: row.id, shift: sh, day: d, value: '' });
+            anyChanged = true;
+          }
+        });
+
+        if (updates.length) {
+          const nextCells = {};
+          Object.entries(entry.cells || {}).forEach(([k, v]) => {
+            const parts = k.split('::');
+            if (parts[0] === row.id && parts[1] === sh) nextCells[parts[2]] = v;
+          });
+          void postToServiceSheet({
+            action: 'saveTimesheetCells',
+            object_id: objectId,
+            month: vac.month,
+            row_id: row.id,
+            shift: sh,
+            updates,
+            record: {
+              object_id: objectId,
+              month: vac.month,
+              shift: sh,
+              row_id: row.id,
+              cells: nextCells,
+              notes: {},
+              status: 'active',
+              updated: new Date().toISOString(),
+              updated_by: (currentSession && currentSession.user && currentSession.user.name) || 'web'
+            }
+          });
+        }
+      });
+
+      if (anyChanged) {
+        entry._dirtyKeys = Array.from(dirty);
+        store[key] = entry;
+        saveTsLocal(store);
+        tsCache[key] = Object.assign({}, entry, { cells: Object.assign({}, entry.cells) });
+      }
+      return anyChanged;
+    }
+
+    function renderSafety(q) {
+      pageTitle.textContent = 'ОП СПб — Охрана труда';
+      backBtn.style.display = 'inline-flex';
+      mobileTabs.style.display = 'none';
+      headerExtraActions.innerHTML = '';
+
+      const dismissedNames = new Set(
+        (employees || [])
+          .filter((e) => String(e.status || '').toLowerCase() === 'уволен')
+          .map((e) => String(e.name || '').trim().toLowerCase())
+      );
+
+      // Deduplicate by canonical name and join roles with '/'
+      const byName = new Map();
+      (safetyList || []).forEach((item) => {
+        const nm = String(item.name || '').trim();
+        if (!nm || dismissedNames.has(nm.toLowerCase())) return;
+        const roles = Array.isArray(item.roles) ? item.roles : String(item.role || '').split('/').map((s) => s.trim()).filter(Boolean);
+        if (!byName.has(nm.toLowerCase())) {
+          byName.set(nm.toLowerCase(), {
+            id: item.id,
+            name: nm,
+            roles: [...roles],
+            obj: item.obj || 'Офис СПб',
+            certs: Object.assign({}, item.certs || {})
+          });
+        } else {
+          const existing = byName.get(nm.toLowerCase());
+          roles.forEach((r) => { if (!existing.roles.includes(r)) existing.roles.push(r); });
+          existing.certs = Object.assign(existing.certs, item.certs || {});
+        }
+      });
+
+      const list = Array.from(byName.values()).filter((item) => {
+        if (!q) return true;
+        const roleStr = item.roles.join(' / ');
+        const certStr = Object.values(item.certs || {}).join(' ');
+        return [item.name, roleStr, item.obj, certStr].some((v) => String(v || '').toLowerCase().includes(q));
+      });
+
+      const cardsHtml = list.map((item) => {
+        const c = item.certs || {};
+        return `
+          <article class="contact-card">
+            <div class="contact-top">
+              <div class="contact-org">${highlight(item.name, q)}</div>
+              <span class="badge-obj ${objBadgeClass(item.obj)}">${escapeHtml(item.obj)}</span>
+            </div>
+            <div class="contact-meta">Должности: <strong style="color:var(--text)">${highlight(item.roles.join(' / ') || '—', q)}</strong></div>
+            <div class="contact-value">Электробезопасность: <span>${escapeHtml(c.elec || '—')}</span></div>
+            <div class="contact-value">Пожарная безопасность: <span>${escapeHtml(c.fire || '—')}</span></div>
+            <div class="contact-value">Промбезопасность: <span>${escapeHtml(c.ind || '—')}</span></div>
+            <div class="contact-value">Охрана труда: <span>${escapeHtml(c.ohs || '—')}</span></div>
+            <div class="contact-value">НОСТРОЙ: <span>${escapeHtml(c.nostroy || '—')}</span></div>
+          </article>
+        `;
+      }).join('');
+
+      appEl.innerHTML = `
+        <div class="contacts-toolbar">
+          <span class="contact-meta">Сотрудников (без уволенных, дубли объединены): ${list.length}</span>
+        </div>
+        <div class="contacts-grid">${cardsHtml || ''}</div>
+      `;
+      emptyState.classList.toggle('visible', list.length === 0);
+    }
+
+    const vacDrawerBackdrop = document.getElementById('vacDrawerBackdrop');
+    const vacForm = document.getElementById('vacForm');
+
+    function populateVacEmpPicker(selectedName = '') {
+      const sel = document.getElementById('vacEmpSelect');
+      const dl = document.getElementById('vacEmpDatalist');
+      const hint = document.getElementById('vacEmpHint');
+      if (!sel || !dl) return;
+
+      const list = getActiveEmployeesSorted('');
+      const opts = ['<option value="">— Выбрать сотрудника из базы —</option>'];
+      const dlOpts = [];
+      let matchedVal = '';
+
+      list.forEach((e) => {
+        const label = [e.name, e.role ? `— ${e.role}` : '', e.obj ? `(${e.obj})` : ''].filter(Boolean).join(' ');
+        opts.push(`<option value="${escapeHtml(e.name)}">${escapeHtml(label)}</option>`);
+        dlOpts.push(`<option value="${escapeHtml(e.name)}">${escapeHtml(e.role ? `${e.role} · ${e.obj || ''}` : (e.obj || ''))}</option>`);
+        if (selectedName && String(e.name || '').trim().toLowerCase() === String(selectedName).trim().toLowerCase()) {
+          matchedVal = e.name;
+        }
+      });
+
+      sel.innerHTML = opts.join('');
+      dl.innerHTML = dlOpts.join('');
+      sel.value = matchedVal;
+
+      if (hint) {
+        const emp = findActiveEmployeeByName(selectedName);
+        if (emp) {
+          hint.textContent = `Из базы «Сотрудники»: ${[emp.role, emp.obj].filter(Boolean).join(' · ')}`;
+          hint.style.display = 'block';
+        } else {
+          hint.textContent = '';
+          hint.style.display = 'none';
+        }
+      }
+    }
+
+    function applyEmployeeToVacForm(emp) {
+      const hint = document.getElementById('vacEmpHint');
+      if (!emp) {
+        if (hint) { hint.textContent = ''; hint.style.display = 'none'; }
+        return;
+      }
+      document.getElementById('vacEmpName').value = emp.name;
+      if (emp.obj) {
+        document.getElementById('vacEmpObj').value = mapEmpObjToSelectLabel(emp.obj);
+      }
+      if (hint) {
+        hint.textContent = `Из базы «Сотрудники»: ${[emp.role, emp.obj].filter(Boolean).join(' · ')}`;
+        hint.style.display = 'block';
+      }
+    }
+
+    function openVacDrawer() {
+      document.getElementById('vacEmpName').value = '';
+      populateVacEmpPicker('');
+      ensureEmployeesLoaded();
+      const curYear = new Date().getFullYear();
+      const defMonth = selectedVacMonth || (selectedVacYear === curYear ? getCurrentMonthStr() : `${selectedVacYear}-01`);
+      document.getElementById('vacStartDate').value = `${defMonth}-01`;
+      document.getElementById('vacEndDate').value = `${defMonth}-14`;
+      vacDrawerBackdrop.classList.add('open');
+      vacDrawerBackdrop.setAttribute('aria-hidden', 'false');
+      document.getElementById('vacEmpSelect').focus();
+    }
+
+    function closeVacDrawer() {
+      vacDrawerBackdrop.classList.remove('open');
+      vacDrawerBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('closeVacDrawerBtn').addEventListener('click', closeVacDrawer);
+    document.getElementById('cancelVacDrawerBtn').addEventListener('click', closeVacDrawer);
+    vacDrawerBackdrop.addEventListener('click', (e) => { if (e.target === vacDrawerBackdrop) closeVacDrawer(); });
+
+    document.getElementById('vacEmpSelect').addEventListener('change', (e) => {
+      const emp = findActiveEmployeeByName(e.target.value);
+      applyEmployeeToVacForm(emp);
+    });
+    document.getElementById('vacEmpName').addEventListener('input', (e) => {
+      const emp = findActiveEmployeeByName(e.target.value);
+      const sel = document.getElementById('vacEmpSelect');
+      if (emp) {
+        if (sel) sel.value = emp.name;
+        applyEmployeeToVacForm(emp);
+      } else {
+        if (sel) sel.value = '';
+        const hint = document.getElementById('vacEmpHint');
+        if (hint) { hint.textContent = ''; hint.style.display = 'none'; }
+      }
+    });
+
+    vacForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('vacEmpName').value.trim();
+      const obj = document.getElementById('vacEmpObj').value;
+      const startStr = document.getElementById('vacStartDate').value;
+      const endStr = document.getElementById('vacEndDate').value;
+
+      if (!name || !startStr || !endStr) return;
+      if (isDismissedName(name)) {
+        showToast('Уволенный сотрудник не может быть добавлен в график отпусков');
+        return;
+      }
+      const dStart = new Date(startStr + 'T00:00:00');
+      const dEnd = new Date(endStr + 'T00:00:00');
+      if (dEnd < dStart) {
+        showToast('Дата окончания раньше даты начала');
+        return;
+      }
+
+      // Split across months if period crosses month boundary
+      const byMonth = new Map();
+      for (let d = new Date(dStart); d <= dEnd; d.setDate(d.getDate() + 1)) {
+        const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        if (!byMonth.has(ym)) byMonth.set(ym, []);
+        byMonth.get(ym).push(d.getDate());
+      }
+
+      const emp = (employees || []).find((x) => String(x.name || '').trim().toLowerCase() === name.toLowerCase());
+      for (const [ym, addedDays] of byMonth.entries()) {
+        const idx = vacationsList.findIndex(
+          (v) => v.month === ym && String(v.name || '').trim().toLowerCase() === name.toLowerCase()
+        );
+        let rec;
+        if (idx >= 0) {
+          const mergedDays = Array.from(new Set([...(vacationsList[idx].days || []), ...addedDays])).sort((a, b) => a - b);
+          vacationsList[idx] = Object.assign({}, vacationsList[idx], {
+            days: mergedDays,
+            period: formatVacPeriod(mergedDays, ym)
+          });
+          rec = vacationsList[idx];
+        } else {
+          rec = {
+            id: 'vac-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            name: emp ? emp.name : name,
+            role: emp ? (emp.role || '') : '',
+            obj,
+            month: ym,
+            period: formatVacPeriod(addedDays, ym),
+            days: addedDays
+          };
+          vacationsList.push(rec);
+        }
+        saveVacationsLocal();
+        await applyVacationChangeToTimesheet(rec, addedDays, []);
+      }
+
+      selectedVacYear = dStart.getFullYear();
+      closeVacDrawer();
+      render();
+      showToast('Отпуск добавлен и передан в табель');
+    });
+
+    function renderVacations(q) {
+      pageTitle.textContent = 'ОП СПб — График отпусков';
+      backBtn.style.display = 'inline-flex';
+      mobileTabs.style.display = 'none';
+      headerExtraActions.innerHTML = `
+        <button class="btn btn-primary" id="addVacBtn" type="button">+ Добавить отпуск</button>
+      `;
+      document.getElementById('addVacBtn').addEventListener('click', openVacDrawer);
+
+      const curYear = new Date().getFullYear();
+      const dismissedNames = new Set(
+        (employees || [])
+          .filter((e) => String(e.status || '').toLowerCase() === 'уволен')
+          .map((e) => String(e.name || '').trim().toLowerCase())
+      );
+
+      const activeVac = (vacationsList || []).filter((v) => !dismissedNames.has(String(v.name || '').trim().toLowerCase()));
+
+      const monthCardsHtml = MONTHS.map((mName, idx) => {
+        const ym = `${selectedVacYear}-${String(idx + 1).padStart(2, '0')}`;
+        const entries = activeVac.filter((v) => {
+          if (v.month !== ym) return false;
+          return !q || [v.name, v.role, v.obj, v.period].some((s) => String(s || '').toLowerCase().includes(q));
+        });
+        const activeCls = selectedVacMonth === ym ? 'active' : '';
+        const hasCls = entries.length ? 'has-bday' : '';
+        const preview = entries.map((e) => `<div class="month-entry">${highlight(e.name, q)} (${escapeHtml(e.period)})</div>`).join('');
+        return `
+          <div class="month-box ${activeCls} ${hasCls}" data-vac-month="${ym}">
+            <div class="month-head"><span>${mName}</span><span class="month-num">${idx + 1}</span></div>
+            ${preview || '<div class="month-entry">—</div>'}
+          </div>
+        `;
+      }).join('');
+
+      const detailItems = selectedVacMonth
+        ? activeVac.filter((v) => {
+            if (v.month !== selectedVacMonth) return false;
+            return !q || [v.name, v.role, v.obj, v.period].some((s) => String(s || '').toLowerCase().includes(q));
+          })
+        : [];
+
+      const detailHtml = selectedVacMonth
+        ? (() => {
+            const days = daysInMonth(selectedVacMonth);
+            const [yy, mm] = selectedVacMonth.split('-').map(Number);
+            let head = '<thead><tr><th class="ts-col-name">Сотрудник</th>';
+            for (let d = 1; d <= days; d++) {
+              const wd = new Date(yy, mm - 1, d).getDay();
+              head += `<th class="${(wd === 0 || wd === 6) ? 'wknd' : ''}">${d}</th>`;
+            }
+            head += '</tr></thead>';
+            const body = detailItems.map((v) => {
+              const daySet = new Set(v.days || []);
+              const objId = objectIdFromLabel(v.obj);
+              const targetRoute = objId ? `#/timesheets/${objId}?m=${selectedVacMonth}` : '';
+              let tds = `<td class="ts-col-name">${targetRoute ? `<a class="contact-link" href="${targetRoute}">${escapeHtml(v.name)}</a>` : escapeHtml(v.name)} <span class="contact-meta">(${escapeHtml(v.period)})</span> <button type="button" class="ts-row-edit" data-vac-del="${escapeHtml(v.id)}" title="Удалить отпуск из графика и табеля">✕</button></td>`;
+              let d = 1;
+              while (d <= days) {
+                if (daySet.has(d)) {
+                  let end = d;
+                  while (end + 1 <= days && daySet.has(end + 1)) end++;
+                  const span = end - d + 1;
+                  const rangeLabel = d === end ? `${d}` : `${d}–${end}`;
+                  tds += `<td class="ts-cell cell-band-vac" colspan="${span}" data-vac-toggle="1" data-vac-id="${escapeHtml(v.id)}" data-vac-start="${d}" data-vac-end="${end}" title="Нажмите, чтобы снять отпуск (${rangeLabel})">ОТПУСК</td>`;
+                  d = end + 1;
+                  continue;
+                }
+                const wd = new Date(yy, mm - 1, d).getDay();
+                const wkCls = (wd === 0 || wd === 6) ? ' wknd' : '';
+                tds += `<td class="ts-cell${wkCls}" data-vac-toggle="1" data-vac-id="${escapeHtml(v.id)}" data-vac-day="${d}" title="Нажмите, чтобы добавить день отпуска">·</td>`;
+                d++;
+              }
+              return `<tr>${tds}</tr>`;
+            }).join('');
+            return `<div class="ts-table-wrap" style="margin-top:14px;"><table class="ts-table">${head}<tbody>${body || '<tr><td class="ts-col-name">Нет отпусков в выбранном месяце</td></tr>'}</tbody></table></div>`;
+          })()
+        : '';
+
+      appEl.innerHTML = `
+        <div class="bday-toolbar">
+          <div class="pill-group" style="align-items:center;">
+            <div class="ts-month-nav" aria-label="Выбор года">
+              <button type="button" id="vacPrevYear" title="Предыдущий год">‹</button>
+              <span class="ts-month-label" style="min-width:68px;">${selectedVacYear}</span>
+              <button type="button" id="vacNextYear" title="Следующий год">›</button>
+            </div>
+            ${selectedVacYear !== curYear ? `<button class="btn btn-ghost btn-sm" type="button" id="vacCurYear">Текущий год (${curYear})</button>` : ''}
+            <button class="pill ${selectedVacMonth === null ? 'active' : ''}" type="button" id="vacResetMonth">Все месяцы</button>
+            ${selectedVacMonth ? `<span class="badge-muted">Месяц: ${escapeHtml(formatMonthTitle(selectedVacMonth))}</span>` : ''}
+          </div>
+          <span class="contact-meta">Двусторонняя синхронизация с табелями активна · клик по дню или полосе «ОТПУСК» меняет отпуск сразу в обоих разделах</span>
+        </div>
+        <section class="card">
+          <div class="card-header teal-dark"><span>График отпусков по месяцам — ${selectedVacYear}</span></div>
+          <div class="card-body">
+            <div class="months-grid">${monthCardsHtml}</div>
+            ${detailHtml}
+          </div>
+        </section>
+      `;
+
+      document.getElementById('vacPrevYear').addEventListener('click', () => {
+        selectedVacYear -= 1;
+        selectedVacMonth = null;
+        render();
+      });
+      document.getElementById('vacNextYear').addEventListener('click', () => {
+        selectedVacYear += 1;
+        selectedVacMonth = null;
+        render();
+      });
+      const curYearBtn = document.getElementById('vacCurYear');
+      if (curYearBtn) {
+        curYearBtn.addEventListener('click', () => {
+          selectedVacYear = curYear;
+          selectedVacMonth = null;
+          render();
+        });
+      }
+
+      appEl.querySelectorAll('[data-vac-month]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const ym = el.dataset.vacMonth;
+          selectedVacMonth = selectedVacMonth === ym ? null : ym;
+          render();
+        });
+      });
+
+      const resetBtn = document.getElementById('vacResetMonth');
+      if (resetBtn) resetBtn.addEventListener('click', () => { selectedVacMonth = null; render(); });
+
+      // Интерактивный клик по дню или объединённой полосе «ОТПУСК» -> автообновление графика и табеля
+      appEl.querySelectorAll('[data-vac-toggle]').forEach((td) => {
+        td.addEventListener('click', async () => {
+          const id = td.dataset.vacId;
+          const idx = vacationsList.findIndex((v) => v.id === id);
+          if (idx < 0) return;
+
+          const vac = vacationsList[idx];
+          const daySet = new Set(vac.days || []);
+          let added = [], removed = [];
+
+          if (td.dataset.vacStart && td.dataset.vacEnd) {
+            const rStart = Number(td.dataset.vacStart);
+            const rEnd = Number(td.dataset.vacEnd);
+            for (let d = rStart; d <= rEnd; d++) {
+              if (daySet.has(d)) {
+                daySet.delete(d);
+                removed.push(d);
+              }
+            }
+          } else {
+            const day = Number(td.dataset.vacDay);
+            if (daySet.has(day)) {
+              daySet.delete(day);
+              removed = [day];
+            } else {
+              daySet.add(day);
+              added = [day];
+            }
+          }
+
+          const nextDays = Array.from(daySet).sort((a, b) => a - b);
+          if (nextDays.length === 0) {
+            vacationsList.splice(idx, 1);
+          } else {
+            vacationsList[idx] = Object.assign({}, vac, {
+              days: nextDays,
+              period: formatVacPeriod(nextDays, vac.month)
+            });
+          }
+          saveVacationsLocal();
+          render();
+          await applyVacationChangeToTimesheet(vac, added, removed);
+          showToast(added.length ? 'Отпуск добавлен и передан в табель' : 'Период отпуска снят в графике и табеле');
+        });
+      });
+
+      // Удаление отпуска целиком -> очистка в графике и табеле
+      appEl.querySelectorAll('[data-vac-del]').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.vacDel;
+          const idx = vacationsList.findIndex((v) => v.id === id);
+          if (idx < 0) return;
+          const vac = vacationsList[idx];
+          vacationsList.splice(idx, 1);
+          saveVacationsLocal();
+          render();
+          await applyVacationChangeToTimesheet(vac, [], vac.days || []);
+          showToast('Отпуск удалён из графика и табеля');
+        });
+      });
+
+      emptyState.classList.remove('visible');
+    }
+
     function render() {
       const q = searchInput.value.trim().toLowerCase();
       searchClear.classList.toggle('visible', q.length > 0);
@@ -3038,12 +4165,17 @@
       if (route === '/contacts') renderContacts(q);
       else if (route === '/employees') renderEmployees(q);
       else if (route === '/birthdays') renderBirthdays(q);
+      else if (route === '/safety') renderSafety(q);
+      else if (route === '/vacations') renderVacations(q);
       else if (route === '/timesheets') renderTimesheetsHub();
       else if (route.startsWith('/timesheets/')) renderTimesheetPage(route.slice('/timesheets/'.length), q);
       else renderNavigator(q);
     }
 
-    backBtn.addEventListener('click', () => navigate('/navigator'));
+    backBtn.addEventListener('click', () => {
+      closeTsPopover();
+      navigate('/navigator');
+    });
     searchInput.addEventListener('input', render);
     searchClear.addEventListener('click', () => { searchInput.value = ''; searchInput.focus(); render(); });
 
@@ -3056,7 +4188,17 @@
       });
     });
 
-    window.addEventListener('hashchange', render);
+    let _lastRoute = getRoute();
+    window.addEventListener('hashchange', () => {
+      closeTsPopover();
+      const nextRoute = getRoute();
+      if (nextRoute === '/vacations' && _lastRoute !== '/vacations') {
+        selectedVacYear = new Date().getFullYear();
+        selectedVacMonth = null;
+      }
+      _lastRoute = nextRoute;
+      render();
+    });
 
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement.tagName;
@@ -3066,6 +4208,7 @@
       } else if (e.key === 'Escape') {
         if (backdrop.classList.contains('open')) closeDrawer();
         else if (employeeBackdrop.classList.contains('open')) closeEmployeeDrawer();
+        else if (vacDrawerBackdrop.classList.contains('open')) closeVacDrawer();
         else if (document.activeElement === searchInput) { searchInput.value = ''; searchInput.blur(); render(); }
       }
     });
