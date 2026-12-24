@@ -2427,6 +2427,20 @@
     const TS_WEEKDAYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
     let tsCache = {};
     let tsActivePop = null;
+    let tsShowEmptyRows = false;
+
+    function normTsLabel(s) {
+      return String(s || '')
+        .replace(/"ТСП\s+"/g, '"ТСП"')
+        .replace(/\s+-\s*/g, '-')
+        .replace(/\s*-\s+/g, '-')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function normTsKey(s) {
+      return normTsLabel(s).toLowerCase().replace(/ё/g, 'е');
+    }
 
     function getCurrentMonthStr() {
       const d = new Date();
@@ -2550,37 +2564,50 @@
                 .filter((e) => String(e.status || '').toLowerCase() === 'уволен')
                 .map((e) => String(e.name || '').trim().toLowerCase())
             );
-            const seenRosterKeys = new Set();
-            const roster = rosterRaw
+            const seenRosterMap = new Map();
+            const aliasRowId = new Map();
+            const roster = [];
+            rosterRaw
               .map((r) => ({
                 ...r,
-                org: r.group_name || r.org || '',
+                org: normTsLabel(r.group_name || r.org || ''),
+                name: normTsLabel(r.name || ''),
                 category: r.group_type || r.category || (objectId === 'office' ? 'office' : 'workers'),
                 shift: r.shift || 'day'
               }))
-              .filter((r) => {
-                if (r.active === false || String(r.status || '').toLowerCase() === 'archived') return false;
+              .sort((a, b) => (Number(a.sort) || 9999) - (Number(b.sort) || 9999))
+              .forEach((r) => {
+                if (r.active === false || String(r.status || '').toLowerCase() === 'archived') return;
                 const normName = String(r.name || '').trim().toLowerCase();
-                if (dismissedNames.has(normName)) return false;
-                const dedupKey = `${r.shift}::${String(r.org || '').trim().toLowerCase()}::${normName}`;
-                if (seenRosterKeys.has(dedupKey)) return false;
-                seenRosterKeys.add(dedupKey);
-                return true;
+                if (!normName || dismissedNames.has(normName)) return;
+                const dedupKey = `${r.shift}::${normTsKey(r.org)}::${normTsKey(r.name)}`;
+                if (seenRosterMap.has(dedupKey)) {
+                  aliasRowId.set(r.id, seenRosterMap.get(dedupKey));
+                  return;
+                }
+                seenRosterMap.set(dedupKey, r.id);
+                roster.push(r);
               });
             const cellsMap = {};
             const notesMap = {};
             if (data.cells && typeof data.cells === 'object' && !Array.isArray(data.cells)) {
-              Object.assign(cellsMap, data.cells);
+              Object.entries(data.cells).forEach(([ck, val]) => {
+                const parts = ck.split('::');
+                const canonicalId = aliasRowId.get(parts[0]) || parts[0];
+                cellsMap[`${canonicalId}::${parts[1]}::${parts[2]}`] = val;
+              });
             }
             if (Array.isArray(data.data)) {
               data.data.forEach((entry) => {
-                const rowId = entry.row_id;
+                const rawRowId = entry.row_id;
+                const rowId = aliasRowId.get(rawRowId) || rawRowId;
                 const sh = entry.shift || 'day';
                 if (!rowId) return;
                 if (entry.cells && typeof entry.cells === 'object') {
                   Object.entries(entry.cells).forEach(([day, val]) => {
                     if (val !== '' && val !== null && val !== undefined) {
-                      cellsMap[`${rowId}::${sh}::${day}`] = val;
+                      const ck = `${rowId}::${sh}::${day}`;
+                      if (cellsMap[ck] === undefined) cellsMap[ck] = val;
                     }
                   });
                 }
@@ -2767,19 +2794,26 @@
         return '<span class="ts-role-badge workers">Раб</span>';
       };
 
-      // Подсчёт KPI
-      let totalShifts = 0, totalHours = 0, activeRows = 0, specialCount = 0;
+      // Подсчёт KPI и определение строк с фактическими данными за выбранный месяц
+      let totalShifts = 0, totalHours = 0, activeRows = 0, specialCount = 0, hiddenEmptyCount = 0;
       const activeRowSet = new Set();
+      const rowHasAnyData = new Set();
       shiftsToShow.forEach((sh) => {
         payload.roster.filter((r) => (r.shift || 'day') === sh).forEach((row) => {
           const norm = Number(row.norm_hours) || obj.defaultNorm;
-          let rowHas = false;
+          let rowHasWork = false;
+          let rowHasSpecial = false;
           for (let d = 1; d <= days; d++) {
             const p = parseCellValForObj(payload.cells[`${row.id}::${sh}::${d}`], norm, obj);
-            if (p.shifts > 0 || p.hours > 0) { totalShifts += p.shifts; totalHours += p.hours; rowHas = true; }
-            if (p.code) specialCount++;
+            if (p.shifts > 0 || p.hours > 0) { totalShifts += p.shifts; totalHours += p.hours; rowHasWork = true; }
+            if (p.code) { specialCount++; rowHasSpecial = true; }
           }
-          if (rowHas) activeRowSet.add(row.id);
+          if (rowHasWork) activeRowSet.add(row.id);
+          if (rowHasWork || rowHasSpecial || row._manualMonth === month) {
+            rowHasAnyData.add(`${row.id}::${sh}`);
+          } else {
+            hiddenEmptyCount++;
+          }
         });
       });
       activeRows = activeRowSet.size;
@@ -2816,9 +2850,9 @@
             </div>` : ''}
           </div>
           <div class="ts-toolbar-group">
+            ${hiddenEmptyCount > 0 ? `<button type="button" class="btn ${tsShowEmptyRows ? 'btn-primary' : 'btn-ghost'} btn-sm" id="tsToggleEmptyBtn">${tsShowEmptyRows ? 'Скрыть пустые' : `Показать пустые (${hiddenEmptyCount})`}</button>` : ''}
             <button type="button" class="btn btn-primary btn-sm" id="tsAddRowBtn">+ Строка</button>
             <button type="button" class="btn btn-ghost btn-sm" id="tsPrintBtn">Печать / PDF</button>
-            
           </div>
         </div>
       `;
@@ -2848,6 +2882,7 @@
         const isNight = sh === 'night';
         const shRoster = payload.roster.filter((r) => {
           if ((r.shift || 'day') !== sh) return false;
+          if (!tsShowEmptyRows && !rowHasAnyData.has(`${r.id}::${sh}`)) return false;
           if (!q) return true;
           return (r.name || '').toLowerCase().includes(q) || (r.org || '').toLowerCase().includes(q);
         });
@@ -2867,7 +2902,7 @@
         if (!blocks.size) {
           const emptyCard = document.createElement('div');
           emptyCard.className = 'ts-org-card';
-          emptyCard.innerHTML = '<div style="padding:18px;color:var(--text-muted);font-size:13px;">Состав пока пуст. Нажмите «+ Строка», чтобы добавить сотрудника или позицию.</div>';
+          emptyCard.innerHTML = '<div style="padding:18px;color:var(--text-muted);font-size:13px;">В этой смене за выбранный месяц работ не проводилось. Нажмите «Показать пустые» или «+ Строка», чтобы внести данные.</div>';
           frag.appendChild(emptyCard);
           return;
         }
@@ -3019,9 +3054,10 @@
       appEl.appendChild(frag);
 
       // Events
-      const navToMonth = (newM, newS) => navigate(`/timesheets/${objectId}?m=${newM}` + (obj.hasNight ? `&s=${newS || shiftMode}` : ''));
+      const navToMonth = (newM, newS) => { tsShowEmptyRows = false; navigate(`/timesheets/${objectId}?m=${newM}` + (obj.hasNight ? `&s=${newS || shiftMode}` : '')); };
       appEl.querySelectorAll('[data-ts-obj]').forEach((b) => {
         b.addEventListener('click', () => {
+          tsShowEmptyRows = false;
           const id = b.dataset.tsObj;
           const o = TS_OBJECTS[id];
           navigate(`/timesheets/${id}?m=${month}` + (o && o.hasNight ? `&s=${shiftMode}` : ''));
@@ -3033,6 +3069,13 @@
       appEl.querySelectorAll('[data-ts-shift]').forEach((b) => {
         b.addEventListener('click', () => navToMonth(month, b.dataset.tsShift));
       });
+      const toggleEmptyBtn = document.getElementById('tsToggleEmptyBtn');
+      if (toggleEmptyBtn) {
+        toggleEmptyBtn.addEventListener('click', () => {
+          tsShowEmptyRows = !tsShowEmptyRows;
+          render();
+        });
+      }
       document.getElementById('tsAddRowBtn').addEventListener('click', () => openTsRowDrawer(objectId, null));
       document.getElementById('tsPrintBtn').addEventListener('click', () => window.print());
 
@@ -3201,11 +3244,12 @@
       const record = {
         id,
         object_id: objectId,
-        org: document.getElementById('tsRowOrg').value.trim(),
-        name: rowNameVal,
+        org: normTsLabel(document.getElementById('tsRowOrg').value),
+        name: normTsLabel(rowNameVal),
         category: document.getElementById('tsRowCategory').value,
         norm_hours: parseFloat(document.getElementById('tsRowNorm').value) || 8,
-        is_named: document.getElementById('tsRowIsNamed').checked
+        is_named: document.getElementById('tsRowIsNamed').checked,
+        _manualMonth: month
       };
       const store = loadTsLocal();
       const key = getTsLocalKey(objectId, month);
