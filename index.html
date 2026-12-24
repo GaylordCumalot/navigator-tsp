@@ -983,6 +983,12 @@
       cursor: pointer;
     }
     .ts-popover-quick button:hover { background: #E3F1F6; }
+
+    .ts-popover-quick button.ts-q-vac { background: #FFF4EB; border-color: #F48221; color: #964400; }
+    .ts-popover-quick button.ts-q-sick { background: #FDEEEF; border-color: #E07A85; color: #9E2A36; }
+    .ts-popover-quick button.ts-q-ask { background: #EEF2FF; border-color: #A5B4FC; color: #3730A3; }
+    .ts-popover-hint { font-size: 10.5px; color: var(--text-muted); margin-bottom: 6px; }
+
     .ts-popover-actions { display: flex; justify-content: flex-end; gap: 6px; }
 
     @media print {
@@ -1247,7 +1253,7 @@
   <div class="ts-popover" id="tsPopover" role="dialog" aria-label="Редактирование ячейки">
     <div class="ts-popover-title" id="tsPopTitle">Ячейка</div>
     <div class="ts-popover-grid">
-      <label>Смены
+      <label id="tsPopShiftsWrap">Смены
         <input id="tsPopShifts" type="number" step="0.1" min="0" placeholder="1">
       </label>
       <label id="tsPopHoursWrap">Часы
@@ -1256,9 +1262,9 @@
     </div>
     <div class="ts-popover-quick">
       <button type="button" data-ts-quick="clear">Очистить</button>
-      <button type="button" data-ts-quick="V" title="Отпуск">V Отп.</button>
-      <button type="button" data-ts-quick="S" title="Больничный">S Бол.</button>
-      <button type="button" data-ts-quick="?" title="Уточнить">?</button>
+      <button type="button" class="ts-q-vac" data-ts-quick="V" title="Отпуск">Отпуск</button>
+      <button type="button" class="ts-q-sick" data-ts-quick="S" title="Больничный">Больничный</button>
+      <button type="button" class="ts-q-ask" data-ts-quick="?" title="Уточнить">?</button>
     </div>
     <div class="ts-popover-actions">
       <button type="button" class="btn btn-ghost btn-sm" id="tsPopCancel">Отмена</button>
@@ -1732,12 +1738,12 @@
           showToast(data.error || 'Ошибка сохранения в таблице');
           return;
         }
-        if (data && Array.isArray(data.contacts)) {
+        if (data && Array.isArray(data.contacts) && payload.action !== 'saveTimesheetCells') {
           contacts = data.contacts;
           localStorage.setItem(STORAGE_KEYS.contacts, JSON.stringify(contacts));
           render();
         }
-        if (data && Array.isArray(data.employees)) {
+        if (data && Array.isArray(data.employees) && payload.action !== 'saveTimesheetCells') {
           employees = data.employees;
           localStorage.setItem(STORAGE_KEYS.employees, JSON.stringify(employees));
           render();
@@ -2364,9 +2370,24 @@
       return p;
     }
 
-    async function fetchTimesheetData(objectId, month) {
+    const TS_CACHE_TTL_MS = 60000;
+
+    async function fetchTimesheetData(objectId, month, opts = {}) {
       const key = getTsLocalKey(objectId, month);
       const localStore = loadTsLocal();
+      const cached = tsCache[key] || localStore[key];
+      const isFresh = cached && cached._fetchedAt && (Date.now() - cached._fetchedAt < TS_CACHE_TTL_MS);
+
+      if (cached && !opts.force) {
+        tsCache[key] = cached;
+        if (API_CONFIG.endpoint && !isFresh && !fetchTimesheetData._inflight?.[key]) {
+          fetchTimesheetData._inflight = fetchTimesheetData._inflight || {};
+          fetchTimesheetData._inflight[key] = fetchTimesheetData(objectId, month, { force: true, background: true })
+            .finally(() => { delete fetchTimesheetData._inflight[key]; });
+        }
+        return cached;
+      }
+
       if (API_CONFIG.endpoint) {
         try {
           const params = new URLSearchParams({ action: 'getTimesheet', object_id: objectId, month });
@@ -2391,7 +2412,7 @@
               .filter((r) => {
                 if (r.active === false || String(r.status || '').toLowerCase() === 'archived') return false;
                 const normName = String(r.name || '').trim().toLowerCase();
-                if (objectId === 'gasu' && dismissedNames.has(normName)) return false;
+                if (dismissedNames.has(normName)) return false;
                 const dedupKey = `${r.shift}::${String(r.org || '').trim().toLowerCase()}::${normName}`;
                 if (seenRosterKeys.has(dedupKey)) return false;
                 seenRosterKeys.add(dedupKey);
@@ -2421,17 +2442,33 @@
                 }
               });
             }
+            const prevCells = (cached && cached.cells) || {};
+            const mergedCells = Object.assign({}, cellsMap);
+            // Keep pending local edits if newer
+            if (cached && cached._dirtyKeys) {
+              for (const dk of cached._dirtyKeys) {
+                if (dk in prevCells) mergedCells[dk] = prevCells[dk];
+                else delete mergedCells[dk];
+              }
+            }
             const normalized = {
               object: data.object || TS_OBJECTS[objectId],
               months: Array.isArray(data.months) ? data.months : [],
               roster,
-              cells: cellsMap,
+              cells: mergedCells,
               notes: notesMap,
-              source: 'cloud'
+              source: 'cloud',
+              _fetchedAt: Date.now(),
+              _dirtyKeys: (cached && cached._dirtyKeys) || []
             };
             localStore[key] = normalized;
             saveTsLocal(localStore);
             tsCache[key] = normalized;
+            if (opts.background && getRoute() === '/timesheets/' + objectId) {
+              const curParams = getHashParams();
+              const curM = /^\d{4}-\d{2}$/.test(curParams.get('m') || '') ? curParams.get('m') : getCurrentMonthStr();
+              if (curM === month) render();
+            }
             return normalized;
           }
         } catch (err) {
@@ -2503,11 +2540,26 @@
       tsActivePop = ctx;
       const pop = document.getElementById('tsPopover');
       const obj = TS_OBJECTS[ctx.objectId];
+      const isOffice = Boolean(obj && obj.id === 'office');
       const parsed = parseCellValForObj(ctx.rawVal, ctx.normHours, obj);
       document.getElementById('tsPopTitle').textContent = `${ctx.rowName} · ${ctx.day} (${ctx.shift === 'night' ? 'Ночь' : 'День'})`;
-      document.getElementById('tsPopShifts').value = parsed.shifts || '';
-      document.getElementById('tsPopHours').value = parsed.hours || '';
-      document.getElementById('tsPopHoursWrap').style.display = (ctx.isNamed || (obj && obj.id === 'office')) ? '' : 'none';
+
+      const shiftsWrap = document.getElementById('tsPopShiftsWrap');
+      const hoursWrap = document.getElementById('tsPopHoursWrap');
+      const shiftsInput = document.getElementById('tsPopShifts');
+      const hoursInput = document.getElementById('tsPopHours');
+
+      if (isOffice) {
+        shiftsWrap.style.display = 'none';
+        hoursWrap.style.display = '';
+        shiftsInput.value = parsed.shifts || '';
+        hoursInput.value = parsed.hours || '';
+      } else {
+        shiftsWrap.style.display = '';
+        hoursWrap.style.display = ctx.isNamed ? '' : 'none';
+        shiftsInput.value = parsed.shifts || '';
+        hoursInput.value = parsed.hours || '';
+      }
 
       const rect = anchorEl.getBoundingClientRect();
       pop.classList.add('open');
@@ -2515,7 +2567,14 @@
       const top = rect.bottom + 190 > window.innerHeight ? Math.max(8, rect.top - 180) : rect.bottom + 6;
       pop.style.left = left + 'px';
       pop.style.top = top + 'px';
-      document.getElementById('tsPopShifts').focus();
+
+      if (isOffice) {
+        hoursInput.focus();
+        hoursInput.select();
+      } else {
+        shiftsInput.focus();
+        shiftsInput.select();
+      }
     }
 
     function exportTimesheetCsv(objectId, month, shiftMode, payload) {
@@ -2571,7 +2630,12 @@
       emptyState.style.display = 'none';
       headerExtraActions.innerHTML = '';
 
-      appEl.innerHTML = '<div class="ts-source-note">Загрузка табеля…</div>';
+      const cacheKey = getTsLocalKey(objectId, month);
+      const localStore = loadTsLocal();
+      const hasCached = Boolean(tsCache[cacheKey] || localStore[cacheKey]);
+      if (!hasCached) {
+        appEl.innerHTML = '<div class="ts-source-note">Загрузка табеля…</div>';
+      }
       const payload = await fetchTimesheetData(objectId, month);
       if (getRoute() !== '/timesheets/' + objectId) return;
 
@@ -2898,10 +2962,9 @@
       const cellKey = `${ctx.rowId}::${ctx.shift}::${ctx.day}`;
       if (val === '' || val === null || val === undefined) delete store[key].cells[cellKey];
       else store[key].cells[cellKey] = val;
+      store[key]._dirtyKeys = Array.from(new Set([...(store[key]._dirtyKeys || []), cellKey]));
       saveTsLocal(store);
-      if (tsCache[key]) {
-        tsCache[key].cells = Object.assign({}, store[key].cells);
-      }
+      tsCache[key] = Object.assign({}, store[key], { cells: Object.assign({}, store[key].cells) });
       closeTsPopover();
       render();
       const nextCells = {};
@@ -2911,7 +2974,7 @@
           nextCells[parts[2]] = v;
         }
       });
-      postToServiceSheet({
+      void postToServiceSheet({
         action: 'saveTimesheetCells',
         object_id: ctx.objectId,
         month: ctx.month,
@@ -2942,8 +3005,16 @@
       const h = parseFloat(String(e.target.value).replace(',', '.'));
       document.getElementById('tsPopShifts').value = isNaN(h) ? '' : +(h / tsActivePop.normHours).toFixed(2);
     });
+
+    document.addEventListener('click', (e) => {
+      const pop = document.getElementById('tsPopover');
+      if (!pop || !pop.classList.contains('open')) return;
+      if (e.target.closest('#tsPopover') || e.target.closest('[data-ts-cell]')) return;
+      closeTsPopover();
+    });
+
     document.getElementById('tsPopCancel').addEventListener('click', closeTsPopover);
-    document.getElementById('tsPopSave').addEventListener('click', () => {
+    function submitTsPopover() {
       if (!tsActivePop) return;
       const sRaw = document.getElementById('tsPopShifts').value.trim().replace(',', '.');
       const hRaw = document.getElementById('tsPopHours').value.trim().replace(',', '.');
@@ -2974,6 +3045,19 @@
         return;
       }
       applyTsCellUpdate(tsActivePop, sNum);
+    }
+
+    document.getElementById('tsPopSave').addEventListener('click', submitTsPopover);
+    ['tsPopShifts', 'tsPopHours'].forEach((id) => {
+      document.getElementById(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitTsPopover();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeTsPopover();
+        }
+      });
     });
     document.querySelectorAll('[data-ts-quick]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2991,11 +3075,20 @@
       const params = getHashParams();
       const month = /^\d{4}-\d{2}$/.test(params.get('m') || '') ? params.get('m') : getCurrentMonthStr();
       const id = document.getElementById('tsRowId').value || ('row_' + Date.now());
+      const rowNameVal = document.getElementById('tsRowName').value.trim();
+      const isDismissedEmp = (employees || []).some(
+        (emp) => String(emp.status || '').toLowerCase() === 'уволен' &&
+                 String(emp.name || '').trim().toLowerCase() === rowNameVal.toLowerCase()
+      );
+      if (isDismissedEmp) {
+        showToast('Уволенный сотрудник не может быть добавлен в табель');
+        return;
+      }
       const record = {
         id,
         object_id: objectId,
         org: document.getElementById('tsRowOrg').value.trim(),
-        name: document.getElementById('tsRowName').value.trim(),
+        name: rowNameVal,
         category: document.getElementById('tsRowCategory').value,
         norm_hours: parseFloat(document.getElementById('tsRowNorm').value) || 8,
         is_named: document.getElementById('tsRowIsNamed').checked
@@ -3043,7 +3136,10 @@
       else renderNavigator(q);
     }
 
-    backBtn.addEventListener('click', () => navigate('/navigator'));
+    backBtn.addEventListener('click', () => {
+      closeTsPopover();
+      navigate('/navigator');
+    });
     searchInput.addEventListener('input', render);
     searchClear.addEventListener('click', () => { searchInput.value = ''; searchInput.focus(); render(); });
 
@@ -3056,7 +3152,10 @@
       });
     });
 
-    window.addEventListener('hashchange', render);
+    window.addEventListener('hashchange', () => {
+      closeTsPopover();
+      render();
+    });
 
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement.tagName;
