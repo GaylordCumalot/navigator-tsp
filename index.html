@@ -1220,12 +1220,20 @@
       <input type="hidden" id="tsRowId">
       <input type="hidden" id="tsRowObjectId">
       <div class="field">
+        <label for="tsRowEmpSelect">Сотрудник из базы «Сотрудники»</label>
+        <select id="tsRowEmpSelect">
+          <option value="">— Выбрать сотрудника (или введите вручную ниже) —</option>
+        </select>
+        <div id="tsRowEmpHint" class="contact-meta" style="font-size:12px;display:none;"></div>
+      </div>
+      <div class="field">
         <label for="tsRowOrg">Блок / организация</label>
         <input id="tsRowOrg" type="text" required placeholder="Например: ИТР ООО «ТСП»">
       </div>
       <div class="field">
         <label for="tsRowName">ФИО или наименование</label>
-        <input id="tsRowName" type="text" required placeholder="Иванов И.И. или Рабочие">
+        <input id="tsRowName" type="text" list="tsEmpDatalist" required placeholder="Иванов И.И. или Рабочие">
+        <datalist id="tsEmpDatalist"></datalist>
       </div>
       <div class="field">
         <label for="tsRowCategory">Категория</label>
@@ -1260,8 +1268,15 @@
         <button type="button" class="btn btn-ghost btn-sm" id="closeVacDrawerBtn">Закрыть</button>
       </div>
       <div class="field">
-        <label for="vacEmpName">Сотрудник *</label>
-        <input id="vacEmpName" type="text" list="vacEmpDatalist" required placeholder="Выберите или введите ФИО">
+        <label for="vacEmpSelect">Выбрать из базы «Сотрудники»</label>
+        <select id="vacEmpSelect">
+          <option value="">— Выбрать сотрудника из базы —</option>
+        </select>
+        <div id="vacEmpHint" class="contact-meta" style="font-size:12px;display:none;"></div>
+      </div>
+      <div class="field">
+        <label for="vacEmpName">ФИО сотрудника *</label>
+        <input id="vacEmpName" type="text" list="vacEmpDatalist" required placeholder="Начните вводить ФИО">
         <datalist id="vacEmpDatalist"></datalist>
       </div>
       <div class="field">
@@ -1859,6 +1874,12 @@
         if (Array.isArray(data.employees)) {
           employees = data.employees;
           localStorage.setItem(STORAGE_KEYS.employees, JSON.stringify(employees));
+          if (document.getElementById('tsRowBackdrop')?.classList.contains('open')) {
+            populateTsEmpPicker(document.getElementById('tsRowObjectId').value, document.getElementById('tsRowName').value);
+          }
+          if (document.getElementById('vacDrawerBackdrop')?.classList.contains('open')) {
+            populateVacEmpPicker(document.getElementById('vacEmpName').value);
+          }
         }
         render();
         checkMorningBirthdayNotification();
@@ -2688,6 +2709,117 @@
       appEl.appendChild(wrap);
     }
 
+    function getActiveEmployeesSorted(preferredObjectId = '') {
+      const list = (employees || []).filter(
+        (e) => e && e.name && String(e.status || '').toLowerCase() !== 'уволен'
+      );
+      return list.slice().sort((a, b) => {
+        if (preferredObjectId) {
+          const aMatch = objectIdFromLabel(a.obj) === preferredObjectId ? 0 : 1;
+          const bMatch = objectIdFromLabel(b.obj) === preferredObjectId ? 0 : 1;
+          if (aMatch !== bMatch) return aMatch - bMatch;
+        }
+        return String(a.name || '').localeCompare(String(b.name || ''), 'ru');
+      });
+    }
+
+    function findActiveEmployeeByName(rawName) {
+      const norm = String(rawName || '').trim().toLowerCase();
+      if (!norm) return null;
+      return (employees || []).find(
+        (e) => e && String(e.status || '').toLowerCase() !== 'уволен' &&
+               String(e.name || '').trim().toLowerCase() === norm
+      ) || null;
+    }
+
+    function mapEmpObjToSelectLabel(rawObj) {
+      const s = String(rawObj || '').trim().toLowerCase();
+      if (s.includes('гасу')) return 'УСК ГАСУ';
+      if (s.includes('гмту')) return 'УЛК ГМТУ';
+      if (s.includes('мск')) return 'Офис МСК';
+      if (s.includes('офис') || s.includes('спб')) return 'Офис СПб';
+      return 'Офис СПб';
+    }
+
+    function ensureEmployeesLoaded() {
+      if ((employees || []).length === 0 && API_CONFIG.endpoint) {
+        syncFromServiceSheet();
+      }
+    }
+
+    function populateTsEmpPicker(objectId, selectedName = '') {
+      const sel = document.getElementById('tsRowEmpSelect');
+      const dl = document.getElementById('tsEmpDatalist');
+      const hint = document.getElementById('tsRowEmpHint');
+      if (!sel || !dl) return;
+
+      const list = getActiveEmployeesSorted(objectId);
+      const opts = ['<option value="">— Выбрать сотрудника (или введите вручную ниже) —</option>'];
+      const dlOpts = [];
+      let matchedVal = '';
+
+      list.forEach((e) => {
+        const label = [e.name, e.role ? `— ${e.role}` : '', e.obj ? `(${e.obj})` : ''].filter(Boolean).join(' ');
+        opts.push(`<option value="${escapeHtml(e.name)}">${escapeHtml(label)}</option>`);
+        dlOpts.push(`<option value="${escapeHtml(e.name)}">${escapeHtml(e.role ? `${e.role} · ${e.obj || ''}` : (e.obj || ''))}</option>`);
+        if (selectedName && String(e.name || '').trim().toLowerCase() === String(selectedName).trim().toLowerCase()) {
+          matchedVal = e.name;
+        }
+      });
+
+      sel.innerHTML = opts.join('');
+      dl.innerHTML = dlOpts.join('');
+      sel.value = matchedVal;
+
+      if (hint) {
+        const emp = findActiveEmployeeByName(selectedName);
+        if (emp) {
+          hint.textContent = `Из базы «Сотрудники»: ${[emp.role, emp.obj].filter(Boolean).join(' · ')}`;
+          hint.style.display = 'block';
+        } else {
+          hint.textContent = '';
+          hint.style.display = 'none';
+        }
+      }
+    }
+
+    function applyEmployeeToTsRowForm(emp, objectId, forceOrg = false) {
+      const hint = document.getElementById('tsRowEmpHint');
+      if (!emp) {
+        if (hint) { hint.textContent = ''; hint.style.display = 'none'; }
+        return;
+      }
+      document.getElementById('tsRowName').value = emp.name;
+      document.getElementById('tsRowIsNamed').checked = true;
+
+      const roleL = String(emp.role || '').toLowerCase();
+      const isWorkerRole = /(рабоч|тракторист|машинист|электромонтаж|каменщик|сварщик|штукатур|монолитчик|разнорабоч)/.test(roleL);
+      const isOfficeObj = objectId === 'office';
+
+      const orgInput = document.getElementById('tsRowOrg');
+      const catSelect = document.getElementById('tsRowCategory');
+      const normInput = document.getElementById('tsRowNorm');
+
+      if (isOfficeObj) {
+        catSelect.value = 'office';
+        if (forceOrg || !orgInput.value.trim()) orgInput.value = 'Офис ООО "ТСП", СПб';
+        normInput.value = 8;
+      } else if (isWorkerRole) {
+        catSelect.value = 'workers';
+        if (forceOrg || !orgInput.value.trim()) orgInput.value = 'Собственные силы';
+        normInput.value = 11;
+      } else {
+        catSelect.value = 'itr';
+        if (forceOrg || !orgInput.value.trim()) orgInput.value = 'ИТР ООО "ТСП"';
+        normInput.value = 11;
+      }
+
+      if (hint) {
+        hint.textContent = `Из базы «Сотрудники»: ${[emp.role, emp.obj].filter(Boolean).join(' · ')}`;
+        hint.style.display = 'block';
+      }
+    }
+
     function openTsRowDrawer(objectId, row) {
       document.getElementById('tsRowObjectId').value = objectId;
       document.getElementById('tsRowId').value = row ? row.id : '';
@@ -2698,6 +2830,8 @@
       document.getElementById('tsRowNorm').value = row ? (row.norm_hours || 11) : (TS_OBJECTS[objectId]?.defaultNorm || 11);
       document.getElementById('tsRowIsNamed').checked = row ? Boolean(row.is_named) : (objectId === 'office');
       document.getElementById('tsRowArchiveBtn').style.display = row ? '' : 'none';
+      populateTsEmpPicker(objectId, row ? row.name : '');
+      ensureEmployeesLoaded();
       document.getElementById('tsRowBackdrop').classList.add('open');
       document.getElementById('tsRowBackdrop').setAttribute('aria-hidden', 'false');
     }
@@ -3224,6 +3358,24 @@
       });
     });
 
+    document.getElementById('tsRowEmpSelect').addEventListener('change', (e) => {
+      const emp = findActiveEmployeeByName(e.target.value);
+      const objectId = document.getElementById('tsRowObjectId').value;
+      if (emp) applyEmployeeToTsRowForm(emp, objectId, false);
+    });
+    document.getElementById('tsRowName').addEventListener('input', (e) => {
+      const emp = findActiveEmployeeByName(e.target.value);
+      const objectId = document.getElementById('tsRowObjectId').value;
+      const sel = document.getElementById('tsRowEmpSelect');
+      if (emp) {
+        if (sel) sel.value = emp.name;
+        applyEmployeeToTsRowForm(emp, objectId, false);
+      } else {
+        if (sel) sel.value = '';
+        const hint = document.getElementById('tsRowEmpHint');
+        if (hint) { hint.textContent = ''; hint.style.display = 'none'; }
+      }
+    });
     document.getElementById('closeTsRowDrawerBtn').addEventListener('click', closeTsRowDrawer);
     document.getElementById('cancelTsRowBtn').addEventListener('click', closeTsRowDrawer);
     document.getElementById('tsRowForm').addEventListener('submit', (e) => {
@@ -3553,19 +3705,69 @@
     const vacDrawerBackdrop = document.getElementById('vacDrawerBackdrop');
     const vacForm = document.getElementById('vacForm');
 
-    function openVacDrawer() {
+    function populateVacEmpPicker(selectedName = '') {
+      const sel = document.getElementById('vacEmpSelect');
       const dl = document.getElementById('vacEmpDatalist');
-      const activeEmps = (employees || []).filter((e) => String(e.status || '').toLowerCase() !== 'уволен');
-      dl.innerHTML = activeEmps.map((e) => `<option value="${escapeHtml(e.name)}">`).join('');
+      const hint = document.getElementById('vacEmpHint');
+      if (!sel || !dl) return;
 
+      const list = getActiveEmployeesSorted('');
+      const opts = ['<option value="">— Выбрать сотрудника из базы —</option>'];
+      const dlOpts = [];
+      let matchedVal = '';
+
+      list.forEach((e) => {
+        const label = [e.name, e.role ? `— ${e.role}` : '', e.obj ? `(${e.obj})` : ''].filter(Boolean).join(' ');
+        opts.push(`<option value="${escapeHtml(e.name)}">${escapeHtml(label)}</option>`);
+        dlOpts.push(`<option value="${escapeHtml(e.name)}">${escapeHtml(e.role ? `${e.role} · ${e.obj || ''}` : (e.obj || ''))}</option>`);
+        if (selectedName && String(e.name || '').trim().toLowerCase() === String(selectedName).trim().toLowerCase()) {
+          matchedVal = e.name;
+        }
+      });
+
+      sel.innerHTML = opts.join('');
+      dl.innerHTML = dlOpts.join('');
+      sel.value = matchedVal;
+
+      if (hint) {
+        const emp = findActiveEmployeeByName(selectedName);
+        if (emp) {
+          hint.textContent = `Из базы «Сотрудники»: ${[emp.role, emp.obj].filter(Boolean).join(' · ')}`;
+          hint.style.display = 'block';
+        } else {
+          hint.textContent = '';
+          hint.style.display = 'none';
+        }
+      }
+    }
+
+    function applyEmployeeToVacForm(emp) {
+      const hint = document.getElementById('vacEmpHint');
+      if (!emp) {
+        if (hint) { hint.textContent = ''; hint.style.display = 'none'; }
+        return;
+      }
+      document.getElementById('vacEmpName').value = emp.name;
+      if (emp.obj) {
+        document.getElementById('vacEmpObj').value = mapEmpObjToSelectLabel(emp.obj);
+      }
+      if (hint) {
+        hint.textContent = `Из базы «Сотрудники»: ${[emp.role, emp.obj].filter(Boolean).join(' · ')}`;
+        hint.style.display = 'block';
+      }
+    }
+
+    function openVacDrawer() {
       document.getElementById('vacEmpName').value = '';
+      populateVacEmpPicker('');
+      ensureEmployeesLoaded();
       const curYear = new Date().getFullYear();
       const defMonth = selectedVacMonth || (selectedVacYear === curYear ? getCurrentMonthStr() : `${selectedVacYear}-01`);
       document.getElementById('vacStartDate').value = `${defMonth}-01`;
       document.getElementById('vacEndDate').value = `${defMonth}-14`;
       vacDrawerBackdrop.classList.add('open');
       vacDrawerBackdrop.setAttribute('aria-hidden', 'false');
-      document.getElementById('vacEmpName').focus();
+      document.getElementById('vacEmpSelect').focus();
     }
 
     function closeVacDrawer() {
@@ -3577,12 +3779,20 @@
     document.getElementById('cancelVacDrawerBtn').addEventListener('click', closeVacDrawer);
     vacDrawerBackdrop.addEventListener('click', (e) => { if (e.target === vacDrawerBackdrop) closeVacDrawer(); });
 
+    document.getElementById('vacEmpSelect').addEventListener('change', (e) => {
+      const emp = findActiveEmployeeByName(e.target.value);
+      applyEmployeeToVacForm(emp);
+    });
     document.getElementById('vacEmpName').addEventListener('input', (e) => {
-      const val = String(e.target.value || '').trim().toLowerCase();
-      const emp = (employees || []).find((x) => String(x.name || '').trim().toLowerCase() === val);
-      if (emp && emp.obj) {
-        const objId = objectIdFromLabel(emp.obj);
-        if (objId) document.getElementById('vacEmpObj').value = labelFromObjectId(objId);
+      const emp = findActiveEmployeeByName(e.target.value);
+      const sel = document.getElementById('vacEmpSelect');
+      if (emp) {
+        if (sel) sel.value = emp.name;
+        applyEmployeeToVacForm(emp);
+      } else {
+        if (sel) sel.value = '';
+        const hint = document.getElementById('vacEmpHint');
+        if (hint) { hint.textContent = ''; hint.style.display = 'none'; }
       }
     });
 
