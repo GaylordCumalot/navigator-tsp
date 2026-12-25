@@ -359,6 +359,38 @@
     .ts-popover-quick button.ts-q-sick { background: #FDEEEF; border-color: #E07A85; color: #9E2A36; }
     .ts-popover-quick button.ts-q-ask { background: #EEF2FF; border-color: #A5B4FC; color: #3730A3; }
     .ts-popover-actions { display: flex; justify-content: flex-end; gap: 6px; }
+
+    /* User menu, RBAC & Admin UI */
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px;
+      border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface);
+      color: var(--teal-dark); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .user-chip:hover { background: var(--surface-muted); border-color: var(--teal-mid); }
+    .user-chip-badge {
+      font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+      background: #E6F2F6; color: var(--teal-dark);
+    }
+    .admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px; }
+    .admin-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 10px; }
+    .admin-card.revoked { opacity: 0.65; background: #FAFBFC; }
+    .admin-perms-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .perm-tag { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--surface-muted); color: var(--text-muted); border: 1px solid var(--border); }
+    .perm-tag.edit { background: #E6F4EE; color: #166534; border-color: #BBF7D0; }
+    .perm-tag.scope { background: #FFF4EB; color: #9A3412; border-color: #FED7AA; }
+    .perm-tag.admin { background: #00465A; color: #FFFFFF; border-color: #00465A; }
+    .device-list { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--border); }
+    .device-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; background: var(--surface-muted); padding: 6px 9px; border-radius: 8px; }
+    .device-info { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+    .device-meta { font-size: 11px; color: var(--text-muted); }
+    .perm-matrix { display: grid; grid-template-columns: 1fr 170px; gap: 8px; align-items: center; }
+    .perm-matrix label { font-size: 12.5px; color: var(--text); font-weight: 500; }
+    .perm-matrix select { height: 34px; font-size: 12.5px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .forbidden-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 32px 24px; text-align: center; max-width: 520px; margin: 24px auto; box-shadow: var(--shadow-card); }
+    .forbidden-card h2 { font-size: 18px; color: var(--teal-dark); margin-bottom: 8px; }
+    .forbidden-card p { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; }
   </style>
 </head>
 <body>
@@ -387,6 +419,11 @@
         <button id="searchClear" class="search-clear" type="button" aria-label="Очистить поиск">&times;</button>
       </div>
       <div id="headerExtraActions"></div>
+      <button class="btn btn-ghost btn-sm" id="adminNavBtn" type="button" style="display:none;">Доступы</button>
+      <button class="user-chip" id="userMenuBtn" type="button" style="display:none;" title="Мой доступ и устройства">
+        <span id="userChipName">Сотрудник</span>
+        <span class="user-chip-badge" id="userChipDevices">1/3</span>
+      </button>
     </div>
   </header>
 
@@ -426,6 +463,7 @@
       <div class="field"><label for="employeePhone">Телефон</label><input id="employeePhone" type="tel"></div>
       <div class="field"><label for="employeeEmail">Email</label><input id="employeeEmail" type="email"></div>
       <div class="field"><label for="employeeStatus">Статус</label><select id="employeeStatus"><option value="активен">активен</option><option value="уволен">уволен</option></select></div>
+      <div class="field"><label for="employeeManager">Руководитель (для прав подчинённых)</label><select id="employeeManager"><option value="">— Не указан —</option></select></div>
       <div class="drawer-footer"><button type="button" class="btn btn-ghost" id="cancelEmployeeDrawerBtn">Отмена</button><button type="submit" class="btn btn-orange">Сохранить</button></div>
     </form>
   </div>
@@ -453,6 +491,51 @@
       <div class="field"><label for="vacStartDate">Дата начала *</label><input id="vacStartDate" type="date" required></div>
       <div class="field"><label for="vacEndDate">Дата окончания *</label><input id="vacEndDate" type="date" required></div>
       <div class="drawer-footer"><button type="button" class="btn btn-ghost" id="cancelVacDrawerBtn">Отмена</button><button type="submit" class="btn btn-orange">Сохранить</button></div>
+    </form>
+  </div>
+
+  <!-- User Profile / Devices Drawer -->
+  <div class="drawer-backdrop" id="myAccessBackdrop" aria-hidden="true">
+    <div class="drawer" id="myAccessDrawer">
+      <div class="drawer-head"><h2 class="drawer-title">Мой доступ и устройства</h2><button type="button" class="btn btn-ghost btn-sm" id="closeMyAccessBtn">Закрыть</button></div>
+      <div id="myAccessBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <div class="drawer-footer"><button type="button" class="btn btn-ghost" id="logoutBtn" style="color:#B91C1C;border-color:#FECACA;">Выйти на этом устройстве</button></div>
+    </div>
+  </div>
+
+  <!-- Admin Invite Drawer -->
+  <div class="drawer-backdrop" id="adminInviteBackdrop" aria-hidden="true">
+    <form class="drawer" id="adminInviteForm" style="max-width:520px;">
+      <div class="drawer-head"><h2 class="drawer-title" id="adminInviteTitle">Новая именная ссылка</h2><button type="button" class="btn btn-ghost btn-sm" id="closeAdminInviteBtn">Закрыть</button></div>
+      <input type="hidden" id="admInviteCode">
+      <div class="field"><label for="admEmpSelect">Привязать к сотруднику из базы</label><select id="admEmpSelect"><option value="">— Выбрать сотрудника (опционально) —</option></select></div>
+      <div class="field"><label for="admUserName">ФИО / имя пользователя *</label><input id="admUserName" type="text" required></div>
+      <div class="field"><label for="admUserRole">Должность</label><input id="admUserRole" type="text"></div>
+      <div class="field"><label for="admUserObj">Объект / подразделение</label><input id="admUserObj" type="text" placeholder="Офис СПб / УСК ГАСУ / УЛК ГМТУ"></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field"><label for="admMaxDevices">Лимит устройств</label><input id="admMaxDevices" type="number" min="1" max="20" value="3" required></div>
+        <div class="field"><label for="admExpiresAt">Действует до (опц.)</label><input id="admExpiresAt" type="date"></div>
+      </div>
+      <div class="field">
+        <label>Быстрый пресет прав</label>
+        <div class="preset-row">
+          <button type="button" class="btn btn-ghost btn-sm" data-adm-preset="viewer">Только просмотр</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-adm-preset="employee">Сотрудник</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-adm-preset="manager">Начальник участка</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-adm-preset="editor">Полный доступ</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-adm-preset="admin">Администратор</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Права по разделам</label>
+        <div class="perm-matrix" id="admPermMatrix"></div>
+      </div>
+      <div class="field" style="display:flex;align-items:center;gap:8px;">
+        <input id="admIsAdmin" type="checkbox" style="width:auto;">
+        <label for="admIsAdmin" style="margin:0;">Администратор доступов (выдача/отзыв ссылок и устройств)</label>
+      </div>
+      <div class="field"><label for="admNote">Примечание</label><input id="admNote" type="text" placeholder="Например: прораб ГАСУ"></div>
+      <div class="drawer-footer"><button type="button" class="btn btn-ghost" id="cancelAdminInviteBtn">Отмена</button><button type="submit" class="btn btn-orange">Сохранить ссылку</button></div>
     </form>
   </div>
 
@@ -486,7 +569,7 @@
         <input id="authInviteInput" type="text" placeholder="Вставьте именную ссылку или код inv_..." autocomplete="off">
         <button type="submit" class="btn btn-primary">Войти по приглашению</button>
       </form>
-      <div class="auth-hint">Используется та же система доступов, что и в мобильном «Подручном ПТО».</div>
+      <div class="auth-hint">Независимая система доступов Навигатора ОП СПб (до 3 устройств на ссылку).</div>
     </div>
   </div>
 
@@ -495,12 +578,13 @@
   <script>
     const API_CONFIG = {
       endpoint: 'https://script.google.com/macros/s/AKfycbw9ZwgDF0ivRyiGiixpgZQuFjBM2DjnKkAGKMFyfA6ZgP8r1Wxs7zQpA-kPO_z4Gveb/exec',
-      authEndpoint: 'https://script.google.com/macros/s/AKfycbwHPNjbmfZB8_RN9EpW52bStB3YPcaHUPGuWHJ0_Q_kLNaWUTro_h6XEGcrDYp-GwYqsg/exec',
+      authEndpoint: 'https://script.google.com/macros/s/AKfycbw9ZwgDF0ivRyiGiixpgZQuFjBM2DjnKkAGKMFyfA6ZgP8r1Wxs7zQpA-kPO_z4Gveb/exec',
       authRequired: true
     };
 
     const STORAGE_KEYS = {
       session: 'spb_nav_session_v1',
+      deviceId: 'spb_nav_device_id_v1',
       contacts: 'spb_nav_contacts_v1',
       birthdays: 'spb_nav_birthdays_v1',
       employees: 'spb_nav_employees_v1',
@@ -510,6 +594,16 @@
       lastNotify: 'lastBirthdayNotify',
       notifyEnabled: 'spb_nav_notify_enabled_v1'
     };
+
+    function getOrCreateDeviceId() {
+      let id = '';
+      try { id = localStorage.getItem(STORAGE_KEYS.deviceId) || ''; } catch {}
+      if (!id) {
+        id = 'dev_' + (crypto && crypto.randomUUID ? crypto.randomUUID().replace(/-/g, '').slice(0, 16) : (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)));
+        try { localStorage.setItem(STORAGE_KEYS.deviceId, id); } catch {}
+      }
+      return id;
+    }
 
     const DEFAULT_CONTACTS = [];
     const DEFAULT_BIRTHDAYS = [];
@@ -634,6 +728,7 @@
         phone: String(e.phone || e['телефон'] || e['Телефон'] || '').trim(),
         email: String(e.email || e['Email'] || e['почта'] || '').trim(),
         status: String(e.status || e['статус'] || e['Статус'] || 'активен').trim(),
+        manager_id: String(e.manager_id || e.managerId || '').trim(),
         updated: String(e.updated || e['обновлено'] || '').trim()
       };
     }
@@ -745,6 +840,7 @@
       if (h.startsWith('#/birthdays')) return '/birthdays';
       if (h.startsWith('#/safety')) return '/safety';
       if (h.startsWith('#/vacations')) return '/vacations';
+      if (h.startsWith('#/admin')) return '/admin';
       if (h === '#/timesheets' || h === '#/timesheets/') return '/timesheets';
       const tsMatch = h.match(/^#\/timesheets\/([a-z0-9_-]+)/i);
       return tsMatch ? '/timesheets/' + tsMatch[1].toLowerCase() : '/navigator';
@@ -754,14 +850,94 @@
 
     function hasOpenModalOrPopover() {
       if (tsActivePop) return true;
-      return ['drawerBackdrop', 'employeeDrawerBackdrop', 'tsRowBackdrop', 'vacDrawerBackdrop'].some((id) => document.getElementById(id)?.classList.contains('open'));
+      return ['drawerBackdrop', 'employeeDrawerBackdrop', 'tsRowBackdrop', 'vacDrawerBackdrop', 'myAccessBackdrop', 'adminInviteBackdrop'].some((id) => document.getElementById(id)?.classList.contains('open'));
+    }
+
+    const RBAC_SECTIONS_META = [
+      { key: 'navigator', label: 'Навигатор (главная)' },
+      { key: 'contacts', label: 'Контакты подрядчиков' },
+      { key: 'employees', label: 'Список сотрудников' },
+      { key: 'birthdays', label: 'Дни рождения' },
+      { key: 'safety', label: 'Охрана труда' },
+      { key: 'vacations', label: 'График отпусков' },
+      { key: 'timesheets.gmtu', label: 'Табель УЛК ГМТУ' },
+      { key: 'timesheets.gasu', label: 'Табель УСК ГАСУ' },
+      { key: 'timesheets.office', label: 'Табель Офис ОП СПб' }
+    ];
+    const ROUTE_TO_SECTION = {
+      '/contacts': 'contacts',
+      '/employees': 'employees',
+      '/birthdays': 'birthdays',
+      '/safety': 'safety',
+      '/vacations': 'vacations',
+      '/timesheets/gmtu': 'timesheets.gmtu',
+      '/timesheets/gasu': 'timesheets.gasu',
+      '/timesheets/office': 'timesheets.office'
+    };
+
+    function getUserPerms() { return (currentSession && currentSession.permissions) || null; }
+    function isAdminUser() { return Boolean(getUserPerms()?.['admin.invites'] === true); }
+    function canRead(section) {
+      if (!API_CONFIG.authRequired) return true;
+      const p = getUserPerms();
+      if (!p) return true;
+      if (p['admin.invites']) return true;
+      const lvl = p[section] || 'none';
+      return lvl === 'read' || lvl === 'scope_edit' || lvl === 'edit';
+    }
+    function canEdit(section) {
+      if (!API_CONFIG.authRequired) return true;
+      const p = getUserPerms();
+      if (!p) return false;
+      if (p['admin.invites']) return true;
+      return p[section] === 'edit';
+    }
+    function canScopeEdit(section, empId = '', empName = '') {
+      if (canEdit(section)) return true;
+      const p = getUserPerms();
+      if (!p || p[section] !== 'scope_edit') return false;
+      const ids = Array.isArray(currentSession?.managed_employee_ids) ? currentSession.managed_employee_ids : [];
+      if (empId && ids.includes(String(empId).trim())) return true;
+      const nk = normalizeName(empName).toLowerCase().replace(/ё/g, 'е');
+      const nameKeys = Array.isArray(currentSession?.managed_name_keys) ? currentSession.managed_name_keys : [];
+      if (nk && nameKeys.includes(nk)) return true;
+      const myName = normalizeName(currentSession?.user?.name || '').toLowerCase().replace(/ё/g, 'е');
+      return Boolean(nk && myName && nk === myName);
+    }
+    function renderForbidden(title, msg = 'У вашей учётной записи нет доступа к этому разделу. Обратитесь к администратору.') {
+      pageTitle.textContent = title || 'Доступ ограничен';
+      backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none'; headerExtraActions.innerHTML = ''; emptyState.classList.remove('visible');
+      appEl.innerHTML = `<div class="forbidden-card"><h2>Нет доступа к разделу</h2><p>${escapeHtml(msg)}</p><button type="button" class="btn btn-primary" id="forbiddenBackBtn">Вернуться в навигатор</button></div>`;
+      document.getElementById('forbiddenBackBtn')?.addEventListener('click', () => navigate('/navigator'));
+    }
+    function updateUserHeaderUI() {
+      const chip = document.getElementById('userMenuBtn');
+      const admBtn = document.getElementById('adminNavBtn');
+      if (!chip || !admBtn) return;
+      if (!currentSession || !currentSession.token) {
+        chip.style.display = 'none'; admBtn.style.display = 'none'; return;
+      }
+      const fullName = (currentSession.user && currentSession.user.name) || 'Сотрудник';
+      const parts = fullName.split(/\s+/).filter(Boolean);
+      const shortName = parts.length >= 2 ? `${parts[0]} ${parts[1][0]}.` : fullName;
+      document.getElementById('userChipName').textContent = shortName;
+      const used = currentSession.devices_used || 1;
+      const maxD = currentSession.max_devices || 3;
+      document.getElementById('userChipDevices').textContent = `${used}/${maxD}`;
+      chip.style.display = 'inline-flex';
+      admBtn.style.display = isAdminUser() ? 'inline-flex' : 'none';
     }
 
     function loadSession() {
       try { const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.session) || 'null'); return (parsed && parsed.token) ? parsed : null; } catch { return null; }
     }
     let currentSession = loadSession(), pendingInviteCode = '';
-    function saveSession(session) { currentSession = session; if (session) localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session)); else localStorage.removeItem(STORAGE_KEYS.session); }
+    function saveSession(session) {
+      currentSession = session;
+      if (session) localStorage.setItem(STORAGE_KEYS.session, JSON.stringify(session));
+      else localStorage.removeItem(STORAGE_KEYS.session);
+      updateUserHeaderUI();
+    }
     function showAuthError(msg) { const el = document.getElementById('authError'); if (!el) return; el.textContent = msg || ''; el.classList.toggle('visible', Boolean(msg)); }
     function showAuthGate(errorMsg = '') {
       document.body.classList.add('app-locked'); document.getElementById('authGate').classList.add('visible');
@@ -808,11 +984,20 @@
       try {
         const res = await fetch(API_CONFIG.authEndpoint, {
           method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'mobile_redeem_invite', invite_code: pendingInviteCode, device_info: `${navigator.platform || 'Web'} / ${navigator.userAgent.slice(0, 60)}`, is_standalone: isStandaloneMode() })
+          body: JSON.stringify({ action: 'mobile_redeem_invite', invite_code: pendingInviteCode, device_id: getOrCreateDeviceId(), device_info: `${navigator.platform || 'Web'} / ${navigator.userAgent.slice(0, 60)}`, is_standalone: isStandaloneMode() })
         });
         const data = await res.json();
         if (!data || !data.ok || !data.session_token) { showAuthError((data && data.message) || 'Не удалось активировать ссылку.'); return; }
-        saveSession({ token: data.session_token, user: data.user || { name: 'Сотрудник' } });
+        saveSession({
+          token: data.session_token,
+          user: data.user || { name: 'Сотрудник' },
+          permissions: data.permissions || null,
+          managed_employee_ids: data.managed_employee_ids || [],
+          managed_name_keys: data.managed_name_keys || [],
+          max_devices: data.max_devices || 3,
+          devices_used: data.devices_used || 1,
+          devices: data.devices || []
+        });
         pendingInviteCode = ''; history.replaceState(null, '', '#/navigator'); hideAuthGate(); showToast('Доступ активирован'); render(); await syncFromServiceSheet();
       } catch { showAuthError('Ошибка сети при активации ссылки.'); }
       finally { btn.disabled = false; btn.textContent = 'Активировать доступ на этом устройстве'; }
@@ -825,6 +1010,15 @@
         const res = await fetch(`${API_CONFIG.authEndpoint}?action=ping&token=${encodeURIComponent(currentSession.token)}`);
         const data = await res.json();
         if (!data || !data.ok) { clearSessionAndLock((data && data.message) || 'Ваш доступ отозван или сессия устарела.'); return false; }
+        saveSession(Object.assign({}, currentSession, {
+          user: data.user || currentSession.user,
+          permissions: data.permissions || currentSession.permissions || null,
+          managed_employee_ids: data.managed_employee_ids || [],
+          managed_name_keys: data.managed_name_keys || [],
+          max_devices: data.max_devices || 3,
+          devices_used: data.devices_used || 1,
+          devices: data.devices || []
+        }));
         return true;
       } catch { return true; }
     }
@@ -862,6 +1056,16 @@
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.ok === false && (data.error === 'unauthorized' || data.error === 'revoked')) { clearSessionAndLock(data.message || 'Доступ отозван администратором.'); return; }
+        if (data && data.auth && currentSession) {
+          saveSession(Object.assign({}, currentSession, {
+            user: data.auth.user || currentSession.user,
+            permissions: data.auth.permissions || currentSession.permissions || null,
+            managed_employee_ids: data.auth.managed_employee_ids || currentSession.managed_employee_ids || [],
+            max_devices: data.auth.max_devices || currentSession.max_devices || 3,
+            devices_used: data.auth.devices_used || currentSession.devices_used || 1,
+            devices: data.auth.devices || currentSession.devices || []
+          }));
+        }
         if (Array.isArray(data.contacts)) { contacts = data.contacts.map(normalizeContactRecord); localStorage.setItem(STORAGE_KEYS.contacts, JSON.stringify(contacts)); }
         if (Array.isArray(data.birthdays)) { birthdays = data.birthdays.map(normalizeBirthdayRecord); localStorage.setItem(STORAGE_KEYS.birthdays, JSON.stringify(birthdays)); }
         if (Array.isArray(data.employees)) {
@@ -886,8 +1090,8 @@
         const data = await res.json();
         if (data && data.ok === false) {
           if (data.error === 'unauthorized' || data.error === 'revoked') { clearSessionAndLock(data.message || 'Доступ отозван администратором.'); return; }
-          showToast(data.error || 'Ошибка сохранения в таблице');
-          return;
+          showToast(data.message || data.error || 'Ошибка сохранения в таблице');
+          return data;
         }
         if (payload.action === 'saveTimesheetCells' && data && data.ok) {
           const tsKey = getTsLocalKey(payload.object_id, payload.month);
@@ -912,7 +1116,8 @@
           localStorage.setItem(STORAGE_KEYS.employees, JSON.stringify(employees));
           if (!hasOpenModalOrPopover()) render();
         }
-      } catch { showToast('Сохранено локально; ошибка сети при синхронизации с таблицей'); }
+        return data;
+      } catch { showToast('Сохранено локально; ошибка сети при синхронизации с таблицей'); return null; }
     }
 
     function daysUntilBirthday(ddmm) {
@@ -983,6 +1188,14 @@
       document.getElementById('employeePhone').value = emp ? (emp.phone || '') : '';
       document.getElementById('employeeEmail').value = emp ? (emp.email || '') : '';
       document.getElementById('employeeStatus').value = emp ? (emp.status || 'активен') : 'активен';
+      const mgrSel = document.getElementById('employeeManager');
+      if (mgrSel) {
+        const curId = emp ? emp.id : '';
+        const opts = (employees || []).filter((x) => x && x.id !== curId && String(x.status || '').toLowerCase() !== 'уволен')
+          .slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ru'));
+        mgrSel.innerHTML = '<option value="">— Не указан —</option>' + opts.map((x) => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}${x.role ? ` (${escapeHtml(x.role)})` : ''}</option>`).join('');
+        mgrSel.value = emp ? (emp.manager_id || '') : '';
+      }
       employeeBackdrop.classList.add('open'); document.getElementById('employeeName').focus();
     }
     function closeEmployeeDrawer() { employeeBackdrop.classList.remove('open'); }
@@ -1027,7 +1240,9 @@
         id, name: normalizeName(document.getElementById('employeeName').value),
         role: document.getElementById('employeeRole').value.trim(), obj: document.getElementById('employeeObj').value,
         phone: document.getElementById('employeePhone').value.trim(), email: document.getElementById('employeeEmail').value.trim(),
-        status: document.getElementById('employeeStatus').value, updated: new Date().toLocaleDateString('ru-RU')
+        status: document.getElementById('employeeStatus').value,
+        manager_id: document.getElementById('employeeManager')?.value || '',
+        updated: new Date().toLocaleDateString('ru-RU')
       };
       employees = isEdit ? employees.map((emp) => (emp.id === id ? record : emp)) : [record, ...employees];
       saveLocal();
@@ -1048,7 +1263,10 @@
       let visibleCount = 0; const grid = document.createElement('div'); grid.className = 'grid';
       NAV_DATA.forEach((group) => {
         if (activeNavFilter !== 'all' && activeNavFilter !== group.id) return;
-        const items = group.items.filter((it) => !q || it.title.toLowerCase().includes(q) || group.title.toLowerCase().includes(q));
+        const items = group.items.filter((it) => {
+          if (it.route && ROUTE_TO_SECTION[it.route] && !canRead(ROUTE_TO_SECTION[it.route])) return false;
+          return !q || it.title.toLowerCase().includes(q) || group.title.toLowerCase().includes(q);
+        });
         if (!items.length) return; visibleCount += items.length;
         const card = document.createElement('section'); card.className = 'card'; card.dataset.group = group.id;
         const head = document.createElement('div'); head.className = `card-header ${group.headerClass}`; head.innerHTML = `${ICONS[group.headerIcon] || ''}<span>${escapeHtml(group.title)}</span>`;
@@ -1069,6 +1287,7 @@
     }
 
     function renderBirthdays(q) {
+      if (!canRead('birthdays')) { renderForbidden('ОП СПб — Дни рождения'); return; }
       pageTitle.textContent = 'ОП СПб — Дни рождения'; backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none';
       const enabled = localStorage.getItem(STORAGE_KEYS.notifyEnabled) === '1';
       headerExtraActions.innerHTML = `<button class="btn ${enabled ? 'btn-primary' : 'btn-ghost'}" id="notifyToggleBtn" type="button">${enabled ? 'Уведомления: ВКЛ' : 'Утренние уведомления'}</button>`;
@@ -1089,11 +1308,13 @@
     }
 
     function renderContacts(q) {
+      if (!canRead('contacts')) { renderForbidden('ОП СПб — Контакты подрядчиков'); return; }
+      const editable = canEdit('contacts');
       pageTitle.textContent = 'ОП СПб — Контакты подрядчиков'; backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none';
-      headerExtraActions.innerHTML = `<button class="btn btn-primary" id="addContactBtn" type="button">+ Добавить организацию</button>`;
-      document.getElementById('addContactBtn').addEventListener('click', () => openDrawer(null));
+      headerExtraActions.innerHTML = editable ? `<button class="btn btn-primary" id="addContactBtn" type="button">+ Добавить организацию</button>` : '';
+      document.getElementById('addContactBtn')?.addEventListener('click', () => openDrawer(null));
       const filtered = contacts.filter((c) => (contactObjFilter === 'ALL' || c.obj === contactObjFilter) && (!q || [c.org, c.person, c.phone, c.email, c.note].some((v) => String(v || '').toLowerCase().includes(q))));
-      appEl.innerHTML = `<div class="contacts-toolbar"><div class="pill-group">${['ALL','ГАСУ','ГМТУ','ОП СПб'].map((o) => `<button class="pill ${contactObjFilter === o ? 'active' : ''}" type="button" data-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}</div></div><div class="contacts-grid">${filtered.map((c) => `<article class="contact-card"><div class="contact-top"><div class="contact-org">${highlight(c.org || 'Без названия', q)}</div><span class="badge-obj ${objBadgeClass(c.obj)}">${escapeHtml(c.obj || '—')}</span></div><div class="contact-meta">Контактное лицо (ПТО): <strong style="color:var(--text)">${highlight(c.person || '—', q)}</strong></div><div class="contact-value">Телефон: ${renderPhoneLinks(c.phone, q)}</div><div class="contact-value">Email: ${renderEmailLinks(c.email, q)}</div>${c.note ? `<div class="contact-meta">${highlight(c.note, q)}</div>` : ''}<div class="contact-actions"><button class="btn btn-ghost btn-sm" type="button" data-edit="${escapeHtml(c.id)}">Редактировать</button><button class="btn btn-ghost btn-sm" type="button" data-del="${escapeHtml(c.id)}">Удалить</button></div></article>`).join('')}</div>`;
+      appEl.innerHTML = `<div class="contacts-toolbar"><div class="pill-group">${['ALL','ГАСУ','ГМТУ','ОП СПб'].map((o) => `<button class="pill ${contactObjFilter === o ? 'active' : ''}" type="button" data-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}</div></div><div class="contacts-grid">${filtered.map((c) => `<article class="contact-card"><div class="contact-top"><div class="contact-org">${highlight(c.org || 'Без названия', q)}</div><span class="badge-obj ${objBadgeClass(c.obj)}">${escapeHtml(c.obj || '—')}</span></div><div class="contact-meta">Контактное лицо (ПТО): <strong style="color:var(--text)">${highlight(c.person || '—', q)}</strong></div><div class="contact-value">Телефон: ${renderPhoneLinks(c.phone, q)}</div><div class="contact-value">Email: ${renderEmailLinks(c.email, q)}</div>${c.note ? `<div class="contact-meta">${highlight(c.note, q)}</div>` : ''}${editable ? `<div class="contact-actions"><button class="btn btn-ghost btn-sm" type="button" data-edit="${escapeHtml(c.id)}">Редактировать</button><button class="btn btn-ghost btn-sm" type="button" data-del="${escapeHtml(c.id)}">Удалить</button></div>` : ''}</article>`).join('')}</div>`;
       emptyState.classList.toggle('visible', filtered.length === 0);
       appEl.querySelectorAll('[data-obj]').forEach((b) => b.addEventListener('click', () => { contactObjFilter = b.dataset.obj; render(); }));
       bindContactLinkFallbacks(appEl);
@@ -1102,16 +1323,18 @@
     }
 
     function renderEmployees(q) {
+      if (!canRead('employees')) { renderForbidden('ОП СПб — Список сотрудников'); return; }
+      const fullEdit = canEdit('employees');
       pageTitle.textContent = 'ОП СПб — Список сотрудников'; backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none';
-      headerExtraActions.innerHTML = `<button class="btn btn-primary" id="addEmployeeBtn" type="button">+ Добавить сотрудника</button>`;
-      document.getElementById('addEmployeeBtn').addEventListener('click', () => openEmployeeDrawer(null));
+      headerExtraActions.innerHTML = fullEdit ? `<button class="btn btn-primary" id="addEmployeeBtn" type="button">+ Добавить сотрудника</button>` : '';
+      document.getElementById('addEmployeeBtn')?.addEventListener('click', () => openEmployeeDrawer(null));
       const dismissedCount = employees.filter((e) => String(e.status || '').toLowerCase() === 'уволен').length;
       const filtered = employees.filter((e) => {
         const isDismissed = String(e.status || '').toLowerCase() === 'уволен';
         if (!showDismissedEmployees && isDismissed) return false;
         return (employeeObjFilter === 'ALL' || e.obj === employeeObjFilter) && (!q || [e.name, e.role, e.obj, e.phone, e.email, e.status].some((v) => String(v || '').toLowerCase().includes(q)));
       });
-      appEl.innerHTML = `<div class="contacts-toolbar"><div class="pill-group">${['ALL','Офис СПб','Офис МСК','СПбГАСУ','СПбГМТУ'].map((o) => `<button class="pill ${employeeObjFilter === o ? 'active' : ''}" type="button" data-emp-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}${dismissedCount > 0 ? `<button class="pill ${showDismissedEmployees ? 'active' : ''}" type="button" id="toggleDismissedBtn">Уволенные (${dismissedCount})</button>` : ''}</div><span class="contact-meta">Показано: ${filtered.length}</span></div><div class="contacts-grid">${filtered.map((e) => { const isDismissed = String(e.status || '').toLowerCase() === 'уволен'; return `<article class="contact-card ${isDismissed ? 'dismissed' : ''}"><div class="contact-top"><div class="contact-org">${highlight(e.name, q)}</div><div class="badge-group">${isDismissed ? '<span class="badge-obj dismissed">уволен</span>' : ''}<span class="badge-obj ${objBadgeClass(e.obj)}">${escapeHtml(e.obj || '—')}</span></div></div><div class="contact-meta">Должность: <strong style="color:var(--text)">${highlight(e.role || '—', q)}</strong></div><div class="contact-value">Телефон: ${renderPhoneLinks(e.phone, q)}</div><div class="contact-value">Email: ${renderEmailLinks(e.email, q)}</div><div class="contact-actions"><button class="btn btn-ghost btn-sm" type="button" data-edit-emp="${escapeHtml(e.id)}">Редактировать</button><button class="btn btn-ghost btn-sm" type="button" data-del-emp="${escapeHtml(e.id)}">Удалить</button></div></article>`; }).join('')}</div>`;
+      appEl.innerHTML = `<div class="contacts-toolbar"><div class="pill-group">${['ALL','Офис СПб','Офис МСК','СПбГАСУ','СПбГМТУ'].map((o) => `<button class="pill ${employeeObjFilter === o ? 'active' : ''}" type="button" data-emp-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}${dismissedCount > 0 ? `<button class="pill ${showDismissedEmployees ? 'active' : ''}" type="button" id="toggleDismissedBtn">Уволенные (${dismissedCount})</button>` : ''}</div><span class="contact-meta">Показано: ${filtered.length}</span></div><div class="contacts-grid">${filtered.map((e) => { const isDismissed = String(e.status || '').toLowerCase() === 'уволен'; const rowCanEdit = canScopeEdit('employees', e.id, e.name); return `<article class="contact-card ${isDismissed ? 'dismissed' : ''}"><div class="contact-top"><div class="contact-org">${highlight(e.name, q)}</div><div class="badge-group">${isDismissed ? '<span class="badge-obj dismissed">уволен</span>' : ''}<span class="badge-obj ${objBadgeClass(e.obj)}">${escapeHtml(e.obj || '—')}</span></div></div><div class="contact-meta">Должность: <strong style="color:var(--text)">${highlight(e.role || '—', q)}</strong></div><div class="contact-value">Телефон: ${renderPhoneLinks(e.phone, q)}</div><div class="contact-value">Email: ${renderEmailLinks(e.email, q)}</div>${(rowCanEdit || fullEdit) ? `<div class="contact-actions">${rowCanEdit ? `<button class="btn btn-ghost btn-sm" type="button" data-edit-emp="${escapeHtml(e.id)}">Редактировать</button>` : ''}${fullEdit ? `<button class="btn btn-ghost btn-sm" type="button" data-del-emp="${escapeHtml(e.id)}">Удалить</button>` : ''}</div>` : ''}</article>`; }).join('')}</div>`;
       emptyState.classList.toggle('visible', filtered.length === 0);
       appEl.querySelectorAll('[data-emp-obj]').forEach((b) => b.addEventListener('click', () => { employeeObjFilter = b.dataset.empObj; render(); }));
       document.getElementById('toggleDismissedBtn')?.addEventListener('click', () => { showDismissedEmployees = !showDismissedEmployees; render(); });
@@ -1313,8 +1536,10 @@
 
     function renderTimesheetsHub() {
       pageTitle.textContent = 'Табели ОП СПб'; backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none'; emptyState.classList.remove('visible'); headerExtraActions.innerHTML = '';
+      const allowed = Object.values(TS_OBJECTS).filter((obj) => canRead('timesheets.' + obj.id));
+      if (!allowed.length) { renderForbidden('Табели ОП СПб'); return; }
       const wrap = document.createElement('div'); wrap.className = 'ts-hub-grid';
-      Object.values(TS_OBJECTS).forEach((obj) => {
+      allowed.forEach((obj) => {
         const card = document.createElement('div'); card.className = 'ts-hub-card';
         card.innerHTML = `<div class="card-header ${obj.headerClass}">${ICONS.calendarCheck}<span>${escapeHtml(obj.title)}</span></div><div class="ts-hub-card-body"><div class="ts-hub-meta">${escapeHtml(obj.subtitle)}</div><div class="ts-hub-meta">Норма смены: <b>×${obj.defaultNorm} ч</b> · ${obj.hasNight ? 'День / Ночь' : 'Дневной график'}</div></div>`;
         card.addEventListener('click', () => navigate('/timesheets/' + obj.id + '?m=' + getCurrentMonthStr() + (obj.hasNight ? '&s=day' : '')));
@@ -1379,6 +1604,9 @@
 
     async function renderTimesheetPage(objectId, q) {
       const obj = TS_OBJECTS[objectId]; if (!obj) { renderTimesheetsHub(); return; }
+      const tsSection = 'timesheets.' + objectId;
+      if (!canRead(tsSection)) { renderForbidden(`Табель — ${obj.title}`); return; }
+      const tsFullEdit = canEdit(tsSection);
       const params = getHashParams(), month = /^\d{4}-\d{2}$/.test(params.get('m') || '') ? params.get('m') : getCurrentMonthStr();
       let shiftMode = obj.hasNight ? (params.get('s') || 'day') : 'day';
       pageTitle.textContent = `Табель — ${obj.title}`; backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none'; emptyState.classList.remove('visible'); headerExtraActions.innerHTML = '';
@@ -1409,8 +1637,8 @@
       const frag = document.createDocumentFragment();
       const pageHead = document.createElement('div'); pageHead.className = 'ts-page-head';
       pageHead.innerHTML = `
-        <div class="ts-head-top"><div><div style="font-size:19px;font-weight:700;color:var(--teal-dark);">${escapeHtml(obj.title)}</div><div style="font-size:12.5px;color:var(--text-muted);">${escapeHtml(obj.subtitle)} · ${payload.source === 'cloud' ? 'Google Таблица' : 'Локальный режим'}</div></div><div class="ts-obj-tabs">${Object.values(TS_OBJECTS).map((o) => `<button type="button" class="ts-obj-tab${o.id === objectId ? ' active' : ''}" data-ts-obj="${o.id}">${escapeHtml(o.title)}</button>`).join('')}</div></div>
-        <div class="ts-controls"><div class="ts-toolbar-group"><div class="ts-month-nav"><button type="button" id="tsPrevMonth">‹</button><span class="ts-month-label">${escapeHtml(formatMonthTitle(month))}</span><button type="button" id="tsNextMonth">›</button></div><button type="button" class="btn btn-ghost btn-sm" id="tsCurMonth">Текущий месяц</button>${obj.hasNight ? `<div class="ts-seg"><button type="button" data-ts-shift="day" class="${shiftMode === 'day' ? 'active' : ''}">День</button><button type="button" data-ts-shift="night" class="${shiftMode === 'night' ? 'active' : ''}">Ночь</button><button type="button" data-ts-shift="both" class="${shiftMode === 'both' ? 'active' : ''}">Обе смены</button></div>` : ''}</div><div class="ts-toolbar-group">${hiddenEmptyCount > 0 ? `<button type="button" class="btn ${tsShowEmptyRows ? 'btn-primary' : 'btn-ghost'} btn-sm" id="tsToggleEmptyBtn">${tsShowEmptyRows ? 'Скрыть пустые' : `Показать пустые (${hiddenEmptyCount})`}</button>` : ''}<button type="button" class="btn btn-primary btn-sm" id="tsAddRowBtn">+ Строка</button><button type="button" class="btn btn-ghost btn-sm" id="tsPrintBtn">Печать / PDF</button></div></div>`;
+        <div class="ts-head-top"><div><div style="font-size:19px;font-weight:700;color:var(--teal-dark);">${escapeHtml(obj.title)}</div><div style="font-size:12.5px;color:var(--text-muted);">${escapeHtml(obj.subtitle)} · ${payload.source === 'cloud' ? 'Google Таблица' : 'Локальный режим'}</div></div><div class="ts-obj-tabs">${Object.values(TS_OBJECTS).filter((o) => canRead('timesheets.' + o.id)).map((o) => `<button type="button" class="ts-obj-tab${o.id === objectId ? ' active' : ''}" data-ts-obj="${o.id}">${escapeHtml(o.title)}</button>`).join('')}</div></div>
+        <div class="ts-controls"><div class="ts-toolbar-group"><div class="ts-month-nav"><button type="button" id="tsPrevMonth">‹</button><span class="ts-month-label">${escapeHtml(formatMonthTitle(month))}</span><button type="button" id="tsNextMonth">›</button></div><button type="button" class="btn btn-ghost btn-sm" id="tsCurMonth">Текущий месяц</button>${obj.hasNight ? `<div class="ts-seg"><button type="button" data-ts-shift="day" class="${shiftMode === 'day' ? 'active' : ''}">День</button><button type="button" data-ts-shift="night" class="${shiftMode === 'night' ? 'active' : ''}">Ночь</button><button type="button" data-ts-shift="both" class="${shiftMode === 'both' ? 'active' : ''}">Обе смены</button></div>` : ''}</div><div class="ts-toolbar-group">${hiddenEmptyCount > 0 ? `<button type="button" class="btn ${tsShowEmptyRows ? 'btn-primary' : 'btn-ghost'} btn-sm" id="tsToggleEmptyBtn">${tsShowEmptyRows ? 'Скрыть пустые' : `Показать пустые (${hiddenEmptyCount})`}</button>` : ''}${tsFullEdit ? `<button type="button" class="btn btn-primary btn-sm" id="tsAddRowBtn">+ Строка</button>` : ''}<button type="button" class="btn btn-ghost btn-sm" id="tsPrintBtn">Печать / PDF</button></div></div>`;
       frag.appendChild(pageHead);
 
       const kpis = document.createElement('div'); kpis.className = 'ts-kpis';
@@ -1497,8 +1725,11 @@
       appEl.querySelectorAll('[data-ts-empty-add]').forEach((b) => b.addEventListener('click', () => openTsRowDrawer(objectId, null)));
       document.getElementById('tsAddRowBtn')?.addEventListener('click', () => openTsRowDrawer(objectId, null));
       document.getElementById('tsPrintBtn')?.addEventListener('click', () => window.print());
-      appEl.querySelectorAll('[data-ts-edit-row]').forEach((btn) => btn.addEventListener('click', (e) => { e.stopPropagation(); const r = payload.roster.find((x) => x.id === btn.dataset.tsEditRow); if (r) openTsRowDrawer(objectId, r); }));
-      appEl.querySelectorAll('[data-ts-cell]').forEach((td) => td.addEventListener('click', () => openTsPopover(td, { objectId, month, rowId: td.dataset.rowId, shift: td.dataset.shift, day: Number(td.dataset.day), normHours: Number(td.dataset.norm) || obj.defaultNorm, isNamed: td.dataset.named === '1', rowName: td.dataset.rowName, rawVal: payload.cells[`${td.dataset.rowId}::${td.dataset.shift}::${td.dataset.day}`] })));
+      appEl.querySelectorAll('[data-ts-edit-row]').forEach((btn) => btn.addEventListener('click', (e) => { e.stopPropagation(); const r = payload.roster.find((x) => x.id === btn.dataset.tsEditRow); if (!r) return; if (!canScopeEdit(tsSection, '', r.name)) { showToast('Режим просмотра: нет прав на изменение этой строки'); return; } openTsRowDrawer(objectId, r); }));
+      appEl.querySelectorAll('[data-ts-cell]').forEach((td) => td.addEventListener('click', () => {
+        if (!canScopeEdit(tsSection, '', td.dataset.rowName)) { showToast('Режим просмотра: нет прав на редактирование этой строки'); return; }
+        openTsPopover(td, { objectId, month, rowId: td.dataset.rowId, shift: td.dataset.shift, day: Number(td.dataset.day), normHours: Number(td.dataset.norm) || obj.defaultNorm, isNamed: td.dataset.named === '1', rowName: td.dataset.rowName, rawVal: payload.cells[`${td.dataset.rowId}::${td.dataset.shift}::${td.dataset.day}`] });
+      }));
     }
 
     async function applyTsCellUpdate(ctx, val) {
@@ -1678,7 +1909,7 @@
         if (e.button !== 0 && e.pointerType === 'mouse') return;
         const td = e.target.closest('td[data-vac-day]'); if (!td) return;
         const tr = td.closest('tr'), name = normalizeName(tr?.dataset.vacName || '');
-        if (!name || isDismissedName(name)) return;
+        if (!name || isDismissedName(name) || !canScopeEdit('vacations', '', name)) return;
         const day = Number(td.dataset.vacDay); if (!Number.isInteger(day)) return;
         drag = { pointerId: e.pointerId, tr, name, start: day, end: day };
         try { wrap.setPointerCapture(e.pointerId); } catch {}
@@ -1732,6 +1963,7 @@
     });
 
     function renderSafety(q) {
+      if (!canRead('safety')) { renderForbidden('ОП СПб — Охрана труда'); return; }
       pageTitle.textContent = 'ОП СПб — Охрана труда'; backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none'; headerExtraActions.innerHTML = '';
       const dismissedNames = new Set((employees || []).filter((e) => String(e.status || '').toLowerCase() === 'уволен').map((e) => normalizeName(e.name).toLowerCase()));
       const byName = new Map();
@@ -1747,9 +1979,11 @@
     }
 
     function renderVacations(q) {
+      if (!canRead('vacations')) { renderForbidden('ОП СПб — График отпусков'); return; }
+      const vacCanAdd = canEdit('vacations') || getUserPerms()?.vacations === 'scope_edit';
       pageTitle.textContent = 'ОП СПб — График отпусков'; backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none';
-      headerExtraActions.innerHTML = `<button class="btn btn-primary" id="addVacBtn" type="button">+ Добавить отпуск</button>`;
-      document.getElementById('addVacBtn').addEventListener('click', openVacDrawer);
+      headerExtraActions.innerHTML = vacCanAdd ? `<button class="btn btn-primary" id="addVacBtn" type="button">+ Добавить отпуск</button>` : '';
+      document.getElementById('addVacBtn')?.addEventListener('click', openVacDrawer);
       const curYear = new Date().getFullYear();
       const dismissedNames = new Set((employees || []).filter((e) => String(e.status || '').toLowerCase() === 'уволен').map((e) => normalizeName(e.name).toLowerCase()));
       const activeVac = (vacationsList || []).filter((v) => !dismissedNames.has(normalizeName(v.name).toLowerCase()));
@@ -1795,7 +2029,9 @@
 
       appEl.querySelectorAll('[data-vac-toggle]').forEach((td) => td.addEventListener('click', async () => {
         const idx = vacationsList.findIndex((v) => v.id === td.dataset.vacId); if (idx < 0) return;
-        const vac = vacationsList[idx], daySet = new Set(vac.days || []); let added = [], removed = [];
+        const vac = vacationsList[idx];
+        if (!canScopeEdit('vacations', '', vac.name)) { showToast('Нет прав на изменение отпуска этого сотрудника'); return; }
+        const daySet = new Set(vac.days || []); let added = [], removed = [];
         if (td.dataset.vacStart && td.dataset.vacEnd) { for (let d = Number(td.dataset.vacStart); d <= Number(td.dataset.vacEnd); d++) { if (daySet.delete(d)) removed.push(d); } }
         else { const day = Number(td.dataset.vacDay); if (daySet.has(day)) { daySet.delete(day); removed = [day]; } else { daySet.add(day); added = [day]; } }
         const nextDays = Array.from(daySet).sort((a, b) => a - b);
@@ -1806,20 +2042,259 @@
 
       appEl.querySelectorAll('[data-vac-del]').forEach((btn) => btn.addEventListener('click', async (e) => {
         e.stopPropagation(); const idx = vacationsList.findIndex((v) => v.id === btn.dataset.vacDel); if (idx < 0) return;
-        const vac = vacationsList[idx]; vacationsList.splice(idx, 1); saveVacationsLocal(); render();
+        const vac = vacationsList[idx];
+        if (!canScopeEdit('vacations', '', vac.name)) { showToast('Нет прав на удаление отпуска этого сотрудника'); return; }
+        vacationsList.splice(idx, 1); saveVacationsLocal(); render();
         await applyVacationChangeToTimesheet(vac, [], vac.days || []); await postToServiceSheet({ action: 'deleteVacation', id: vac.id });
         showToast('Отпуск удалён из графика и табеля');
       }));
       emptyState.classList.remove('visible');
     }
 
+    /* User Profile / Devices Drawer & Admin Access Panel */
+    let adminAccessData = null, adminFilterStatus = 'active';
+    const myAccessBackdrop = document.getElementById('myAccessBackdrop');
+    const adminInviteBackdrop = document.getElementById('adminInviteBackdrop');
+
+    function formatShortIso(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function openMyAccessDrawer() {
+      const body = document.getElementById('myAccessBody');
+      const u = (currentSession && currentSession.user) || {};
+      const devs = (currentSession && currentSession.devices) || [];
+      const used = currentSession?.devices_used || devs.length || 1;
+      const maxD = currentSession?.max_devices || 3;
+      body.innerHTML = `
+        <div style="background:var(--surface-muted);padding:12px;border-radius:12px;">
+          <div style="font-size:15px;font-weight:700;color:var(--teal-dark);">${escapeHtml(u.name || 'Сотрудник')}</div>
+          <div class="contact-meta">${escapeHtml([u.role, u.obj].filter(Boolean).join(' · ') || 'Пользователь навигатора')}</div>
+          <div style="margin-top:8px;font-size:12.5px;color:var(--text);">Активных устройств: <strong>${used} из ${maxD}</strong></div>
+        </div>
+        <div class="device-list" style="border-top:none;padding-top:0;">
+          ${devs.map((d) => `<div class="device-row"><div><div class="device-info">${escapeHtml(d.device_info || 'Устройство')} ${d.is_current ? '<span class="perm-tag edit">Это устройство</span>' : ''}</div><div class="device-meta">Активность: ${escapeHtml(formatShortIso(d.last_seen_at))}</div></div>${!d.is_current ? `<button type="button" class="btn btn-ghost btn-sm" data-revoke-my-dev="${escapeHtml(d.session_id)}" style="color:#B91C1C;">Отозвать</button>` : ''}</div>`).join('') || '<div class="contact-meta">Список устройств обновится после синхронизации.</div>'}
+        </div>`;
+      body.querySelectorAll('[data-revoke-my-dev]').forEach((btn) => btn.addEventListener('click', async () => {
+        const res = await postToServiceSheet({ action: 'revokeMyDevice', session_id: btn.dataset.revokeMyDev });
+        if (res && res.ok) {
+          showToast('Устройство отключено');
+          await verifyCurrentSession();
+          openMyAccessDrawer();
+        }
+      }));
+      myAccessBackdrop.classList.add('open');
+    }
+    function closeMyAccessDrawer() { myAccessBackdrop.classList.remove('open'); }
+    document.getElementById('userMenuBtn')?.addEventListener('click', openMyAccessDrawer);
+    document.getElementById('closeMyAccessBtn')?.addEventListener('click', closeMyAccessDrawer);
+    myAccessBackdrop?.addEventListener('click', (e) => { if (e.target === myAccessBackdrop) closeMyAccessDrawer(); });
+    document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+      closeMyAccessDrawer();
+      await postToServiceSheet({ action: 'logout' });
+      clearSessionAndLock('Вы вышли из учётной записи на этом устройстве.');
+    });
+    document.getElementById('adminNavBtn')?.addEventListener('click', () => navigate('/admin'));
+
+    const ADMIN_PRESETS = {
+      viewer: { navigator: 'read', contacts: 'read', employees: 'read', birthdays: 'read', safety: 'read', vacations: 'read', 'timesheets.gmtu': 'read', 'timesheets.gasu': 'read', 'timesheets.office': 'read', 'admin.invites': false },
+      employee: { navigator: 'read', contacts: 'read', employees: 'scope_edit', birthdays: 'read', safety: 'read', vacations: 'scope_edit', 'timesheets.gmtu': 'read', 'timesheets.gasu': 'read', 'timesheets.office': 'read', 'admin.invites': false },
+      manager: { navigator: 'read', contacts: 'read', employees: 'scope_edit', birthdays: 'read', safety: 'read', vacations: 'scope_edit', 'timesheets.gmtu': 'scope_edit', 'timesheets.gasu': 'scope_edit', 'timesheets.office': 'scope_edit', 'admin.invites': false },
+      editor: { navigator: 'edit', contacts: 'edit', employees: 'edit', birthdays: 'edit', safety: 'edit', vacations: 'edit', 'timesheets.gmtu': 'edit', 'timesheets.gasu': 'edit', 'timesheets.office': 'edit', 'admin.invites': false },
+      admin: { navigator: 'edit', contacts: 'edit', employees: 'edit', birthdays: 'edit', safety: 'edit', vacations: 'edit', 'timesheets.gmtu': 'edit', 'timesheets.gasu': 'edit', 'timesheets.office': 'edit', 'admin.invites': true }
+    };
+
+    function applyAdminPresetToForm(perms) {
+      RBAC_SECTIONS_META.forEach((s) => {
+        const el = document.getElementById('admPerm_' + s.key.replace(/\./g, '_'));
+        if (el) el.value = (perms && perms[s.key]) || 'none';
+      });
+      document.getElementById('admIsAdmin').checked = Boolean(perms && perms['admin.invites']);
+    }
+
+    function openAdminInviteDrawer(inv = null) {
+      document.getElementById('adminInviteTitle').textContent = inv ? 'Настройка именной ссылки' : 'Новая именная ссылка';
+      document.getElementById('admInviteCode').value = inv ? inv.invite_code : '';
+      const empSel = document.getElementById('admEmpSelect');
+      const empList = (adminAccessData?.employees || employees || []).filter((e) => String(e.status || '').toLowerCase() !== 'уволен')
+        .slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ru'));
+      empSel.innerHTML = '<option value="">— Выбрать сотрудника (опционально) —</option>' + empList.map((e) => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}${e.role ? ` — ${escapeHtml(e.role)}` : ''}</option>`).join('');
+      empSel.value = inv ? (inv.employee_id || '') : '';
+      document.getElementById('admUserName').value = inv ? (inv.user_name || '') : '';
+      document.getElementById('admUserRole').value = inv ? (inv.user_role || '') : '';
+      document.getElementById('admUserObj').value = inv ? (inv.user_obj || '') : '';
+      document.getElementById('admMaxDevices').value = inv ? (inv.max_devices || 3) : 3;
+      document.getElementById('admExpiresAt').value = inv && inv.expires_at ? String(inv.expires_at).slice(0, 10) : '';
+      document.getElementById('admNote').value = inv ? (inv.note || '') : '';
+
+      const matrix = document.getElementById('admPermMatrix');
+      matrix.innerHTML = RBAC_SECTIONS_META.map((s) => {
+        const domId = 'admPerm_' + s.key.replace(/\./g, '_');
+        return `<label for="${domId}">${escapeHtml(s.label)}</label><select id="${domId}"><option value="none">Нет доступа</option><option value="read">Просмотр</option><option value="scope_edit">Свои и подчинённые</option><option value="edit">Полное редактирование</option></select>`;
+      }).join('');
+      applyAdminPresetToForm(inv ? inv.permissions : ADMIN_PRESETS.employee);
+      adminInviteBackdrop.classList.add('open');
+    }
+    function closeAdminInviteDrawer() { adminInviteBackdrop.classList.remove('open'); }
+    document.getElementById('closeAdminInviteBtn')?.addEventListener('click', closeAdminInviteDrawer);
+    document.getElementById('cancelAdminInviteBtn')?.addEventListener('click', closeAdminInviteDrawer);
+    adminInviteBackdrop?.addEventListener('click', (e) => { if (e.target === adminInviteBackdrop) closeAdminInviteDrawer(); });
+    document.getElementById('admEmpSelect')?.addEventListener('change', (e) => {
+      const list = adminAccessData?.employees || employees || [];
+      const emp = list.find((x) => x.id === e.target.value);
+      if (emp) {
+        document.getElementById('admUserName').value = emp.name || '';
+        document.getElementById('admUserRole').value = emp.role || '';
+        document.getElementById('admUserObj').value = emp.obj || '';
+      }
+    });
+    document.querySelectorAll('[data-adm-preset]').forEach((btn) => btn.addEventListener('click', () => {
+      const p = ADMIN_PRESETS[btn.dataset.admPreset];
+      if (p) applyAdminPresetToForm(p);
+    }));
+    document.getElementById('adminInviteForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const permissions = {};
+      RBAC_SECTIONS_META.forEach((s) => {
+        const el = document.getElementById('admPerm_' + s.key.replace(/\./g, '_'));
+        permissions[s.key] = el ? el.value : 'none';
+      });
+      permissions['admin.invites'] = document.getElementById('admIsAdmin').checked;
+      const invite = {
+        invite_code: document.getElementById('admInviteCode').value.trim(),
+        employee_id: document.getElementById('admEmpSelect').value.trim(),
+        user_name: document.getElementById('admUserName').value.trim(),
+        user_role: document.getElementById('admUserRole').value.trim(),
+        user_obj: document.getElementById('admUserObj').value.trim(),
+        max_devices: Number(document.getElementById('admMaxDevices').value) || 3,
+        expires_at: document.getElementById('admExpiresAt').value.trim(),
+        note: document.getElementById('admNote').value.trim(),
+        permissions
+      };
+      const res = await postToServiceSheet({ action: 'adminSaveInvite', invite });
+      if (res && res.ok) {
+        adminAccessData = res;
+        closeAdminInviteDrawer();
+        if (!invite.invite_code && res.invite_code) {
+          const link = `${location.origin}${location.pathname}#invite=${res.invite_code}`;
+          await copyTextSilent(link);
+          showToast('Ссылка создана и скопирована в буфер обмена');
+        } else {
+          showToast('Настройки доступа сохранены');
+        }
+        render();
+      }
+    });
+
+    async function fetchAdminAccess(force = false) {
+      if (adminAccessData && !force) return adminAccessData;
+      try {
+        const res = await fetch(`${API_CONFIG.endpoint}?action=adminGetAccess&token=${encodeURIComponent(currentSession?.token || '')}`);
+        const data = await res.json();
+        if (data && data.ok) { adminAccessData = data; return data; }
+        showToast((data && (data.message || data.error)) || 'Не удалось загрузить доступы');
+      } catch { showToast('Ошибка сети при загрузке доступов'); }
+      return null;
+    }
+
+    async function renderAdminAccess(q) {
+      if (!isAdminUser()) { renderForbidden('Управление доступами', 'Этот раздел доступен только администраторам.'); return; }
+      pageTitle.textContent = 'ОП СПб — Управление доступами'; backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none';
+      headerExtraActions.innerHTML = `<button class="btn btn-primary" id="admCreateInviteBtn" type="button">+ Выдать ссылку</button>`;
+      document.getElementById('admCreateInviteBtn')?.addEventListener('click', () => openAdminInviteDrawer(null));
+
+      if (!adminAccessData) {
+        appEl.innerHTML = '<div class="forbidden-card"><p>Загрузка списка ссылок и устройств...</p></div>';
+        const loaded = await fetchAdminAccess(true);
+        if (!loaded || getRoute() !== '/admin') return;
+      }
+
+      const invites = (adminAccessData.invites || []).filter((inv) => {
+        if (adminFilterStatus !== 'all' && inv.status !== adminFilterStatus) return false;
+        return !q || [inv.user_name, inv.user_role, inv.user_obj, inv.invite_code, inv.note].some((v) => String(v || '').toLowerCase().includes(q));
+      });
+      const sessionsByInvite = new Map();
+      (adminAccessData.sessions || []).filter((s) => s.status === 'active').forEach((s) => {
+        if (!sessionsByInvite.has(s.invite_code)) sessionsByInvite.set(s.invite_code, []);
+        sessionsByInvite.get(s.invite_code).push(s);
+      });
+
+      const permSummary = (p) => {
+        if (!p) return '';
+        const tags = [];
+        if (p['admin.invites']) tags.push('<span class="perm-tag admin">Админ</span>');
+        RBAC_SECTIONS_META.forEach((s) => {
+          const lvl = p[s.key] || 'none';
+          if (lvl === 'edit') tags.push(`<span class="perm-tag edit">${escapeHtml(s.label.split(' ')[0])}: ред.</span>`);
+          else if (lvl === 'scope_edit') tags.push(`<span class="perm-tag scope">${escapeHtml(s.label.split(' ')[0])}: свои</span>`);
+        });
+        return tags.length ? tags.join('') : '<span class="perm-tag">Только просмотр</span>';
+      };
+
+      appEl.innerHTML = `
+        <div class="contacts-toolbar">
+          <div class="pill-group">
+            ${[['active','Активные'],['revoked','Отозванные'],['all','Все']].map(([k, lbl]) => `<button class="pill ${adminFilterStatus === k ? 'active' : ''}" type="button" data-adm-filter="${k}">${lbl}</button>`).join('')}
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" id="admRefreshBtn">Обновить</button>
+        </div>
+        <div class="admin-grid">
+          ${invites.map((inv) => {
+            const devs = sessionsByInvite.get(inv.invite_code) || [];
+            const isRev = inv.status === 'revoked';
+            return `<article class="admin-card ${isRev ? 'revoked' : ''}">
+              <div class="contact-top">
+                <div><div class="contact-org">${highlight(inv.user_name || 'Без имени', q)}</div><div class="contact-meta">${escapeHtml([inv.user_role, inv.user_obj].filter(Boolean).join(' · ') || '—')}</div></div>
+                <span class="badge-obj ${isRev ? 'dismissed' : 'spb'}">${isRev ? 'отозвана' : `устр. ${devs.length}/${inv.max_devices}`}</span>
+              </div>
+              <div class="admin-perms-wrap">${permSummary(inv.permissions)}</div>
+              ${inv.note ? `<div class="contact-meta">${escapeHtml(inv.note)}</div>` : ''}
+              <div class="contact-actions">
+                <button class="btn btn-primary btn-sm" type="button" data-adm-copy="${escapeHtml(inv.invite_code)}">Копировать ссылку</button>
+                <button class="btn btn-ghost btn-sm" type="button" data-adm-edit="${escapeHtml(inv.invite_code)}">Настроить</button>
+                ${isRev ? `<button class="btn btn-ghost btn-sm" type="button" data-adm-restore="${escapeHtml(inv.invite_code)}">Восстановить</button>` : `<button class="btn btn-ghost btn-sm" type="button" data-adm-revoke="${escapeHtml(inv.invite_code)}" style="color:#B91C1C;">Отозвать</button>`}
+              </div>
+              ${devs.length ? `<div class="device-list">${devs.map((d) => `<div class="device-row"><div style="min-width:0;"><div class="device-info">${escapeHtml(d.device_info || 'Устройство')}</div><div class="device-meta">${escapeHtml(formatShortIso(d.last_seen_at))}</div></div><button class="btn btn-ghost btn-sm" type="button" data-adm-kill-sess="${escapeHtml(d.session_id)}" style="color:#B91C1C;">Отключить</button></div>`).join('')}</div>` : ''}
+            </article>`;
+          }).join('')}
+        </div>`;
+
+      emptyState.classList.toggle('visible', invites.length === 0);
+      appEl.querySelectorAll('[data-adm-filter]').forEach((b) => b.addEventListener('click', () => { adminFilterStatus = b.dataset.admFilter; render(); }));
+      document.getElementById('admRefreshBtn')?.addEventListener('click', async () => { await fetchAdminAccess(true); render(); });
+      appEl.querySelectorAll('[data-adm-copy]').forEach((b) => b.addEventListener('click', async () => {
+        const url = `${location.origin}${location.pathname}#invite=${b.dataset.admCopy}`;
+        await copyTextSilent(url); showToast('Именная ссылка скопирована');
+      }));
+      appEl.querySelectorAll('[data-adm-edit]').forEach((b) => b.addEventListener('click', () => {
+        const inv = (adminAccessData.invites || []).find((x) => x.invite_code === b.dataset.admEdit);
+        if (inv) openAdminInviteDrawer(inv);
+      }));
+      appEl.querySelectorAll('[data-adm-revoke]').forEach((b) => b.addEventListener('click', async () => {
+        const res = await postToServiceSheet({ action: 'adminRevokeInvite', invite_code: b.dataset.admRevoke });
+        if (res && res.ok) { adminAccessData = res; showToast('Ссылка и её устройства отозваны'); render(); }
+      }));
+      appEl.querySelectorAll('[data-adm-restore]').forEach((b) => b.addEventListener('click', async () => {
+        const res = await postToServiceSheet({ action: 'adminRestoreInvite', invite_code: b.dataset.admRestore });
+        if (res && res.ok) { adminAccessData = res; showToast('Ссылка восстановлена'); render(); }
+      }));
+      appEl.querySelectorAll('[data-adm-kill-sess]').forEach((b) => b.addEventListener('click', async () => {
+        const res = await postToServiceSheet({ action: 'adminRevokeSession', session_id: b.dataset.admKillSess });
+        if (res && res.ok) { adminAccessData = res; showToast('Устройство отключено'); render(); }
+      }));
+    }
+
     function render() {
+      updateUserHeaderUI();
       const q = searchInput.value.trim().toLowerCase(); searchClear.classList.toggle('visible', q.length > 0); const route = getRoute();
       if (route === '/contacts') renderContacts(q);
       else if (route === '/employees') renderEmployees(q);
       else if (route === '/birthdays') renderBirthdays(q);
       else if (route === '/safety') renderSafety(q);
       else if (route === '/vacations') renderVacations(q);
+      else if (route === '/admin') renderAdminAccess(q);
       else if (route === '/timesheets') renderTimesheetsHub();
       else if (route.startsWith('/timesheets/')) renderTimesheetPage(route.slice('/timesheets/'.length), q);
       else renderNavigator(q);
@@ -1834,7 +2309,7 @@
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement.tagName;
       if ((e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); searchInput.focus(); }
-      else if (e.key === 'Escape') { closeTsPopover(); closeDrawer(); closeEmployeeDrawer(); closeTsRowDrawer(); closeVacDrawer(); }
+      else if (e.key === 'Escape') { closeTsPopover(); closeDrawer(); closeEmployeeDrawer(); closeTsRowDrawer(); closeVacDrawer(); closeMyAccessDrawer(); closeAdminInviteDrawer(); }
     });
     document.getElementById('authActivateBtn').addEventListener('click', activatePendingInvite);
     document.getElementById('authManualForm').addEventListener('submit', (e) => { e.preventDefault(); const code = extractInviteCode(document.getElementById('authInviteInput').value); if (!code) { showAuthError('Введите корректную ссылку или код вида inv_...'); return; } checkInviteCode(code); });
