@@ -74,8 +74,10 @@
     }
     .back-btn:hover { background: var(--surface-muted); border-color: var(--teal-mid); }
 
-    .topbar-actions { display: flex; align-items: center; gap: 10px; flex: 1; justify-content: flex-end; max-width: 780px; }
-    .search-wrap { position: relative; width: 100%; max-width: 340px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex: 1; justify-content: flex-end; min-width: 0; }
+    .search-wrap { position: relative; flex: 1 1 200px; min-width: 150px; max-width: 340px; }
+    #headerExtraActions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+    #headerExtraActions:empty { display: none; }
     .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--text-muted); pointer-events: none; }
     .search-input {
       width: 100%; height: 42px; padding: 0 38px 0 42px; border-radius: var(--radius-input);
@@ -228,7 +230,8 @@
       :root { --vac-name-w: 150px; --vac-day-w: 30px; }
       .topbar { padding: 12px 16px; flex-wrap: wrap; }
       .topbar-actions { max-width: 100%; flex-wrap: wrap; justify-content: stretch; }
-      .search-wrap { max-width: 100%; }
+      .search-wrap { max-width: 100%; flex-basis: 100%; }
+      #headerExtraActions { flex-wrap: wrap; gap: 8px; }
       .brand-title { font-size: 17px; }
       .mobile-tabs { display: flex; }
       .container { padding: 14px 16px 28px; }
@@ -434,27 +437,130 @@
     .org-drop-root.drag-over { border-color: var(--orange); background: var(--orange-soft); color: #9A3412; }
     .org-unassigned-grid { display: flex; flex-direction: column; gap: 8px; }
 
-    /* Visual Org Chart (Top-Down Graphic Tree + Tandem Pairs) */
+    /* Visual Org Chart (Full-Screen Interactive Workspace + Tandem Pairs) */
+    body.page-structure-full {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    body.page-structure-full .topbar {
+      position: relative;
+      flex-shrink: 0;
+      padding: 10px 20px;
+    }
+    body.page-structure-full .container {
+      max-width: none;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    body.page-structure-full .empty-state.visible {
+      position: fixed;
+      inset: 140px 20px auto;
+      z-index: 25;
+      pointer-events: none;
+    }
+    body.page-structure-full .oc-toolbar {
+      margin-bottom: 0;
+      padding: 10px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      gap: 10px;
+    }
+    .oc-workspace {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+      background-color: #F7FAFC;
+    }
+    .oc-canvas-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
     .oc-canvas {
       position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
       background-color: #F7FAFC;
       background-image: radial-gradient(#D2DEE7 1px, transparent 1px);
       background-size: 18px 18px;
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 20px 28px;
+      padding: 56px 40px 64px;
       overflow: auto;
-      max-height: min(72vh, 720px);
-      box-shadow: inset 0 1px 4px rgba(14,42,53,.04);
-      margin-bottom: 16px;
+      cursor: grab;
     }
-    .oc-canvas-top { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
-    .oc-stat-chip { font-size: 11.5px; font-weight: 600; color: var(--text-muted); background: rgba(255,255,255,.94); border: 1px solid var(--border); border-radius: 9px; padding: 4px 10px; box-shadow: 0 1px 2px rgba(14,42,53,.04); }
+    .oc-canvas.is-panning { cursor: grabbing; user-select: none; }
+    .oc-canvas-top {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      z-index: 15;
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: none;
+    }
+    .oc-stat-chip {
+      pointer-events: auto;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255,255,255,.94);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      box-shadow: 0 2px 6px rgba(14,42,53,.06);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
     .oc-stat-chip strong { color: var(--text); }
-    .oc-stage { display: inline-flex; justify-content: center; gap: 28px; min-width: 100%; align-items: flex-start; padding: 4px 8px 8px; }
+    button.oc-stat-chip { cursor: pointer; font-family: inherit; transition: all .14s ease; }
+    button.oc-stat-chip:hover { border-color: var(--teal-mid); color: var(--teal-dark); background: #FFFFFF; }
+    button.oc-stat-chip.has-items { border-color: #F6BE8E; background: #FFF9F2; color: #9A4A07; }
+    button.oc-stat-chip.has-items strong { color: #9A4A07; }
+    button.oc-stat-chip.active { background: var(--teal-dark); border-color: var(--teal-dark); color: #FFFFFF; }
+    button.oc-stat-chip.active strong { color: #FFFFFF; }
+    body.page-structure-full .org-drop-root {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      margin: 0;
+      box-shadow: 0 8px 24px rgba(0,70,90,.16);
+      max-width: calc(100% - 32px);
+      background: rgba(240,247,250,.96);
+    }
+    .oc-empty-hint {
+      max-width: 680px;
+      margin: 48px auto 0;
+    }
+    .oc-stage { display: inline-flex; justify-content: center; gap: 28px; min-width: 100%; align-items: flex-start; padding: 4px 16px 16px; }
     .oc-zoom-bar { display: inline-flex; align-items: center; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 2px; }
-    .oc-zoom-bar button { border: none; background: transparent; color: var(--teal-dark); font-size: 12px; font-weight: 700; min-width: 28px; height: 28px; border-radius: 7px; cursor: pointer; padding: 0 7px; }
+    .oc-zoom-bar button { border: none; background: transparent; color: var(--teal-dark); font-size: 12px; font-weight: 700; min-width: 28px; height: 28px; border-radius: 7px; cursor: pointer; padding: 0 7px; white-space: nowrap; }
     .oc-zoom-bar button:hover { background: #EDF2F5; }
+    .oc-zoom-bar .oc-zoom-sep { width: 1px; height: 16px; background: var(--border); margin: 0 2px; }
     .oc-tree, .oc-tree ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; }
     .oc-tree ul { padding-top: 24px; position: relative; }
     .oc-tree li { display: flex; flex-direction: column; align-items: center; position: relative; padding: 24px 10px 0 10px; }
@@ -549,10 +655,42 @@
     .oc-tandem-swap:hover { background: #FFF4EB; border-color: var(--orange); color: #9A3412; transform: scale(1.06); }
     .oc-pair-badge { font-size: 11px; font-weight: 600; color: #0E4D63; background: #E4F2F7; border: 1px solid #B8D9E6; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 
-    .oc-unassigned-tray { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
-    .oc-unassigned-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .oc-unassigned-dock {
+      width: 312px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      box-shadow: -4px 0 16px rgba(14,42,53,.05);
+      z-index: 20;
+    }
+    .oc-unassigned-dock-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .oc-unassigned-dock-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--teal-dark);
+    }
+    .oc-unassigned-dock-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
     .oc-unassigned-item {
-      width: 252px; background: var(--surface); border: 1px solid var(--border);
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
       border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 7px;
       box-shadow: 0 1px 3px rgba(14,42,53,.04); transition: border-color .14s, box-shadow .14s;
     }
@@ -560,14 +698,26 @@
     .oc-unassigned-item:hover { border-color: var(--teal-light); box-shadow: 0 4px 10px rgba(0,70,90,.08); }
     .oc-unassigned-item.drag-over { border-color: var(--orange); background: var(--orange-soft); }
 
+    @media (max-width: 860px) {
+      .oc-unassigned-dock {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(320px, 92vw);
+        box-shadow: -8px 0 28px rgba(14,42,53,.16);
+      }
+    }
     @media (max-width: 720px) {
       .org-children { margin-left: 12px; padding-left: 10px; }
       .org-children > .org-branch > .org-node::before { left: -12px; width: 10px; }
       .org-node-controls { width: 100%; justify-content: flex-start; }
       .org-mgr-select { flex: 1 1 180px; max-width: 100%; }
-      .oc-canvas { padding: 12px 10px 18px; }
+      body.page-structure-full .topbar { padding: 10px 12px; }
+      body.page-structure-full .oc-toolbar { padding: 8px 12px; gap: 8px; }
+      .oc-canvas { padding: 52px 16px 36px; }
+      .oc-canvas-top { top: 8px; right: 10px; left: 10px; justify-content: flex-start; }
       .oc-tandem-row { flex-direction: column; }
-      .oc-unassigned-item { width: 100%; }
     }
   </style>
 </head>
@@ -873,6 +1023,8 @@
     let activeNavFilter = 'all', contactObjFilter = 'ALL', employeeObjFilter = 'ALL', showDismissedEmployees = false, selectedMonth = null;
     let structureViewMode = sessionStorage.getItem('spb_nav_struct_view') === 'list' ? 'list' : 'chart';
     let structureZoom = 100;
+    let structureUnassignedOpen = null;
+    let structureScrollPos = null;
     const collapsedTreeNodes = new Set();
 
     function normalizeContactRecord(c, idx = 0) {
@@ -1927,16 +2079,46 @@
       const totalMatched = hasFilter ? directMatch.size : visiblePool.length;
       const isChart = structureViewMode === 'chart';
 
+      if (isChart) {
+        const isUnassignedOpen = unassigned.length > 0 && (structureUnassignedOpen !== null ? structureUnassignedOpen : !hasAnyTree);
+        const unassignedChipHtml = unassigned.length > 0
+          ? `<button type="button" class="oc-stat-chip has-items ${isUnassignedOpen ? 'active' : ''}" id="ocToggleUnassignedBtn" title="${isUnassignedOpen ? 'Скрыть список нераспределённых' : 'Показать нераспределённых сотрудников'}">Не распределены: <strong>${unassigned.length}</strong> ${isUnassignedOpen ? '✕' : '▸'}</button>`
+          : `<span class="oc-stat-chip">Не распределены: <strong>0</strong></span>`;
+
+        const canvasContentHtml = hasAnyTree
+          ? `<div class="oc-stage" id="ocStage" style="zoom:${(structureZoom / 100).toFixed(2)};">${treeRoots.map((r) => `<ul class="oc-tree">${renderChartBranch(r, 0)}</ul>`).join('')}</div>`
+          : (unassigned.length > 0
+            ? `<div class="org-hint-banner oc-empty-hint">Связи подчинённости пока не заданы. Выберите руководителя в выпадающем списке на карточке${fullEdit ? ', перетащите карточку на руководителя мышкой или объедините двух руководителей в пару через «✎ Ред.» → «Взаимозаменяемый руководитель»' : ''} — графическая оргсхема построится автоматически.</div>`
+            : '');
+
+        const dockHtml = isUnassignedOpen
+          ? `<aside class="oc-unassigned-dock" id="ocUnassignedDock"><div class="oc-unassigned-dock-head"><span class="oc-unassigned-dock-title">Не распределены (${unassigned.length})</span><button type="button" class="btn btn-ghost btn-sm" id="ocCloseUnassignedBtn" title="Скрыть панель">✕</button></div><div class="oc-unassigned-dock-body">${unassigned.map(renderUnassignedCompactCard).join('')}</div></aside>`
+          : '';
+
+        return {
+          matchedCount: totalMatched,
+          html: `
+            <div class="oc-workspace">
+              <div class="oc-canvas-wrap">
+                ${fullEdit ? `<div class="org-drop-root" id="orgDropRootZone">Перетащите карточку сюда, чтобы снять руководителя (сделать верхним уровнем)</div>` : ''}
+                <div class="oc-canvas-top">
+                  <span class="oc-stat-chip">Сотрудников: <strong>${activePool.length}</strong></span>
+                  <span class="oc-stat-chip">В дереве: <strong>${linkedCount}</strong></span>
+                  ${unassignedChipHtml}
+                </div>
+                <div class="oc-canvas" id="ocCanvas">${canvasContentHtml}</div>
+              </div>
+              ${dockHtml}
+            </div>`
+        };
+      }
+
       const treeBodyHtml = hasAnyTree
-        ? (isChart
-          ? `<div class="oc-canvas" id="ocCanvas"><div class="oc-canvas-top"><span class="oc-stat-chip">Сотрудников: <strong>${activePool.length}</strong></span><span class="oc-stat-chip">В дереве: <strong>${linkedCount}</strong></span><span class="oc-stat-chip">Не распределены: <strong>${unassignedAllCount}</strong></span></div><div class="oc-stage" id="ocStage" style="zoom:${(structureZoom / 100).toFixed(2)};">${treeRoots.map((r) => `<ul class="oc-tree">${renderChartBranch(r, 0)}</ul>`).join('')}</div></div>`
-          : `<div class="org-section-title">Дерево подчинённости</div><div class="org-tree-list">${treeRoots.map((r) => renderNode(r, 0)).join('')}</div>`)
+        ? `<div class="org-section-title">Дерево подчинённости</div><div class="org-tree-list">${treeRoots.map((r) => renderNode(r, 0)).join('')}</div>`
         : '';
 
       const unassignedHtml = unassigned.length > 0
-        ? (isChart
-          ? `<div class="oc-unassigned-tray"><div class="org-section-title" style="margin-top:0;">Не распределены в дереве (${unassigned.length})</div><div class="oc-unassigned-grid">${unassigned.map(renderUnassignedCompactCard).join('')}</div></div>`
-          : `<div class="org-section-title">Не распределены в дереве (${unassigned.length})</div><div class="org-unassigned-grid">${unassigned.map((u) => renderNode(u, 0)).join('')}</div>`)
+        ? `<div class="org-section-title">Не распределены в дереве (${unassigned.length})</div><div class="org-unassigned-grid">${unassigned.map((u) => renderNode(u, 0)).join('')}</div>`
         : '';
 
       return {
@@ -1951,8 +2133,72 @@
     }
 
     function bindEmployeeTreeEvents(fullEdit) {
+      const ocCanvas = document.getElementById('ocCanvas');
+      const saveCanvasScroll = () => {
+        if (ocCanvas) structureScrollPos = { left: ocCanvas.scrollLeft, top: ocCanvas.scrollTop };
+      };
+      if (ocCanvas) {
+        requestAnimationFrame(() => {
+          if (structureScrollPos) {
+            ocCanvas.scrollLeft = structureScrollPos.left;
+            ocCanvas.scrollTop = structureScrollPos.top;
+          } else if (ocCanvas.scrollWidth > ocCanvas.clientWidth) {
+            ocCanvas.scrollLeft = Math.max(0, Math.round((ocCanvas.scrollWidth - ocCanvas.clientWidth) / 2));
+          }
+        });
+        ocCanvas.addEventListener('scroll', saveCanvasScroll, { passive: true });
+
+        // Drag-to-pan on empty canvas background
+        ocCanvas.addEventListener('mousedown', (ev) => {
+          if (ev.button !== 0) return;
+          if (ev.target.closest('.oc-card, .oc-tandem, button, select, input, a')) return;
+          const panStartX = ev.clientX;
+          const panStartY = ev.clientY;
+          const panScrollL = ocCanvas.scrollLeft;
+          const panScrollT = ocCanvas.scrollTop;
+          ocCanvas.classList.add('is-panning');
+          ev.preventDefault();
+          const onPanMove = (mv) => {
+            ocCanvas.scrollLeft = panScrollL - (mv.clientX - panStartX);
+            ocCanvas.scrollTop = panScrollT - (mv.clientY - panStartY);
+          };
+          const onPanEnd = () => {
+            ocCanvas.classList.remove('is-panning');
+            window.removeEventListener('mousemove', onPanMove);
+            window.removeEventListener('mouseup', onPanEnd);
+            saveCanvasScroll();
+          };
+          window.addEventListener('mousemove', onPanMove);
+          window.addEventListener('mouseup', onPanEnd);
+        });
+        ocCanvas.addEventListener('wheel', (ev) => {
+          if (!ev.ctrlKey && !ev.metaKey) return;
+          ev.preventDefault();
+          const delta = ev.deltaY < 0 ? 10 : -10;
+          const next = Math.max(40, Math.min(150, structureZoom + delta));
+          if (next !== structureZoom) {
+            saveCanvasScroll();
+            structureZoom = next;
+            render();
+          }
+        }, { passive: false });
+      }
+
+      document.getElementById('ocToggleUnassignedBtn')?.addEventListener('click', () => {
+        saveCanvasScroll();
+        const dock = document.getElementById('ocUnassignedDock');
+        structureUnassignedOpen = !dock;
+        render();
+      });
+      document.getElementById('ocCloseUnassignedBtn')?.addEventListener('click', () => {
+        saveCanvasScroll();
+        structureUnassignedOpen = false;
+        render();
+      });
+
       appEl.querySelectorAll('[data-tree-toggle]').forEach((btn) => {
         btn.addEventListener('click', () => {
+          saveCanvasScroll();
           const id = btn.dataset.treeToggle;
           if (collapsedTreeNodes.has(id)) collapsedTreeNodes.delete(id);
           else collapsedTreeNodes.add(id);
@@ -1964,27 +2210,49 @@
           const emp = (employees || []).find((x) => x.id === btn.dataset.unpairEmp);
           if (!emp) return;
           if (confirm(`Разъединить взаимозаменяемую пару для «${emp.name}»?`)) {
+            saveCanvasScroll();
             updateEmployeePairQuick(emp.id, '');
           }
         });
       });
       document.getElementById('ocZoomOutBtn')?.addEventListener('click', () => {
-        structureZoom = Math.max(55, structureZoom - 15);
+        saveCanvasScroll();
+        structureZoom = Math.max(40, structureZoom - 10);
         render();
       });
       document.getElementById('ocZoomResetBtn')?.addEventListener('click', () => {
+        structureScrollPos = null;
         structureZoom = 100;
         render();
       });
       document.getElementById('ocZoomInBtn')?.addEventListener('click', () => {
-        structureZoom = Math.min(130, structureZoom + 15);
+        saveCanvasScroll();
+        structureZoom = Math.min(150, structureZoom + 10);
+        render();
+      });
+      document.getElementById('ocZoomFitBtn')?.addEventListener('click', () => {
+        const canvas = document.getElementById('ocCanvas');
+        const stage = document.getElementById('ocStage');
+        if (!canvas || !stage) return;
+        const curScale = structureZoom / 100;
+        const treeEl = stage.querySelector('.oc-tree') || stage;
+        const rect = treeEl.getBoundingClientRect();
+        const naturalW = Math.max(1, rect.width / curScale);
+        const naturalH = Math.max(1, rect.height / curScale);
+        const availW = Math.max(200, canvas.clientWidth - 80);
+        const availH = Math.max(200, canvas.clientHeight - 120);
+        const fitPct = Math.floor(Math.min(availW / naturalW, availH / naturalH) * 100);
+        structureZoom = Math.max(40, Math.min(100, fitPct));
+        structureScrollPos = null;
         render();
       });
       document.getElementById('orgExpandAllBtn')?.addEventListener('click', () => {
+        saveCanvasScroll();
         collapsedTreeNodes.clear();
         render();
       });
       document.getElementById('orgCollapseAllBtn')?.addEventListener('click', () => {
+        saveCanvasScroll();
         const hasChildren = new Set();
         (employees || []).forEach((e) => { if (e && e.manager_id) hasChildren.add(e.manager_id); });
         hasChildren.forEach((id) => collapsedTreeNodes.add(id));
@@ -2060,12 +2328,11 @@
       const fullEdit = canEdit('employees') || canAccessStructure();
       pageTitle.textContent = 'Структура ОП СПб';
       backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none';
-      headerExtraActions.innerHTML = `<button class="btn btn-ghost" id="gotoEmployeesListBtn" type="button">Список сотрудников</button>${fullEdit ? `<button class="btn btn-primary" id="addEmployeeBtn" type="button">+ Добавить сотрудника</button>` : ''}`;
-      document.getElementById('gotoEmployeesListBtn')?.addEventListener('click', () => navigate('/employees'));
+      headerExtraActions.innerHTML = fullEdit ? `<button class="btn btn-primary" id="addEmployeeBtn" type="button">+ Добавить сотрудника</button>` : '';
       document.getElementById('addEmployeeBtn')?.addEventListener('click', () => openEmployeeDrawer(null));
       const dismissedCount = employees.filter((e) => String(e.status || '').toLowerCase() === 'уволен').length;
       const isChart = structureViewMode === 'chart';
-      const toolbarHtml = `<div class="contacts-toolbar"><div class="pill-group">${['ALL','Офис СПб','Офис МСК','СПбГАСУ','СПбГМТУ'].map((o) => `<button class="pill ${employeeObjFilter === o ? 'active' : ''}" type="button" data-emp-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}${dismissedCount > 0 ? `<button class="pill ${showDismissedEmployees ? 'active' : ''}" type="button" id="toggleDismissedBtn">Уволенные (${dismissedCount})</button>` : ''}</div><div class="emp-toolbar-right"><div class="ts-seg"><button type="button" class="${isChart ? 'active' : ''}" data-struct-view="chart">Схема</button><button type="button" class="${!isChart ? 'active' : ''}" data-struct-view="list">Список</button></div>${isChart ? `<div class="oc-zoom-bar"><button type="button" id="ocZoomOutBtn" title="Уменьшить масштаб">−</button><button type="button" id="ocZoomResetBtn" title="Сбросить масштаб 100%">${structureZoom}%</button><button type="button" id="ocZoomInBtn" title="Увеличить масштаб">+</button></div>` : ''}<button type="button" class="btn btn-ghost btn-sm" id="orgExpandAllBtn">Развернуть всё</button><button type="button" class="btn btn-ghost btn-sm" id="orgCollapseAllBtn">Свернуть ветки</button></div></div>`;
+      const toolbarHtml = `<div class="contacts-toolbar oc-toolbar"><div class="pill-group">${['ALL','Офис СПб','Офис МСК','СПбГАСУ','СПбГМТУ'].map((o) => `<button class="pill ${employeeObjFilter === o ? 'active' : ''}" type="button" data-emp-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}${dismissedCount > 0 ? `<button class="pill ${showDismissedEmployees ? 'active' : ''}" type="button" id="toggleDismissedBtn">Уволенные (${dismissedCount})</button>` : ''}</div><div class="emp-toolbar-right"><div class="ts-seg"><button type="button" class="${isChart ? 'active' : ''}" data-struct-view="chart">Схема</button><button type="button" class="${!isChart ? 'active' : ''}" data-struct-view="list">Список</button></div>${isChart ? `<div class="oc-zoom-bar"><button type="button" id="ocZoomOutBtn" title="Уменьшить масштаб">−</button><button type="button" id="ocZoomResetBtn" title="Сбросить масштаб 100%">${structureZoom}%</button><button type="button" id="ocZoomInBtn" title="Увеличить масштаб">+</button><span class="oc-zoom-sep"></span><button type="button" id="ocZoomFitBtn" title="Вписать всю схему в экран">Вписать</button></div>` : ''}<button type="button" class="btn btn-ghost btn-sm" id="orgExpandAllBtn">Развернуть всё</button><button type="button" class="btn btn-ghost btn-sm" id="orgCollapseAllBtn">Свернуть ветки</button></div></div>`;
       const treeRes = renderEmployeeTreeHtml(q, fullEdit);
       appEl.innerHTML = toolbarHtml + treeRes.html;
       emptyState.classList.toggle('visible', treeRes.matchedCount === 0);
@@ -3046,6 +3313,9 @@
     function render() {
       updateUserHeaderUI();
       const q = searchInput.value.trim().toLowerCase(); searchClear.classList.toggle('visible', q.length > 0); const route = getRoute();
+      const isStructureFull = route === '/structure' && structureViewMode === 'chart' && canAccessStructure();
+      document.body.classList.toggle('page-structure-full', isStructureFull);
+      if (route !== '/structure') structureScrollPos = null;
       if (route === '/contacts') renderContacts(q);
       else if (route === '/employees') renderEmployees(q);
       else if (route === '/structure') renderStructure(q);
