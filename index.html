@@ -391,6 +391,54 @@
     .forbidden-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 32px 24px; text-align: center; max-width: 520px; margin: 24px auto; box-shadow: var(--shadow-card); }
     .forbidden-card h2 { font-size: 18px; color: var(--teal-dark); margin-bottom: 8px; }
     .forbidden-card p { font-size: 14px; color: var(--text-muted); margin-bottom: 16px; }
+
+    /* Org Tree (Employees Hierarchy) */
+    .emp-toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .org-summary-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; }
+    .org-summary-stats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-muted); }
+    .org-stat-pill { display: inline-flex; align-items: center; gap: 5px; background: var(--surface-muted); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; font-weight: 600; color: var(--text); }
+    .org-stat-pill.accent { background: #E6F2F6; border-color: #C2DCE6; color: var(--teal-dark); }
+    .org-stat-pill.warn { background: var(--orange-soft); border-color: #F7C89E; color: #9A3412; }
+    .org-summary-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .org-hint-banner { background: #F0F7FA; border: 1px solid #C7DFE9; color: var(--teal-dark); border-radius: 12px; padding: 11px 14px; font-size: 13px; margin-bottom: 14px; line-height: 1.45; }
+    .org-section-title { font-size: 13px; font-weight: 700; color: var(--teal-dark); text-transform: uppercase; letter-spacing: .04em; margin: 16px 0 8px; display: flex; align-items: center; gap: 8px; }
+    .org-tree-list { display: flex; flex-direction: column; gap: 8px; }
+    .org-branch { position: relative; }
+    .org-children { margin-left: 22px; padding-left: 16px; border-left: 2px solid #C8D9E3; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .org-branch.collapsed > .org-children { display: none; }
+    .org-node { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; box-shadow: 0 1px 3px rgba(14,42,53,.05); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; transition: border-color .15s, box-shadow .15s, background .15s; }
+    .org-children > .org-branch > .org-node::before { content: ""; position: absolute; left: -18px; top: 50%; width: 16px; height: 2px; background: #C8D9E3; }
+    .org-node.is-root { border-left: 4px solid var(--teal-dark); }
+    .org-node.level-1 { border-left: 4px solid var(--teal-mid); }
+    .org-node.level-2 { border-left: 4px solid var(--teal-light); }
+    .org-node.level-3 { border-left: 4px solid var(--orange); }
+    .org-node.dismissed { opacity: .68; background: #F8FAFB; }
+    .org-node.is-dimmed { opacity: .55; }
+    .org-node.drag-over { border-color: var(--orange); background: var(--orange-soft); box-shadow: 0 0 0 2px rgba(244,130,33,.25); }
+    .org-node[draggable="true"] { cursor: grab; }
+    .org-node[draggable="true"]:active { cursor: grabbing; }
+    .org-node-left { display: flex; align-items: center; gap: 10px; min-width: 220px; flex: 1 1 260px; }
+    .org-toggle-btn { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-muted); color: var(--teal-dark); font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .org-toggle-btn:hover { background: #E3EFF4; border-color: var(--teal-light); }
+    .org-toggle-spacer { width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; color: #B4C5D0; font-size: 14px; flex-shrink: 0; }
+    .org-node-info { min-width: 0; flex: 1; }
+    .org-node-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .org-node-name { font-size: 14px; font-weight: 700; color: var(--text); }
+    .org-node-role { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .org-sub-count { font-size: 11px; font-weight: 600; color: var(--teal-dark); background: #E6F2F6; border: 1px solid #C5DEE8; border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
+    .org-node-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .org-mgr-select { height: 32px; max-width: 240px; min-width: 170px; font-size: 12px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); }
+    .org-mgr-select:focus { outline: none; border-color: var(--teal-mid); }
+    .org-drop-root { display: none; border: 2px dashed var(--teal-light); background: #F0F7FA; color: var(--teal-dark); border-radius: 12px; padding: 10px 14px; text-align: center; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+    .org-drop-root.visible { display: block; }
+    .org-drop-root.drag-over { border-color: var(--orange); background: var(--orange-soft); color: #9A3412; }
+    .org-unassigned-grid { display: flex; flex-direction: column; gap: 8px; }
+    @media (max-width: 720px) {
+      .org-children { margin-left: 12px; padding-left: 10px; }
+      .org-children > .org-branch > .org-node::before { left: -12px; width: 10px; }
+      .org-node-controls { width: 100%; justify-content: flex-start; }
+      .org-mgr-select { flex: 1 1 180px; max-width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -630,6 +678,7 @@
           { title: 'Состояние исполнительной документации (ГМТУ)', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=1926439142#gid=1926439142', icon: 'folderCheck' },
           { title: 'Контакты подрядчиков', route: '/contacts', icon: 'phone' },
           { title: 'Список сотрудников ОП СПб', route: '/employees', icon: 'users' },
+          { title: 'Структура ОП СПб', route: '/structure', icon: 'orgTree' },
           { title: 'Дни рождения ОП СПб', route: '/birthdays', icon: 'calendar' },
           { title: 'График отпусков ОП СПб', route: '/vacations', icon: 'calendarCheck' },
           { title: 'Протокол внутреннего совещания ОП СПб', url: 'https://docs.google.com/spreadsheets/d/1EV_Vi96cy9Weu2AK0NZ6DWE6z9kEjTcszL2jq1HCKEc/edit?gid=2030023972#gid=2030023972', icon: 'notebook' },
@@ -673,6 +722,7 @@
       table: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>',
       phone: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5l2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
       users: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>',
+      orgTree: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="17" width="6" height="4" rx="1"/><rect x="15" y="17" width="6" height="4" rx="1"/><path d="M12 7v4M6 17v-3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v3"/></svg>',
       calendar: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
       calendarCheck: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M9 16l2 2 4-4"/></svg>',
       notebook: '<svg class="item-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15z"/></svg>',
@@ -690,6 +740,7 @@
     const headerExtraActions = document.getElementById('headerExtraActions');
 
     let activeNavFilter = 'all', contactObjFilter = 'ALL', employeeObjFilter = 'ALL', showDismissedEmployees = false, selectedMonth = null;
+    const collapsedTreeNodes = new Set();
 
     function normalizeContactRecord(c, idx = 0) {
       return {
@@ -837,6 +888,7 @@
       const h = (location.hash || '#/navigator').split('?')[0];
       if (h.startsWith('#/contacts')) return '/contacts';
       if (h.startsWith('#/employees')) return '/employees';
+      if (h.startsWith('#/structure')) return '/structure';
       if (h.startsWith('#/birthdays')) return '/birthdays';
       if (h.startsWith('#/safety')) return '/safety';
       if (h.startsWith('#/vacations')) return '/vacations';
@@ -867,6 +919,7 @@
     const ROUTE_TO_SECTION = {
       '/contacts': 'contacts',
       '/employees': 'employees',
+      '/structure': 'employees',
       '/birthdays': 'birthdays',
       '/safety': 'safety',
       '/vacations': 'vacations',
@@ -1178,8 +1231,63 @@
       await postToServiceSheet({ action: isEdit ? 'updateContact' : 'addContact', record });
     });
 
+    function getEmployeeDescendantIds(rootId) {
+      const result = new Set();
+      if (!rootId) return result;
+      const byManager = {};
+      (employees || []).forEach((e) => {
+        if (!e || !e.id || !e.manager_id) return;
+        if (!byManager[e.manager_id]) byManager[e.manager_id] = [];
+        byManager[e.manager_id].push(e.id);
+      });
+      const queue = [rootId];
+      while (queue.length) {
+        const cur = queue.shift();
+        const kids = byManager[cur] || [];
+        for (const kid of kids) {
+          if (!result.has(kid) && kid !== rootId) {
+            result.add(kid);
+            queue.push(kid);
+          }
+        }
+      }
+      return result;
+    }
+
+    async function updateEmployeeManagerQuick(empId, newManagerId) {
+      const emp = (employees || []).find((x) => x.id === empId);
+      if (!emp) return;
+      if (!canScopeEdit('employees', emp.id, emp.name)) {
+        showToast('Нет прав на изменение этого сотрудника');
+        return;
+      }
+      const cleanMgr = String(newManagerId || '').trim();
+      if (cleanMgr === emp.id) {
+        showToast('Нельзя назначить сотрудника руководителем самому себе');
+        render();
+        return;
+      }
+      if (cleanMgr && getEmployeeDescendantIds(emp.id).has(cleanMgr)) {
+        showToast('Ошибка: нельзя подчинить руководителя его же подчинённому');
+        render();
+        return;
+      }
+      if (String(emp.manager_id || '') === cleanMgr) return;
+      const updated = Object.assign({}, emp, {
+        manager_id: cleanMgr,
+        updated: new Date().toLocaleDateString('ru-RU')
+      });
+      employees = employees.map((x) => (x.id === emp.id ? updated : x));
+      saveLocal();
+      if (cleanMgr) collapsedTreeNodes.delete(cleanMgr);
+      render();
+      const mgrObj = cleanMgr ? employees.find((x) => x.id === cleanMgr) : null;
+      showToast(mgrObj ? `${emp.name} → подчинён: ${mgrObj.name}` : `${emp.name}: руководитель снят`);
+      await postToServiceSheet({ action: 'updateEmployee', record: updated, oldName: emp.name, employee: updated, cascadeSections: [] });
+    }
+
     const employeeBackdrop = document.getElementById('employeeDrawerBackdrop');
-    function openEmployeeDrawer(emp = null) {
+    function openEmployeeDrawer(emp = null, presetManagerId = '') {
       document.getElementById('employeeDrawerTitle').textContent = emp ? 'Редактировать сотрудника' : 'Новый сотрудник';
       document.getElementById('employeeId').value = emp ? emp.id : '';
       document.getElementById('employeeName').value = emp ? (emp.name || '') : '';
@@ -1191,10 +1299,11 @@
       const mgrSel = document.getElementById('employeeManager');
       if (mgrSel) {
         const curId = emp ? emp.id : '';
-        const opts = (employees || []).filter((x) => x && x.id !== curId && String(x.status || '').toLowerCase() !== 'уволен')
+        const blockedIds = curId ? getEmployeeDescendantIds(curId) : new Set();
+        const opts = (employees || []).filter((x) => x && x.id !== curId && !blockedIds.has(x.id) && String(x.status || '').toLowerCase() !== 'уволен')
           .slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ru'));
         mgrSel.innerHTML = '<option value="">— Не указан —</option>' + opts.map((x) => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}${x.role ? ` (${escapeHtml(x.role)})` : ''}</option>`).join('');
-        mgrSel.value = emp ? (emp.manager_id || '') : '';
+        mgrSel.value = emp ? (emp.manager_id || '') : (presetManagerId || '');
       }
       employeeBackdrop.classList.add('open'); document.getElementById('employeeName').focus();
     }
@@ -1322,19 +1431,288 @@
       appEl.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => { const id = b.dataset.del; contacts = contacts.filter((c) => c.id !== id); saveLocal(); render(); showToast('Организация удалена'); await postToServiceSheet({ action: 'deleteContact', id }); }));
     }
 
+    function renderEmployeeTreeHtml(q, fullEdit) {
+      const visiblePool = (employees || []).filter((e) => {
+        if (!e || !e.id) return false;
+        const isDismissed = String(e.status || '').toLowerCase() === 'уволен';
+        if (!showDismissedEmployees && isDismissed) return false;
+        return true;
+      });
+
+      const byId = new Map();
+      visiblePool.forEach((e) => byId.set(e.id, e));
+
+      const childrenMap = new Map();
+      visiblePool.forEach((e) => childrenMap.set(e.id, []));
+      visiblePool.forEach((e) => {
+        const mid = String(e.manager_id || '').trim();
+        if (mid && mid !== e.id && byId.has(mid)) {
+          childrenMap.get(mid).push(e);
+        }
+      });
+
+      const sortEmp = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ru');
+      childrenMap.forEach((arr) => arr.sort(sortEmp));
+
+      const totalDescCount = new Map();
+      const calcDesc = (id, stack = new Set()) => {
+        if (totalDescCount.has(id)) return totalDescCount.get(id);
+        if (stack.has(id)) return 0;
+        stack.add(id);
+        let cnt = 0;
+        for (const ch of (childrenMap.get(id) || [])) {
+          cnt += 1 + calcDesc(ch.id, stack);
+        }
+        stack.delete(id);
+        totalDescCount.set(id, cnt);
+        return cnt;
+      };
+      visiblePool.forEach((e) => calcDesc(e.id));
+
+      const hasFilter = Boolean(q) || employeeObjFilter !== 'ALL';
+      const directMatch = new Set();
+      const visibleInTree = new Set();
+
+      visiblePool.forEach((e) => {
+        const objOk = employeeObjFilter === 'ALL' || e.obj === employeeObjFilter;
+        const qOk = !q || [e.name, e.role, e.obj, e.phone, e.email, e.status].some((v) => String(v || '').toLowerCase().includes(q));
+        if (objOk && qOk) {
+          directMatch.add(e.id);
+          let cur = e;
+          const guard = new Set();
+          while (cur && !guard.has(cur.id)) {
+            guard.add(cur.id);
+            visibleInTree.add(cur.id);
+            const mid = String(cur.manager_id || '').trim();
+            cur = mid && byId.has(mid) ? byId.get(mid) : null;
+          }
+        }
+      });
+
+      const allRoots = visiblePool.filter((e) => {
+        const mid = String(e.manager_id || '').trim();
+        return !mid || mid === e.id || !byId.has(mid);
+      }).sort(sortEmp);
+
+      const treeRoots = allRoots.filter((e) => (childrenMap.get(e.id) || []).length > 0 && (!hasFilter || visibleInTree.has(e.id)));
+      const unassigned = allRoots.filter((e) => (childrenMap.get(e.id) || []).length === 0 && (!hasFilter || directMatch.has(e.id)));
+
+      const activePool = visiblePool.filter((e) => String(e.status || '').toLowerCase() !== 'уволен');
+      const linkedCount = visiblePool.filter((e) => {
+        const mid = String(e.manager_id || '').trim();
+        return (mid && byId.has(mid)) || (childrenMap.get(e.id) || []).length > 0;
+      }).length;
+      const unassignedAllCount = allRoots.filter((e) => (childrenMap.get(e.id) || []).length === 0).length;
+
+      const activeForSelect = (employees || [])
+        .filter((x) => x && x.id && String(x.status || '').toLowerCase() !== 'уволен')
+        .slice().sort(sortEmp);
+
+      const buildManagerSelect = (emp) => {
+        const blocked = getEmployeeDescendantIds(emp.id);
+        blocked.add(emp.id);
+        const curMgr = String(emp.manager_id || '').trim();
+        const opts = activeForSelect
+          .filter((x) => !blocked.has(x.id))
+          .map((x) => `<option value="${escapeHtml(x.id)}" ${x.id === curMgr ? 'selected' : ''}>${escapeHtml(x.name)}${x.role ? ` — ${escapeHtml(x.role)}` : ''}</option>`)
+          .join('');
+        return `<select class="org-mgr-select" data-tree-mgr="${escapeHtml(emp.id)}" title="Непосредственный руководитель"><option value="">— Руководитель не задан —</option>${opts}</select>`;
+      };
+
+      const renderNode = (emp, level, pathGuard = new Set()) => {
+        if (pathGuard.has(emp.id)) return '';
+        pathGuard.add(emp.id);
+        const kids = (childrenMap.get(emp.id) || []).filter((ch) => !hasFilter || visibleInTree.has(ch.id));
+        const allKidsCount = (childrenMap.get(emp.id) || []).length;
+        const totalSub = totalDescCount.get(emp.id) || 0;
+        const isCollapsed = !hasFilter && collapsedTreeNodes.has(emp.id);
+        const isDismissed = String(emp.status || '').toLowerCase() === 'уволен';
+        const rowCanEdit = canScopeEdit('employees', emp.id, emp.name);
+        const dimmed = hasFilter && !directMatch.has(emp.id);
+        const lvlClass = level === 0 ? 'is-root' : `level-${Math.min(level, 3)}`;
+
+        const toggleHtml = allKidsCount > 0
+          ? `<button type="button" class="org-toggle-btn" data-tree-toggle="${escapeHtml(emp.id)}" title="${isCollapsed ? 'Развернуть ветку' : 'Свернуть ветку'}">${isCollapsed ? '▸' : '▾'}</button>`
+          : `<span class="org-toggle-spacer">•</span>`;
+
+        const subBadge = allKidsCount > 0
+          ? `<span class="org-sub-count" title="Прямых подчинённых / всего в ветке">${allKidsCount}${totalSub > allKidsCount ? ` / ${totalSub}` : ''}</span>`
+          : '';
+
+        const controlsHtml = (rowCanEdit || fullEdit) ? `
+          <div class="org-node-controls">
+            ${rowCanEdit ? buildManagerSelect(emp) : ''}
+            ${fullEdit ? `<button type="button" class="btn btn-ghost btn-sm" data-tree-add-sub="${escapeHtml(emp.id)}" title="Добавить подчинённого">+ Подч.</button>` : ''}
+            ${rowCanEdit ? `<button type="button" class="btn btn-ghost btn-sm" data-edit-emp="${escapeHtml(emp.id)}" title="Открыть карточку сотрудника">Ред.</button>` : ''}
+          </div>` : '';
+
+        const childrenHtml = kids.length > 0
+          ? `<div class="org-children">${kids.map((ch) => renderNode(ch, level + 1, new Set(pathGuard))).join('')}</div>`
+          : '';
+
+        return `
+          <div class="org-branch ${isCollapsed ? 'collapsed' : ''}" data-branch-id="${escapeHtml(emp.id)}">
+            <div class="org-node ${lvlClass} ${isDismissed ? 'dismissed' : ''} ${dimmed ? 'is-dimmed' : ''}" data-node-id="${escapeHtml(emp.id)}" ${fullEdit ? 'draggable="true"' : ''}>
+              <div class="org-node-left">
+                ${toggleHtml}
+                <div class="org-node-info">
+                  <div class="org-node-top">
+                    <span class="org-node-name">${highlight(emp.name, q)}</span>
+                    <span class="badge-obj ${objBadgeClass(emp.obj)}">${escapeHtml(emp.obj || '—')}</span>
+                    ${isDismissed ? '<span class="badge-obj dismissed">уволен</span>' : ''}
+                    ${subBadge}
+                  </div>
+                  <div class="org-node-role">${highlight(emp.role || 'Должность не указана', q)}</div>
+                </div>
+              </div>
+              ${controlsHtml}
+            </div>
+            ${childrenHtml}
+          </div>`;
+      };
+
+      const hasAnyTree = treeRoots.length > 0;
+      const totalMatched = hasFilter ? directMatch.size : visiblePool.length;
+
+      return {
+        matchedCount: totalMatched,
+        html: `
+          <div class="org-summary-bar">
+            <div class="org-summary-stats">
+              <span class="org-stat-pill">Сотрудников: ${activePool.length}</span>
+              <span class="org-stat-pill accent">В дереве: ${linkedCount}</span>
+              ${unassignedAllCount > 0 ? `<span class="org-stat-pill warn">Не распределены: ${unassignedAllCount}</span>` : '<span class="org-stat-pill accent">Все распределены</span>'}
+            </div>
+            <div class="org-summary-actions">
+              ${hasAnyTree ? '<button type="button" class="btn btn-ghost btn-sm" id="orgExpandAllBtn">Развернуть всё</button><button type="button" class="btn btn-ghost btn-sm" id="orgCollapseAllBtn">Свернуть ветки</button>' : ''}
+            </div>
+          </div>
+          ${fullEdit ? `<div class="org-drop-root" id="orgDropRootZone">Перетащите сюда, чтобы снять руководителя (сделать верхним уровнем)</div>` : ''}
+          ${(!hasAnyTree && unassigned.length > 0) ? `<div class="org-hint-banner">Связи подчинённости пока не заданы. Выберите непосредственного руководителя в выпадающем списке справа от каждого сотрудника (например, подчините руководителей проектов Заместителю генерального директора, начальников участков — руководителям проектов, а прорабов — начальникам участков) — дерево построится автоматически.${fullEdit ? ' На компьютере также можно перетаскивать карточки мышкой прямо на руководителя.' : ''}</div>` : ''}
+          ${hasAnyTree ? `<div class="org-section-title">Дерево подчинённости</div><div class="org-tree-list">${treeRoots.map((r) => renderNode(r, 0)).join('')}</div>` : ''}
+          ${unassigned.length > 0 ? `<div class="org-section-title">Не распределены в дереве (${unassigned.length})</div><div class="org-unassigned-grid">${unassigned.map((u) => renderNode(u, 0)).join('')}</div>` : ''}
+        `
+      };
+    }
+
+    function bindEmployeeTreeEvents(fullEdit) {
+      appEl.querySelectorAll('[data-tree-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.treeToggle;
+          if (collapsedTreeNodes.has(id)) collapsedTreeNodes.delete(id);
+          else collapsedTreeNodes.add(id);
+          render();
+        });
+      });
+      document.getElementById('orgExpandAllBtn')?.addEventListener('click', () => {
+        collapsedTreeNodes.clear();
+        render();
+      });
+      document.getElementById('orgCollapseAllBtn')?.addEventListener('click', () => {
+        const hasChildren = new Set();
+        (employees || []).forEach((e) => { if (e && e.manager_id) hasChildren.add(e.manager_id); });
+        hasChildren.forEach((id) => collapsedTreeNodes.add(id));
+        render();
+      });
+      appEl.querySelectorAll('[data-tree-mgr]').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          updateEmployeeManagerQuick(sel.dataset.treeMgr, sel.value);
+        });
+      });
+      appEl.querySelectorAll('[data-tree-add-sub]').forEach((btn) => {
+        btn.addEventListener('click', () => openEmployeeDrawer(null, btn.dataset.treeAddSub));
+      });
+
+      if (!fullEdit) return;
+      let draggedId = '';
+      const dropRootZone = document.getElementById('orgDropRootZone');
+      appEl.querySelectorAll('.org-node[draggable="true"]').forEach((node) => {
+        node.addEventListener('dragstart', (ev) => {
+          if (ev.target && ['SELECT', 'OPTION', 'BUTTON', 'INPUT'].includes(ev.target.tagName)) {
+            ev.preventDefault();
+            return;
+          }
+          draggedId = node.dataset.nodeId || '';
+          ev.dataTransfer.effectAllowed = 'move';
+          try { ev.dataTransfer.setData('text/plain', draggedId); } catch (_) {}
+          if (dropRootZone) dropRootZone.classList.add('visible');
+        });
+        node.addEventListener('dragend', () => {
+          draggedId = '';
+          appEl.querySelectorAll('.drag-over').forEach((el) => el.classList.remove('drag-over'));
+          if (dropRootZone) dropRootZone.classList.remove('visible', 'drag-over');
+        });
+        node.addEventListener('dragover', (ev) => {
+          const targetId = node.dataset.nodeId || '';
+          if (!draggedId || draggedId === targetId) return;
+          ev.preventDefault();
+          ev.dataTransfer.dropEffect = 'move';
+          node.classList.add('drag-over');
+        });
+        node.addEventListener('dragleave', () => node.classList.remove('drag-over'));
+        node.addEventListener('drop', (ev) => {
+          ev.preventDefault();
+          node.classList.remove('drag-over');
+          const srcId = draggedId || ev.dataTransfer.getData('text/plain');
+          const targetId = node.dataset.nodeId || '';
+          if (srcId && targetId && srcId !== targetId) {
+            updateEmployeeManagerQuick(srcId, targetId);
+          }
+        });
+      });
+      if (dropRootZone) {
+        dropRootZone.addEventListener('dragover', (ev) => {
+          if (!draggedId) return;
+          ev.preventDefault();
+          dropRootZone.classList.add('drag-over');
+        });
+        dropRootZone.addEventListener('dragleave', () => dropRootZone.classList.remove('drag-over'));
+        dropRootZone.addEventListener('drop', (ev) => {
+          ev.preventDefault();
+          dropRootZone.classList.remove('visible', 'drag-over');
+          const srcId = draggedId || ev.dataTransfer.getData('text/plain');
+          if (srcId) updateEmployeeManagerQuick(srcId, '');
+        });
+      }
+    }
+
+    function renderStructure(q) {
+      if (!canRead('employees')) { renderForbidden('ОП СПб — Структура ОП СПб'); return; }
+      const fullEdit = canEdit('employees');
+      pageTitle.textContent = 'Структура ОП СПб';
+      backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none';
+      headerExtraActions.innerHTML = `<button class="btn btn-ghost" id="gotoEmployeesListBtn" type="button">Список сотрудников</button>${fullEdit ? `<button class="btn btn-primary" id="addEmployeeBtn" type="button">+ Добавить сотрудника</button>` : ''}`;
+      document.getElementById('gotoEmployeesListBtn')?.addEventListener('click', () => navigate('/employees'));
+      document.getElementById('addEmployeeBtn')?.addEventListener('click', () => openEmployeeDrawer(null));
+      const dismissedCount = employees.filter((e) => String(e.status || '').toLowerCase() === 'уволен').length;
+      const toolbarHtml = `<div class="contacts-toolbar"><div class="pill-group">${['ALL','Офис СПб','Офис МСК','СПбГАСУ','СПбГМТУ'].map((o) => `<button class="pill ${employeeObjFilter === o ? 'active' : ''}" type="button" data-emp-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}${dismissedCount > 0 ? `<button class="pill ${showDismissedEmployees ? 'active' : ''}" type="button" id="toggleDismissedBtn">Уволенные (${dismissedCount})</button>` : ''}</div><span class="contact-meta" id="empShownCounter"></span></div>`;
+      const treeRes = renderEmployeeTreeHtml(q, fullEdit);
+      appEl.innerHTML = toolbarHtml + treeRes.html;
+      const cntEl = document.getElementById('empShownCounter');
+      if (cntEl) cntEl.textContent = `Показано: ${treeRes.matchedCount}`;
+      emptyState.classList.toggle('visible', treeRes.matchedCount === 0);
+      bindEmployeeTreeEvents(fullEdit);
+      appEl.querySelectorAll('[data-emp-obj]').forEach((b) => b.addEventListener('click', () => { employeeObjFilter = b.dataset.empObj; render(); }));
+      document.getElementById('toggleDismissedBtn')?.addEventListener('click', () => { showDismissedEmployees = !showDismissedEmployees; render(); });
+      appEl.querySelectorAll('[data-edit-emp]').forEach((b) => b.addEventListener('click', () => { const item = employees.find((e) => e.id === b.dataset.editEmp); if (item) openEmployeeDrawer(item); }));
+    }
+
     function renderEmployees(q) {
       if (!canRead('employees')) { renderForbidden('ОП СПб — Список сотрудников'); return; }
       const fullEdit = canEdit('employees');
-      pageTitle.textContent = 'ОП СПб — Список сотрудников'; backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none';
-      headerExtraActions.innerHTML = fullEdit ? `<button class="btn btn-primary" id="addEmployeeBtn" type="button">+ Добавить сотрудника</button>` : '';
+      pageTitle.textContent = 'ОП СПб — Список сотрудников';
+      backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none';
+      headerExtraActions.innerHTML = `<button class="btn btn-ghost" id="gotoStructureBtn" type="button">Структура ОП СПб</button>${fullEdit ? `<button class="btn btn-primary" id="addEmployeeBtn" type="button">+ Добавить сотрудника</button>` : ''}`;
+      document.getElementById('gotoStructureBtn')?.addEventListener('click', () => navigate('/structure'));
       document.getElementById('addEmployeeBtn')?.addEventListener('click', () => openEmployeeDrawer(null));
       const dismissedCount = employees.filter((e) => String(e.status || '').toLowerCase() === 'уволен').length;
+      const empById = new Map((employees || []).map((x) => [x.id, x]));
       const filtered = employees.filter((e) => {
         const isDismissed = String(e.status || '').toLowerCase() === 'уволен';
         if (!showDismissedEmployees && isDismissed) return false;
         return (employeeObjFilter === 'ALL' || e.obj === employeeObjFilter) && (!q || [e.name, e.role, e.obj, e.phone, e.email, e.status].some((v) => String(v || '').toLowerCase().includes(q)));
       });
-      appEl.innerHTML = `<div class="contacts-toolbar"><div class="pill-group">${['ALL','Офис СПб','Офис МСК','СПбГАСУ','СПбГМТУ'].map((o) => `<button class="pill ${employeeObjFilter === o ? 'active' : ''}" type="button" data-emp-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}${dismissedCount > 0 ? `<button class="pill ${showDismissedEmployees ? 'active' : ''}" type="button" id="toggleDismissedBtn">Уволенные (${dismissedCount})</button>` : ''}</div><span class="contact-meta">Показано: ${filtered.length}</span></div><div class="contacts-grid">${filtered.map((e) => { const isDismissed = String(e.status || '').toLowerCase() === 'уволен'; const rowCanEdit = canScopeEdit('employees', e.id, e.name); return `<article class="contact-card ${isDismissed ? 'dismissed' : ''}"><div class="contact-top"><div class="contact-org">${highlight(e.name, q)}</div><div class="badge-group">${isDismissed ? '<span class="badge-obj dismissed">уволен</span>' : ''}<span class="badge-obj ${objBadgeClass(e.obj)}">${escapeHtml(e.obj || '—')}</span></div></div><div class="contact-meta">Должность: <strong style="color:var(--text)">${highlight(e.role || '—', q)}</strong></div><div class="contact-value">Телефон: ${renderPhoneLinks(e.phone, q)}</div><div class="contact-value">Email: ${renderEmailLinks(e.email, q)}</div>${(rowCanEdit || fullEdit) ? `<div class="contact-actions">${rowCanEdit ? `<button class="btn btn-ghost btn-sm" type="button" data-edit-emp="${escapeHtml(e.id)}">Редактировать</button>` : ''}${fullEdit ? `<button class="btn btn-ghost btn-sm" type="button" data-del-emp="${escapeHtml(e.id)}">Удалить</button>` : ''}</div>` : ''}</article>`; }).join('')}</div>`;
+      appEl.innerHTML = `<div class="contacts-toolbar"><div class="pill-group">${['ALL','Офис СПб','Офис МСК','СПбГАСУ','СПбГМТУ'].map((o) => `<button class="pill ${employeeObjFilter === o ? 'active' : ''}" type="button" data-emp-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}${dismissedCount > 0 ? `<button class="pill ${showDismissedEmployees ? 'active' : ''}" type="button" id="toggleDismissedBtn">Уволенные (${dismissedCount})</button>` : ''}</div><span class="contact-meta">Показано: ${filtered.length}</span></div><div class="contacts-grid">${filtered.map((e) => { const isDismissed = String(e.status || '').toLowerCase() === 'уволен'; const rowCanEdit = canScopeEdit('employees', e.id, e.name); const mgr = e.manager_id ? empById.get(e.manager_id) : null; return `<article class="contact-card ${isDismissed ? 'dismissed' : ''}"><div class="contact-top"><div class="contact-org">${highlight(e.name, q)}</div><div class="badge-group">${isDismissed ? '<span class="badge-obj dismissed">уволен</span>' : ''}<span class="badge-obj ${objBadgeClass(e.obj)}">${escapeHtml(e.obj || '—')}</span></div></div><div class="contact-meta">Должность: <strong style="color:var(--text)">${highlight(e.role || '—', q)}</strong></div>${mgr ? `<div class="contact-meta">Руководитель: <strong style="color:var(--teal-dark)">${escapeHtml(mgr.name)}</strong></div>` : ''}<div class="contact-value">Телефон: ${renderPhoneLinks(e.phone, q)}</div><div class="contact-value">Email: ${renderEmailLinks(e.email, q)}</div>${(rowCanEdit || fullEdit) ? `<div class="contact-actions">${rowCanEdit ? `<button class="btn btn-ghost btn-sm" type="button" data-edit-emp="${escapeHtml(e.id)}">Редактировать</button>` : ''}${fullEdit ? `<button class="btn btn-ghost btn-sm" type="button" data-del-emp="${escapeHtml(e.id)}">Удалить</button>` : ''}</div>` : ''}</article>`; }).join('')}</div>`;
       emptyState.classList.toggle('visible', filtered.length === 0);
       appEl.querySelectorAll('[data-emp-obj]').forEach((b) => b.addEventListener('click', () => { employeeObjFilter = b.dataset.empObj; render(); }));
       document.getElementById('toggleDismissedBtn')?.addEventListener('click', () => { showDismissedEmployees = !showDismissedEmployees; render(); });
@@ -2291,6 +2669,7 @@
       const q = searchInput.value.trim().toLowerCase(); searchClear.classList.toggle('visible', q.length > 0); const route = getRoute();
       if (route === '/contacts') renderContacts(q);
       else if (route === '/employees') renderEmployees(q);
+      else if (route === '/structure') renderStructure(q);
       else if (route === '/birthdays') renderBirthdays(q);
       else if (route === '/safety') renderSafety(q);
       else if (route === '/vacations') renderVacations(q);
