@@ -7701,8 +7701,23 @@
       return `${y}-${String(m).padStart(2, '0')}-25`;
     }
 
+    function normalizeIsoDate(val) {
+      const s = String(val || '').trim();
+      if (!s) return '';
+      const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+      const ru = s.match(/^(\d{2})\.(\d{2})\.(\d{4})/);
+      if (ru) return `${ru[3]}-${ru[2]}-${ru[1]}`;
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+      return '';
+    }
+
     function formatIsoDateRu(iso) {
-      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const norm = normalizeIsoDate(iso);
+      const m = norm.match(/^(\d{4})-(\d{2})-(\d{2})$/);
       return m ? `${m[3]}.${m[2]}.${m[1]}` : String(iso || '');
     }
 
@@ -7735,8 +7750,9 @@
       today.setHours(0, 0, 0, 0);
       // По регламенту сдаём до 25-го числа предыдущего месяца: берём ближайший период, чей дедлайн >= (сегодня - 7 дней)
       const near = periods.find((p) => {
-        if (!p.deadline) return false;
-        const d = new Date(p.deadline + 'T00:00:00');
+        const dlIso = normalizeIsoDate(p.deadline);
+        if (!dlIso) return false;
+        const d = new Date(dlIso + 'T00:00:00');
         return !isNaN(d.getTime()) && d.getTime() >= (today.getTime() - 7 * 86400000);
       });
       if (near) return near.period_id;
@@ -7923,12 +7939,13 @@
       // Статус дедлайна (25-е число предыдущего месяца)
       let bannerCls = '';
       let deadlineBadge = '';
-      let deadlineText = curPeriod.deadline ? `Дедлайн сдачи в СБ: до ${formatIsoDateRu(curPeriod.deadline)}` : 'Дедлайн не задан';
+      const curDeadlineIso = normalizeIsoDate(curPeriod.deadline);
+      let deadlineText = curDeadlineIso ? `Дедлайн сдачи в СБ: до ${formatIsoDateRu(curDeadlineIso)}` : 'Дедлайн не задан';
       if (activeRows.length > 0 && cntNone === 0 && cntRec === 0) {
         bannerCls = 'done';
         deadlineBadge = 'Все документы в СБ';
-      } else if (curPeriod.deadline) {
-        const dl = new Date(curPeriod.deadline + 'T23:59:59');
+      } else if (curDeadlineIso) {
+        const dl = new Date(curDeadlineIso + 'T23:59:59');
         const today = new Date();
         const diffDays = Math.ceil((dl.getTime() - today.getTime()) / 86400000);
         if (diffDays < 0) {
