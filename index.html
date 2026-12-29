@@ -1212,10 +1212,6 @@
 
     /* ID Registry (Реестр ИД — гибридный режим) */
     .idreg-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .idreg-obj-tabs { display: inline-flex; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
-    .idreg-obj-tab { border: none; background: transparent; color: var(--text-muted); font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 9px; cursor: pointer; transition: all .15s; }
-    .idreg-obj-tab:hover { color: var(--brand-dark); background: #F0F5F8; }
-    .idreg-obj-tab.active { background: var(--brand-dark); color: #fff; }
     .idreg-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .idreg-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .idreg-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
@@ -1265,6 +1261,33 @@
       .idreg-table-wrap { display: none; }
       .idreg-mobile-cards { display: flex; }
     }
+    .fdoc-ro-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--brand-dark); background: #EAF2F6; border: 1px solid #CFE0E9; border-radius: 999px; padding: 4px 10px; }
+    .fdoc-cats-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+    .fdoc-cats-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
+    .fdoc-cats-title { font-size: 12.5px; font-weight: 700; color: var(--brand-dark); }
+    .fdoc-cats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 7px; margin-top: 10px; }
+    .fdoc-cat-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 9px; background: #FAFCFD; cursor: pointer; text-align: left; transition: all .14s; font-size: 12px; color: var(--text); }
+    .fdoc-cat-chip:hover { border-color: var(--brand-mid); background: #F0F6F9; }
+    .fdoc-cat-chip.active { border-color: var(--brand-dark); background: #E6F2F6; box-shadow: 0 0 0 2px rgba(0,70,90,.1); }
+    .fdoc-cat-chip.is-empty { opacity: .55; }
+    .fdoc-cat-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fdoc-cat-nums { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-weight: 700; font-size: 11.5px; }
+    .fdoc-cat-cnt { background: #E6EEF2; color: var(--brand-dark); border-radius: 999px; padding: 1px 7px; }
+    .fdoc-cat-exp { background: #FCE8E6; color: #B3261E; border-radius: 999px; padding: 1px 6px; font-size: 10.5px; }
+    .fdoc-cat-soon { background: #FFF4DC; color: #9A5500; border-radius: 999px; padding: 1px 6px; font-size: 10.5px; }
+    .fdoc-table tbody tr { cursor: default; }
+    .fdoc-prod-title { font-weight: 700; color: var(--text); line-height: 1.3; }
+    .fdoc-cat-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .fdoc-doc-num { font-size: 11.5px; color: var(--brand-dark); font-weight: 600; margin-top: 2px; word-break: break-word; }
+    .fdoc-dates { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; line-height: 1.4; }
+    .fdoc-dates b { color: var(--text); font-weight: 600; }
+    .fdoc-file-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .fdoc-pdf-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 7px; background: var(--brand-dark); color: #fff; text-decoration: none; font-size: 11.5px; font-weight: 700; white-space: nowrap; transition: background .15s; }
+    .fdoc-pdf-btn:hover { background: var(--brand-mid); }
+    .fdoc-copy-btn { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); background: #fff; color: var(--text-muted); font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .fdoc-copy-btn:hover { border-color: var(--brand-mid); color: var(--brand-dark); }
+    .fdoc-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: 12.5px; color: var(--text-muted); }
+    .fdoc-m-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 7px; }
   </style>
 </head>
 <body>
@@ -2047,6 +2070,60 @@
     </aside>
   </div>
 
+  <div class="drawer-backdrop" id="idPdfBackdrop" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="idPdfTitle" style="max-width:500px;">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="idPdfTitle">Экспорт Реестра ИД в PDF</h2>
+          <div class="contact-meta" id="idPdfSub" style="margin-top:2px;"></div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="idPdfClose">✕</button>
+      </div>
+      <form id="idPdfForm" style="display:flex;flex-direction:column;gap:12px;flex:1;">
+        <div class="cust-drawer-sec">
+          <div class="field">
+            <label for="idPdfScope">Объём данных</label>
+            <select id="idPdfScope">
+              <option value="all">Весь реестр объекта</option>
+              <option value="filtered">Только текущая фильтрация</option>
+            </select>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label>Состав документа</label>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:5px 0;cursor:pointer;">
+              <input type="checkbox" id="idPdfOptCover" checked style="width:auto;margin:0;"> Титульный лист
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:5px 0;cursor:pointer;">
+              <input type="checkbox" id="idPdfOptToc" checked style="width:auto;margin:0;"> Оглавление с нумерацией страниц и ссылками
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:5px 0;cursor:pointer;">
+              <input type="checkbox" id="idPdfOptRegistry" checked style="width:auto;margin:0;"> Общий реестр ИД (альбомная ориентация A4)
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:5px 0;cursor:pointer;">
+              <input type="checkbox" id="idPdfOptVolumes" checked style="width:auto;margin:0;"> Содержание отдельных томов-разделов (каждый с новой стр.)
+            </label>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <label>Электронные ссылки</label>
+            <label style="display:flex;align-items:center;gap:8px;font-weight:500;margin:5px 0;cursor:pointer;">
+              <input type="checkbox" id="idPdfOptLinks" checked style="width:auto;margin:0;"> Включать кликабельные ссылки на сканы документов
+            </label>
+          </div>
+        </div>
+        <div id="idPdfProgressWrap" class="cust-drawer-sec" style="display:none;">
+          <div id="idPdfProgressText" style="font-size:12.5px;font-weight:600;color:var(--brand-dark);margin-bottom:6px;">Подготовка...</div>
+          <div style="height:7px;background:#E3ECEF;border-radius:999px;overflow:hidden;">
+            <div id="idPdfProgressBar" style="height:100%;width:0%;background:var(--brand-mid);transition:width .2s;"></div>
+          </div>
+        </div>
+        <div class="drawer-footer">
+          <button type="button" class="btn btn-ghost" id="idPdfCancel">Отмена</button>
+          <button type="submit" class="btn btn-primary" id="idPdfSubmit">Скачать PDF</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
   <div class="drawer-backdrop" id="idReserveBackdrop" aria-hidden="true">
     <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="idReserveTitle" style="max-width:520px;">
       <div class="drawer-head">
@@ -2305,7 +2382,7 @@
         id: 'gasu', title: 'УСК ГАСУ', headerClass: 'teal-mid', headerIcon: 'building', layout: 'tiles',
         items: [
           { title: 'Реестр исполнительной документации', route: '/id-registry/gasu', icon: 'folderCheck' },
-          { title: 'Реестр заводской документации', linkKey: 'gasu_zd', icon: 'factory' },
+          { title: 'Реестр заводской документации', route: '/factory-docs/gasu', icon: 'factory' },
           { title: 'Сводная ведомость объемов', linkKey: 'gasu_svo', icon: 'table' }
         ]
       },
@@ -2313,7 +2390,7 @@
         id: 'gmtu', title: 'УЛК ГМТУ', headerClass: 'orange', headerIcon: 'building', layout: 'tiles',
         items: [
           { title: 'Реестр исполнительной документации', route: '/id-registry/gmtu', icon: 'folderCheck' },
-          { title: 'Реестр заводской документации', linkKey: 'gmtu_zd', icon: 'factory' },
+          { title: 'Реестр заводской документации', route: '/factory-docs/gmtu', icon: 'factory' },
           { title: 'Сводная ведомость объемов', linkKey: 'gmtu_svo', icon: 'table' }
         ]
       },
@@ -2636,6 +2713,9 @@
       if (h === '#/id-registry' || h === '#/id-registry/') return '/id-registry/gasu';
       const idRegMatch = h.match(/^#\/id-registry\/([a-z0-9_-]+)/i);
       if (idRegMatch) return '/id-registry/' + idRegMatch[1].toLowerCase();
+      if (h === '#/factory-docs' || h === '#/factory-docs/') return '/factory-docs/gasu';
+      const fdocMatch = h.match(/^#\/factory-docs\/([a-z0-9_-]+)/i);
+      if (fdocMatch) return '/factory-docs/' + fdocMatch[1].toLowerCase();
       if (h.startsWith('#/admin')) return '/admin';
       if (h === '#/timesheets' || h === '#/timesheets/') return '/timesheets';
       const tsMatch = h.match(/^#\/timesheets\/([a-z0-9_-]+)/i);
@@ -2661,7 +2741,7 @@
       { key: 'protocol', label: 'Протокол совещания' },
       { key: 'approvals', label: 'Согласование ПД / РД' },
       { key: 'security_lists', label: 'Списки и приказы (СБ)' },
-      { key: 'id_registry', label: 'Реестры ИД (ГАСУ / ГМТУ)' },
+      { key: 'id_registry', label: 'Реестры ИД и ЗД (ГАСУ / ГМТУ)' },
       { key: 'timesheets.gmtu', label: 'Табель УЛК ГМТУ' },
       { key: 'timesheets.gasu', label: 'Табель УСК ГАСУ' },
       { key: 'timesheets.office', label: 'Табель Офис ОП СПб' }
@@ -2681,6 +2761,8 @@
       '/security-lists': 'security_lists',
       '/id-registry/gasu': 'id_registry',
       '/id-registry/gmtu': 'id_registry',
+      '/factory-docs/gasu': 'id_registry',
+      '/factory-docs/gmtu': 'id_registry',
       '/timesheets/gmtu': 'timesheets.gmtu',
       '/timesheets/gasu': 'timesheets.gasu',
       '/timesheets/office': 'timesheets.office'
@@ -2794,7 +2876,7 @@
     function clearSessionAndLock(message = '') {
       saveSession(null);
       [STORAGE_KEYS.contacts, STORAGE_KEYS.customers, STORAGE_KEYS.objects, STORAGE_KEYS.birthdays, STORAGE_KEYS.employees, STORAGE_KEYS.timesheets, STORAGE_KEYS.safety, STORAGE_KEYS.vacations, STORAGE_KEYS.protocols, STORAGE_KEYS.vacancies, STORAGE_KEYS.approvals, STORAGE_KEYS.securityLists, STORAGE_KEYS.externalLinks, STORAGE_KEYS.protocolPresets].forEach((k) => localStorage.removeItem(k));
-      contacts = []; customers = []; objectsList = structuredClone(DEFAULT_OBJECTS); birthdays = []; employees = []; safetyList = []; vacationsList = []; vacanciesList = []; protocolsStore = { headers: [], tasks: [] }; approvalsStore = { authorities: structuredClone(DEFAULT_APPROVAL_AUTHORITIES), docs: [] }; securityListsStore = { periods: [], statuses: [] }; externalLinksMap = {}; protocolPresetsStore = {}; tsCache = {}; idRegCache = {}; idRegDetailCache = {}; idRegAuditResult = null;
+      contacts = []; customers = []; objectsList = structuredClone(DEFAULT_OBJECTS); birthdays = []; employees = []; safetyList = []; vacationsList = []; vacanciesList = []; protocolsStore = { headers: [], tasks: [] }; approvalsStore = { authorities: structuredClone(DEFAULT_APPROVAL_AUTHORITIES), docs: [] }; securityListsStore = { periods: [], statuses: [] }; externalLinksMap = {}; protocolPresetsStore = {}; tsCache = {}; idRegCache = {}; idRegDetailCache = {}; idRegAuditResult = null; fdocCache = {}; fdocErrorByObj = {};
       showAuthGate(message);
     }
     function extractInviteCode(raw) { const m = String(raw || '').trim().match(/inv_[A-Za-z0-9_-]+/); return m ? m[0] : ''; }
@@ -8855,18 +8937,11 @@
       if (!data) {
         const errMsg = idRegErrorByObj[objKey] || '';
         appEl.innerHTML = `
-          <div class="idreg-top">
-            <div class="idreg-obj-tabs">
-              <button type="button" class="idreg-obj-tab ${objKey === 'gasu' ? 'active' : ''}" data-idobj="gasu">УСК ГАСУ</button>
-              <button type="button" class="idreg-obj-tab ${objKey === 'gmtu' ? 'active' : ''}" data-idobj="gmtu">УЛК ГМТУ</button>
-            </div>
-          </div>
           <div class="card" style="padding:28px;text-align:center;color:var(--text-muted);">
             ${errMsg
               ? `<div style="color:#B3261E;font-weight:600;margin-bottom:10px;">${escapeHtml(errMsg)}</div><button type="button" class="btn btn-primary btn-sm" id="idRegRetryBtn">Повторить загрузку</button>`
               : `Загружаем Реестр ИД (${escapeHtml(objTitle)})...`}
           </div>`;
-        appEl.querySelectorAll('[data-idobj]').forEach((b) => b.addEventListener('click', () => navigate('/id-registry/' + b.dataset.idobj)));
         document.getElementById('idRegRetryBtn')?.addEventListener('click', () => loadIdRegistryData(objKey, true));
         return;
       }
@@ -8985,12 +9060,9 @@
 
       appEl.innerHTML = `
         <div class="idreg-top">
-          <div class="idreg-obj-tabs">
-            <button type="button" class="idreg-obj-tab ${objKey === 'gasu' ? 'active' : ''}" data-idobj="gasu">УСК ГАСУ</button>
-            <button type="button" class="idreg-obj-tab ${objKey === 'gmtu' ? 'active' : ''}" data-idobj="gmtu">УЛК ГМТУ</button>
-          </div>
           <div class="idreg-actions">
             ${canReserveId ? `<button type="button" class="btn btn-orange btn-sm" id="idRegReserveBtn">+ Выдать номер ИД</button>` : ''}
+            <button type="button" class="btn btn-primary btn-sm" id="idRegPdfBtn">Экспорт в PDF</button>
             <button type="button" class="btn btn-ghost btn-sm" id="idRegCatalogBtn">Справочник шифров (${catalog.length})</button>
             <button type="button" class="btn btn-ghost btn-sm" id="idRegAuditBtn" ${idRegAuditBusy ? 'disabled' : ''}>${idRegAuditBusy ? 'Проверяем...' : 'Проверить дубли'}</button>
             <button type="button" class="btn btn-ghost btn-sm" id="idRegRefreshBtn" ${idRegLoadingObj === objKey ? 'disabled' : ''}>↻ Обновить</button>
@@ -9084,7 +9156,6 @@
         </div>
       `;
 
-      appEl.querySelectorAll('[data-idobj]').forEach((b) => b.addEventListener('click', () => navigate('/id-registry/' + b.dataset.idobj)));
       appEl.querySelectorAll('[data-idk]').forEach((k) => k.addEventListener('click', () => {
         const mode = k.dataset.idk;
         if (mode === 'none') return;
@@ -9107,6 +9178,7 @@
       });
 
       document.getElementById('idRegRefreshBtn')?.addEventListener('click', () => loadIdRegistryData(objKey, true));
+      document.getElementById('idRegPdfBtn')?.addEventListener('click', () => openIdPdfDrawer(objKey, filtered, hasAnyFilter));
       document.getElementById('idRegReserveBtn')?.addEventListener('click', () => openIdReserveDrawer(objKey));
       document.getElementById('idRegCatalogBtn')?.addEventListener('click', () => openIdCatalogDrawer(objKey));
       document.getElementById('idRegAuditBtn')?.addEventListener('click', () => runIdRegistryAudit(objKey));
@@ -9479,6 +9551,1012 @@
       }
     });
 
+    /* ==================== ID REGISTRY PDF EXPORT (PDFMAKE) ==================== */
+    const TSP_PDF_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="48 32 302 322"><g><polygon fill="#00465A" points="62,235.5 112,208.7 199,255.4 286,208.7 336,235.5 199,309"/><polygon fill="#539CBC" points="62,235.5 199,309 199,339.5 62,266"/><polygon fill="#217894" points="199,309 336,235.5 336,266 199,339.5"/></g><g><polygon fill="#F48221" points="152,231.8 199,206.6 246,231.8 199,257"/><polygon fill="#FDAF17" points="152,231.8 199,257 199,273.5 152,248.3"/><polygon fill="#F7941D" points="199,257 246,231.8 246,248.3 199,273.5"/></g><g><polygon fill="#00465A" points="62,155.5 112,128.7 199,175.4 286,128.7 336,155.5 199,229"/><polygon fill="#539CBC" points="62,155.5 199,229 199,259.5 62,186"/><polygon fill="#217894" points="199,229 336,155.5 336,186 199,259.5"/></g><g><polygon fill="#F48221" points="152,151.8 199,126.6 246,151.8 199,177"/><polygon fill="#FDAF17" points="152,151.8 199,177 199,193.5 152,168.3"/><polygon fill="#F7941D" points="199,177 246,151.8 246,168.3 199,193.5"/></g><g><polygon fill="#00465A" points="62,75.5 94,58.3 199,114.6 304,58.3 336,75.5 199,149"/><polygon fill="#539CBC" points="62,75.5 199,149 199,179.5 62,106"/><polygon fill="#217894" points="199,149 336,75.5 336,106 199,179.5"/></g><g><polygon fill="#F48221" points="152,71.8 199,46.6 246,71.8 199,97"/><polygon fill="#FDAF17" points="152,71.8 199,97 199,113.5 152,88.3"/><polygon fill="#F7941D" points="199,97 246,71.8 246,88.3 199,113.5"/></g></svg>`;
+
+    const idPdfBackdrop = document.getElementById('idPdfBackdrop');
+    let idPdfCtx = null;
+    let idPdfBusy = false;
+    let pdfMakeLoadPromise = null;
+
+    function loadScriptSequential(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = false;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('Не удалось загрузить ' + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    function ensurePdfMakeLoaded() {
+      if (window.pdfMake && (window.pdfMake.vfs || window.pdfMake.virtualfs)) {
+        return Promise.resolve(window.pdfMake);
+      }
+      if (!pdfMakeLoadPromise) {
+        pdfMakeLoadPromise = loadScriptSequential('./lib/pdfmake.min.js')
+          .then(() => loadScriptSequential('./lib/vfs_fonts.js'))
+          .then(() => {
+            if (!window.pdfMake) throw new Error('Модуль pdfmake не инициализировался.');
+            return window.pdfMake;
+          })
+          .catch((err) => {
+            pdfMakeLoadPromise = null;
+            throw err;
+          });
+      }
+      return pdfMakeLoadPromise;
+    }
+
+    function formatIdRegKs2(raw) {
+      const s = String(raw || '').trim();
+      if (!s || s === '-' || s === '—') return '';
+      if (/кс[\s-]?2/i.test(s)) return s;
+      if (s.startsWith('№')) return 'КС-2 ' + s;
+      return 'КС-2 №' + s;
+    }
+
+    function setIdPdfProgress(visible, pct, text) {
+      const wrap = document.getElementById('idPdfProgressWrap');
+      const bar = document.getElementById('idPdfProgressBar');
+      const lbl = document.getElementById('idPdfProgressText');
+      if (wrap) wrap.style.display = visible ? 'block' : 'none';
+      if (bar) bar.style.width = Math.max(0, Math.min(100, pct || 0)) + '%';
+      if (lbl && text) lbl.textContent = text;
+    }
+
+    function closeIdPdfDrawer() {
+      if (idPdfBusy) return;
+      idPdfBackdrop?.classList.remove('open');
+    }
+
+    function openIdPdfDrawer(objKey, filteredRows, hasAnyFilter) {
+      const data = idRegCache[objKey];
+      if (!data) { showToast('Сначала дождитесь загрузки реестра'); return; }
+      const allRows = data.rows || [];
+      const objTitle = data.object_title || (objKey === 'gmtu' ? 'УЛК ГМТУ' : 'УСК ГАСУ');
+      idPdfCtx = { objKey, objTitle, allRows, filteredRows: filteredRows || allRows, catalog: data.catalog || [] };
+
+      document.getElementById('idPdfSub').textContent = objTitle;
+      const scopeSel = document.getElementById('idPdfScope');
+      if (scopeSel) {
+        scopeSel.innerHTML = `
+          <option value="all">Весь реестр объекта (${allRows.length} разд.)</option>
+          ${hasAnyFilter ? `<option value="filtered" selected>Только текущая фильтрация (${filteredRows.length} разд.)</option>` : ''}
+        `;
+      }
+      setIdPdfProgress(false, 0, '');
+      idPdfBackdrop?.classList.add('open');
+    }
+
+    async function fetchIdRegDetailsBatch(objKey, sheetNames, onProgress) {
+      const unique = [];
+      const seen = {};
+      (sheetNames || []).forEach((name) => {
+        const s = String(name || '').trim();
+        if (s && !seen[s]) { seen[s] = true; unique.push(s); }
+      });
+
+      const result = {};
+      const missing = [];
+      unique.forEach((name) => {
+        const cached = idRegDetailCache[objKey + '|' + name];
+        if (cached) result[name] = cached;
+        else missing.push(name);
+      });
+
+      if (!missing.length) {
+        if (onProgress) onProgress(unique.length, unique.length);
+        return result;
+      }
+
+      const CHUNK_SIZE = 15;
+      let loaded = unique.length - missing.length;
+      if (onProgress) onProgress(loaded, unique.length);
+
+      for (let i = 0; i < missing.length; i += CHUNK_SIZE) {
+        const chunk = missing.slice(i, i + CHUNK_SIZE);
+        const url = buildIdRegGetUrl('id_registry_export_bundle', {
+          object: objKey,
+          sheets: JSON.stringify(chunk)
+        });
+        const res = await fetch(url, { cache: 'no-store' });
+        const json = await res.json();
+        if (json && json.ok === false && (json.error === 'unauthorized' || json.error === 'revoked')) {
+          clearSessionAndLock(json.message || 'Доступ отозван администратором.');
+          throw new Error('Сессия завершена');
+        }
+        if (!json || !json.ok) {
+          throw new Error((json && json.error) || 'Ошибка загрузки подробных листов томов.');
+        }
+        const detailsMap = json.details || {};
+        Object.keys(detailsMap).forEach((k) => {
+          idRegDetailCache[objKey + '|' + k] = detailsMap[k];
+          result[k] = detailsMap[k];
+        });
+        loaded += chunk.length;
+        if (onProgress) onProgress(Math.min(loaded, unique.length), unique.length);
+      }
+      return result;
+    }
+
+    function pdfStatusStyle(statusText) {
+      const low = String(statusText || '').toLowerCase();
+      if (low.includes('подписан')) return { color: '#137333', fillColor: '#E6F4EA' };
+      if (low.includes('работ') || low.includes('проверк') || low.includes('согласован')) return { color: '#0B5D7A', fillColor: '#E8F3F8' };
+      return { color: '#526570', fillColor: '#F0F3F6' };
+    }
+
+    function buildIdRegistryPdfDefinition(objTitle, rows, detailsBySheet, catColorMap, opts) {
+      const now = new Date();
+      const pad2 = (n) => String(n).padStart(2, '0');
+      const dateRu = `${pad2(now.getDate())}.${pad2(now.getMonth() + 1)}.${now.getFullYear()}`;
+      const content = [];
+      let hasPriorPage = false;
+
+      const volumesWithDetail = opts.includeVolumes
+        ? rows.filter((r) => r.detail_sheet && detailsBySheet[r.detail_sheet])
+        : [];
+      const detailDestMap = {};
+      volumesWithDetail.forEach((r) => {
+        detailDestMap[r.row_index] = 'vol_' + r.row_index;
+      });
+
+      // 1. ТИТУЛЬНЫЙ ЛИСТ (максимально лаконичный)
+      if (opts.includeCover) {
+        content.push({
+          canvas: [
+            { type: 'rect', x: 0, y: 0, w: 396, h: 6, color: '#00465A' },
+            { type: 'rect', x: 396, y: 0, w: 111, h: 6, color: '#F48221' }
+          ],
+          margin: [0, -14, 0, 24]
+        });
+        content.push({
+          columns: [
+            { svg: TSP_PDF_LOGO_SVG, width: 54 },
+            {
+              stack: [
+                { text: 'ООО «ТСП»', fontSize: 18, bold: true, color: '#00465A' },
+                { text: 'Обособленное подразделение Санкт-Петербург', fontSize: 10.5, color: '#556C77', margin: [0, 3, 0, 0] }
+              ],
+              margin: [14, 10, 0, 0]
+            }
+          ],
+          margin: [0, 0, 0, 18]
+        });
+        content.push({
+          canvas: [{ type: 'line', x1: 0, y1: 0, x2: 507, y2: 0, lineWidth: 1, lineColor: '#DCE4EA' }],
+          margin: [0, 0, 0, 130]
+        });
+        content.push({
+          canvas: [{ type: 'rect', x: 0, y: 0, w: 48, h: 3.5, color: '#F48221' }],
+          margin: [0, 0, 0, 16]
+        });
+        content.push({
+          text: 'РЕЕСТР\nИСПОЛНИТЕЛЬНОЙ\nДОКУМЕНТАЦИИ',
+          fontSize: 28,
+          bold: true,
+          color: '#00465A',
+          lineHeight: 1.15,
+          margin: [0, 0, 0, 24]
+        });
+        content.push({
+          table: {
+            widths: ['*'],
+            body: [[{
+              stack: [
+                { text: 'ОБЪЕКТ СТРОИТЕЛЬСТВА', fontSize: 9, bold: true, color: '#556C77', characterSpacing: 0.6 },
+                { text: objTitle, fontSize: 17, bold: true, color: '#0E2A35', margin: [0, 4, 0, 0] }
+              ],
+              fillColor: '#F3F6F8',
+              margin: [14, 12, 14, 12],
+              border: [true, false, false, false]
+            }]]
+          },
+          layout: {
+            vLineWidth: (i) => (i === 0 ? 3.5 : 0),
+            vLineColor: () => '#217894',
+            hLineWidth: () => 0
+          },
+          margin: [0, 0, 0, 16]
+        });
+        content.push({
+          text: 'Актуально на ' + dateRu,
+          fontSize: 10.5,
+          color: '#556C77'
+        });
+        hasPriorPage = true;
+      }
+
+      // 2. ОГЛАВЛЕНИЕ (с автонумерацией страниц и рабочими ссылками, без памятки)
+      if (opts.includeToc) {
+        content.push({
+          id: 'toc_page',
+          text: 'Оглавление',
+          fontSize: 17,
+          bold: true,
+          color: '#00465A',
+          margin: [0, 0, 0, 12],
+          pageBreak: hasPriorPage ? 'before' : undefined,
+          pageOrientation: 'portrait'
+        });
+        content.push({
+          toc: {
+            id: 'mainToc',
+            textMargin: [0, 3, 0, 3],
+            numberStyle: { bold: true, color: '#217894', fontSize: 10 }
+          }
+        });
+        hasPriorPage = true;
+      }
+
+      // 3. ОБЩИЙ РЕЕСТР ИД (альбомный A4, без Exon, ППР и подрядчика)
+      if (opts.includeRegistry) {
+        content.push({
+          id: 'registry_start',
+          text: '1. Общий реестр исполнительной документации',
+          tocItem: opts.includeToc ? 'mainToc' : false,
+          tocStyle: { bold: true, fontSize: 11, color: '#00465A' },
+          tocMargin: [0, 6, 0, 3],
+          fontSize: 14,
+          bold: true,
+          color: '#00465A',
+          margin: [0, 0, 0, 10],
+          pageBreak: hasPriorPage ? 'before' : undefined,
+          pageOrientation: 'landscape'
+        });
+
+        const regBody = [[
+          { text: 'Шифр', style: 'tblHead' },
+          { text: 'Том · Раздел', style: 'tblHead' },
+          { text: 'Период работ', style: 'tblHead' },
+          { text: 'Описание работ', style: 'tblHead' },
+          { text: 'КС-2', style: 'tblHead' },
+          { text: 'Статус ИД', style: 'tblHead' },
+          { text: 'Опись', style: 'tblHead', alignment: 'center' }
+        ]];
+
+        rows.forEach((r, idx) => {
+          const fill = idx % 2 === 1 ? '#FAFDFE' : '#FFFFFF';
+          const volSec = (r.volume || r.section) ? `Т${r.volume || '?'}·Р${r.section || '?'}` : '—';
+          const period = [r.start_date, r.end_date].filter(Boolean).join(' – ') || '—';
+          const ks2Label = formatIdRegKs2(r.ks2) || '—';
+          const stText = r.status || '—';
+          const stColors = pdfStatusStyle(stText);
+          const dotColor = r.row_bg || catColorMap[(r.cipher || '').toLowerCase()] || '#539CBC';
+          const dest = detailDestMap[r.row_index];
+
+          regBody.push([
+            {
+              columns: [
+                { canvas: [{ type: 'ellipse', x: 3.5, y: 5, r1: 3.2, r2: 3.2, color: dotColor }], width: 10 },
+                { text: r.cipher || '—', bold: true, color: '#0E2A35' }
+              ],
+              fillColor: fill
+            },
+            { text: volSec, bold: true, color: '#00465A', fillColor: fill, noWrap: true },
+            { text: period, color: '#556C77', fillColor: fill },
+            { text: r.description || '—', color: '#0E2A35', fillColor: fill },
+            { text: ks2Label, color: '#0E2A35', fillColor: fill, noWrap: true },
+            { text: stText, bold: true, color: stColors.color, fillColor: r.status ? stColors.fillColor : fill, noWrap: true },
+            dest
+              ? { text: 'Опись →', linkToDestination: dest, color: '#217894', bold: true, alignment: 'center', fillColor: fill, noWrap: true }
+              : { text: '—', color: '#9FB2BC', alignment: 'center', fillColor: fill }
+          ]);
+        });
+
+        content.push({
+          table: {
+            headerRows: 1,
+            dontBreakRows: true,
+            widths: ['11%', '9%', '13%', '*', '10%', '11%', '8%'],
+            body: regBody
+          },
+          layout: {
+            hLineWidth: () => 0.5,
+            vLineWidth: () => 0.5,
+            hLineColor: (i) => (i === 0 || i === 1 ? '#00465A' : '#DCE4EA'),
+            vLineColor: () => '#DCE4EA',
+            paddingLeft: () => 5,
+            paddingRight: () => 5,
+            paddingTop: () => 4.5,
+            paddingBottom: () => 4.5
+          },
+          fontSize: 8.5
+        });
+        hasPriorPage = true;
+      }
+
+      // 4. СОДЕРЖАНИЕ ОТДЕЛЬНЫХ ТОМОВ-РАЗДЕЛОВ (каждый том строго с новой страницы)
+      if (opts.includeVolumes && volumesWithDetail.length) {
+        volumesWithDetail.forEach((r, vIdx) => {
+          const detail = detailsBySheet[r.detail_sheet];
+          const volSecLong = `Том ${r.volume || '?'} · Раздел ${r.section || '?'}`;
+          const volSecShort = `Т${r.volume || '?'}·Р${r.section || '?'}`;
+          const cipherLabel = r.cipher || detail.sheet_name || 'Том ИД';
+          const shortDesc = String(r.description || '').trim();
+          const tocDesc = shortDesc.length > 72 ? shortDesc.slice(0, 72) + '…' : shortDesc;
+          const tocLabel = `${cipherLabel} · ${volSecShort}` + (tocDesc ? ` — ${tocDesc}` : '');
+          const period = [r.start_date, r.end_date].filter(Boolean).join(' – ');
+          const ks2Label = formatIdRegKs2(r.ks2);
+          const stColors = pdfStatusStyle(r.status);
+
+          if (vIdx === 0 && opts.includeToc) {
+            content.push({
+              id: detailDestMap[r.row_index],
+              text: '2. Содержание отдельных томов-разделов',
+              tocItem: 'mainToc',
+              tocStyle: { bold: true, fontSize: 11, color: '#00465A' },
+              tocMargin: [0, 8, 0, 3],
+              fontSize: 12,
+              bold: true,
+              color: '#556C77',
+              margin: [0, 0, 0, 8],
+              pageBreak: hasPriorPage ? 'before' : undefined,
+              pageOrientation: 'portrait'
+            });
+          }
+
+          const metaParts = [];
+          if (period) metaParts.push({ text: 'Период работ: ', color: '#556C77' }, { text: period + '    ', bold: true, color: '#0E2A35' });
+          if (ks2Label) metaParts.push({ text: ks2Label + '    ', bold: true, color: '#0E2A35' });
+          metaParts.push({ text: 'Документов в описи: ', color: '#556C77' }, { text: String(detail.total_docs || 0), bold: true, color: '#0E2A35' });
+          if (opts.includeLinks && r.scan_url) {
+            metaParts.push({ text: '    ' }, { text: 'Скан тома ↗', link: r.scan_url, color: '#217894', bold: true, decoration: 'underline' });
+          }
+
+          const volTitleNode = {
+            id: vIdx === 0 && opts.includeToc ? undefined : detailDestMap[r.row_index],
+            text: `${volSecLong} — Шифр ${cipherLabel}`,
+            tocItem: opts.includeToc ? 'mainToc' : false,
+            tocText: tocLabel,
+            tocStyle: { fontSize: 9.5, color: '#0E2A35' },
+            tocMargin: [14, 2, 0, 2],
+            fontSize: 12,
+            bold: true,
+            color: '#00465A'
+          };
+
+          const passportBlock = {
+            table: {
+              widths: ['*'],
+              body: [[{
+                stack: [
+                  {
+                    columns: [
+                      volTitleNode,
+                      r.status
+                        ? { text: r.status, width: 'auto', bold: true, fontSize: 8.5, color: stColors.color, alignment: 'right' }
+                        : { text: '', width: 'auto' }
+                    ],
+                    margin: [0, 0, 0, 4]
+                  },
+                  shortDesc ? { text: shortDesc, fontSize: 9.5, color: '#0E2A35', margin: [0, 0, 0, 6] } : { text: '', margin: [0, 0, 0, 2] },
+                  { text: metaParts, fontSize: 8.8 }
+                ],
+                fillColor: '#F3F6F8',
+                margin: [10, 8, 10, 8]
+              }]]
+            },
+            layout: {
+              vLineWidth: (i) => (i === 0 ? 3 : 0.5),
+              vLineColor: (i) => (i === 0 ? '#F48221' : '#DCE4EA'),
+              hLineWidth: () => 0.5,
+              hLineColor: () => '#DCE4EA'
+            },
+            margin: [0, 0, 0, 10],
+            pageBreak: (vIdx === 0 && opts.includeToc) ? undefined : (hasPriorPage || vIdx > 0 ? 'before' : undefined),
+            pageOrientation: 'portrait'
+          };
+
+          content.push(passportBlock);
+
+          const groups = detail.groups || [];
+          if (!groups.length) {
+            content.push({ text: 'В подробном листе тома пока нет записей.', fontSize: 9.5, color: '#556C77', italics: true });
+          } else {
+            groups.forEach((g) => {
+              const items = g.items || [];
+              if (!items.length) return;
+
+              const gCols = opts.includeLinks ? ['16%', '13%', '*', '11%'] : ['17%', '14%', '*'];
+              const gHead = opts.includeLinks
+                ? [
+                    { text: '№ документа', style: 'docHead' },
+                    { text: 'Дата', style: 'docHead' },
+                    { text: 'Наименование документа', style: 'docHead' },
+                    { text: 'Файл', style: 'docHead', alignment: 'center' }
+                  ]
+                : [
+                    { text: '№ документа', style: 'docHead' },
+                    { text: 'Дата', style: 'docHead' },
+                    { text: 'Наименование документа', style: 'docHead' }
+                  ];
+
+              const gBody = [
+                [{
+                  text: [
+                    { text: g.title || 'Документы', bold: true, color: '#00465A' },
+                    { text: `  (${items.length})`, color: '#556C77', fontSize: 8.5 }
+                  ],
+                  colSpan: gCols.length,
+                  fillColor: '#EAF2F6',
+                  margin: [2, 2, 2, 2]
+                }, ...Array(gCols.length - 1).fill({})],
+                gHead
+              ];
+
+              items.forEach((it) => {
+                const rowCells = [
+                  { text: it.num || '—', bold: true, color: '#0E2A35' },
+                  { text: it.date || '—', color: '#556C77', noWrap: true },
+                  { text: it.desc || '—', color: '#0E2A35' }
+                ];
+                if (opts.includeLinks) {
+                  rowCells.push(
+                    it.url
+                      ? { text: 'Скан ↗', link: it.url, color: '#217894', bold: true, alignment: 'center', noWrap: true }
+                      : { text: '—', color: '#9FB2BC', alignment: 'center' }
+                  );
+                }
+                gBody.push(rowCells);
+              });
+
+              content.push({
+                table: {
+                  headerRows: 2,
+                  dontBreakRows: true,
+                  widths: gCols,
+                  body: gBody
+                },
+                layout: {
+                  hLineWidth: () => 0.5,
+                  vLineWidth: () => 0.5,
+                  hLineColor: () => '#CFDDE5',
+                  vLineColor: () => '#DCE4EA',
+                  paddingLeft: () => 5,
+                  paddingRight: () => 5,
+                  paddingTop: () => 3.5,
+                  paddingBottom: () => 3.5
+                },
+                fontSize: 8.8,
+                margin: [0, 0, 0, 9]
+              });
+            });
+          }
+          hasPriorPage = true;
+        });
+      }
+
+      if (!content.length) {
+        content.push({ text: 'Не выбран ни один раздел документа.', fontSize: 12, color: '#556C77' });
+      }
+
+      return {
+        info: {
+          title: 'Реестр исполнительной документации — ' + objTitle,
+          author: 'ООО «ТСП» — ОП Санкт-Петербург'
+        },
+        pageSize: 'A4',
+        pageOrientation: 'portrait',
+        pageMargins: [44, 52, 44, 42],
+        defaultStyle: {
+          font: 'Roboto',
+          fontSize: 9.5,
+          color: '#0E2A35'
+        },
+        styles: {
+          tblHead: { bold: true, fontSize: 8.5, color: '#FFFFFF', fillColor: '#00465A' },
+          docHead: { bold: true, fontSize: 8.2, color: '#556C77', fillColor: '#F6F9FB' }
+        },
+        header: (currentPage, pageCount, pageSize) => {
+          if (opts.includeCover && currentPage === 1) return null;
+          const navLinks = [];
+          if (opts.includeRegistry) {
+            navLinks.push({ text: '↑ Реестр', linkToDestination: 'registry_start', color: '#217894', bold: true, fontSize: 8.5 });
+          }
+          if (opts.includeToc) {
+            if (navLinks.length) navLinks.push({ text: '   |   ', color: '#B0BEC5', fontSize: 8.5 });
+            navLinks.push({ text: '↑ Оглавление', linkToDestination: 'toc_page', color: '#217894', bold: true, fontSize: 8.5 });
+          }
+          const lineW = (pageSize && pageSize.width ? pageSize.width : 595) - 88;
+          return {
+            margin: [44, 16, 44, 0],
+            stack: [
+              {
+                columns: [
+                  {
+                    columns: [
+                      { svg: TSP_PDF_LOGO_SVG, width: 15 },
+                      { text: `РЕЕСТР ИСПОЛНИТЕЛЬНОЙ ДОКУМЕНТАЦИИ · ${objTitle.toUpperCase()}`, fontSize: 8.2, bold: true, color: '#00465A', margin: [6, 3, 0, 0] }
+                    ],
+                    width: '*'
+                  },
+                  { text: navLinks, width: 'auto', alignment: 'right', margin: [0, 3, 0, 0] }
+                ]
+              },
+              {
+                canvas: [{ type: 'line', x1: 0, y1: 4, x2: lineW, y2: 4, lineWidth: 1, lineColor: '#00465A' }]
+              }
+            ]
+          };
+        },
+        footer: (currentPage, pageCount, pageSize) => {
+          const lineW = (pageSize && pageSize.width ? pageSize.width : 595) - 88;
+          return {
+            margin: [44, 0, 44, 0],
+            stack: [
+              {
+                canvas: [{ type: 'line', x1: 0, y1: 0, x2: lineW, y2: 0, lineWidth: 0.6, lineColor: '#DCE4EA' }],
+                margin: [0, 0, 0, 5]
+              },
+              {
+                columns: [
+                  { text: `ООО «ТСП» · ${objTitle} · ${dateRu}`, fontSize: 8, color: '#556C77' },
+                  { text: `Стр. ${currentPage} из ${pageCount}`, fontSize: 8.2, bold: true, color: '#00465A', alignment: 'right' }
+                ]
+              }
+            ]
+          };
+        },
+        content: content
+      };
+    }
+
+    document.getElementById('idPdfClose')?.addEventListener('click', closeIdPdfDrawer);
+    document.getElementById('idPdfCancel')?.addEventListener('click', closeIdPdfDrawer);
+    idPdfBackdrop?.addEventListener('click', (e) => { if (e.target === idPdfBackdrop) closeIdPdfDrawer(); });
+
+    document.getElementById('idPdfForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (idPdfBusy || !idPdfCtx) return;
+
+      const opts = {
+        scope: document.getElementById('idPdfScope')?.value || 'all',
+        includeCover: Boolean(document.getElementById('idPdfOptCover')?.checked),
+        includeToc: Boolean(document.getElementById('idPdfOptToc')?.checked),
+        includeRegistry: Boolean(document.getElementById('idPdfOptRegistry')?.checked),
+        includeVolumes: Boolean(document.getElementById('idPdfOptVolumes')?.checked),
+        includeLinks: Boolean(document.getElementById('idPdfOptLinks')?.checked)
+      };
+
+      if (!opts.includeCover && !opts.includeToc && !opts.includeRegistry && !opts.includeVolumes) {
+        showToast('Выберите хотя бы один раздел документа');
+        return;
+      }
+
+      const rows = opts.scope === 'filtered' ? idPdfCtx.filteredRows : idPdfCtx.allRows;
+      if (!rows.length) {
+        showToast('Нет строк для экспорта в PDF');
+        return;
+      }
+
+      idPdfBusy = true;
+      const submitBtn = document.getElementById('idPdfSubmit');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        setIdPdfProgress(true, 10, '1/3 Загрузка модуля генерации PDF...');
+        const pdfMakeLib = await ensurePdfMakeLoaded();
+
+        let detailsBySheet = {};
+        if (opts.includeVolumes) {
+          const sheetsToFetch = rows.map((r) => r.detail_sheet).filter(Boolean);
+          if (sheetsToFetch.length) {
+            setIdPdfProgress(true, 20, `2/3 Загрузка описей томов (0 из ${sheetsToFetch.length})...`);
+            detailsBySheet = await fetchIdRegDetailsBatch(idPdfCtx.objKey, sheetsToFetch, (done, total) => {
+              const pct = total ? 20 + Math.round((done / total) * 55) : 75;
+              setIdPdfProgress(true, pct, `2/3 Загрузка описей томов (${done} из ${total})...`);
+            });
+          }
+        }
+
+        setIdPdfProgress(true, 85, '3/3 Сборка макета, оглавления и PDF-файла...');
+        const catColorMap = {};
+        (idPdfCtx.catalog || []).forEach((c) => {
+          if (c.cipher_id && c.color_hex) catColorMap[c.cipher_id.toLowerCase()] = c.color_hex;
+        });
+
+        const docDef = buildIdRegistryPdfDefinition(idPdfCtx.objTitle, rows, detailsBySheet, catColorMap, opts);
+        const now = new Date();
+        const pad2 = (n) => String(n).padStart(2, '0');
+        const dateStamp = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+        const safeObj = idPdfCtx.objTitle.replace(/[^\p{L}\p{N}_-]+/gu, '_');
+        const fileName = `Реестр_ИД_${safeObj}_${dateStamp}.pdf`;
+
+        await new Promise((resolve) => {
+          pdfMakeLib.createPdf(docDef).download(fileName, () => resolve());
+          setTimeout(resolve, 1200);
+        });
+
+        setIdPdfProgress(true, 100, 'Готово! Файл PDF сохранён.');
+        showToast('PDF сформирован: ' + fileName);
+        setTimeout(() => {
+          idPdfBusy = false;
+          if (submitBtn) submitBtn.disabled = false;
+          closeIdPdfDrawer();
+        }, 500);
+      } catch (err) {
+        console.error('PDF export error:', err);
+        showToast('Ошибка экспорта PDF: ' + (err && err.message ? err.message : 'неизвестная ошибка'));
+        setIdPdfProgress(false, 0, '');
+        idPdfBusy = false;
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+
+    /* ==================== FACTORY DOCS (РЕЕСТР ЗД — READ-ONLY ВИТРИНА) ==================== */
+    let fdocCache = {};
+    let fdocLoadingObj = '';
+    let fdocErrorByObj = {};
+    let fdocActiveObj = 'gasu';
+    let fdocFilters = { category: '', status: '', docType: '', sort: 'num_asc' };
+    let fdocPageLimit = 60;
+    let fdocCatsExpanded = true;
+
+    function formatFdocCatLabel(cat) {
+      return String(cat || 'Без категории').replace(/^\d+_/, '').replace(/_/g, ' ');
+    }
+
+    function parseRuDateSortKey(s) {
+      const m = String(s || '').trim().match(/^(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}):(\d{2}))?/);
+      if (!m) return 0;
+      return Number(m[3]) * 100000000 + Number(m[2]) * 1000000 + Number(m[1]) * 10000 + Number(m[4] || 0) * 100 + Number(m[5] || 0);
+    }
+
+    function fdocStatusBadge(row) {
+      const code = row.status_code || '';
+      if (code === 'expiring_soon') {
+        const d = row.days_left;
+        const suffix = typeof d === 'number' ? (d <= 0 ? ' (сегодня)' : ` (${d} дн.)`) : '';
+        return `<span class="idreg-badge ex-part">Истекает${suffix}</span>`;
+      }
+      if (code === 'active') return '<span class="idreg-badge st-signed">Действует</span>';
+      if (code === 'expired') return '<span class="idreg-badge ex-none">Истёк</span>';
+      if (code === 'perpetual') return '<span class="idreg-badge st-work">Бессрочно</span>';
+      return `<span class="idreg-badge st-other">${escapeHtml(row.status || 'Проверить')}</span>`;
+    }
+
+    function buildFdocCopyText(row) {
+      const parts = [];
+      if (row.doc_type) parts.push(row.doc_type);
+      if (row.doc_num) parts.push('№ ' + row.doc_num);
+      if (row.issue_date) parts.push('от ' + row.issue_date);
+      if (row.valid_until) parts.push('(действ. до ' + row.valid_until + ')');
+      if (row.product && row.product !== '—') parts.push('— ' + row.product);
+      return parts.join(' ').trim() || row.file_name || '';
+    }
+
+    async function loadFactoryDocsData(objKey, forceRefresh) {
+      const key = objKey === 'gmtu' ? 'gmtu' : 'gasu';
+      if (!forceRefresh && fdocCache[key]) return fdocCache[key];
+      fdocLoadingObj = key;
+      delete fdocErrorByObj[key];
+      if (getRoute().startsWith('/factory-docs/')) render();
+      try {
+        const res = await fetch(buildIdRegGetUrl('factory_docs', { object: key, refresh: forceRefresh ? '1' : '0' }), { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.ok === false && (data.error === 'unauthorized' || data.error === 'revoked')) {
+          clearSessionAndLock(data.message || 'Доступ отозван администратором.');
+          return null;
+        }
+        if (!data || !data.ok) {
+          const msg = data?.error || data?.message || 'Не удалось загрузить Реестр ЗД';
+          fdocErrorByObj[key] = msg;
+          showToast(msg);
+          return null;
+        }
+        fdocCache[key] = data;
+        delete fdocErrorByObj[key];
+        return data;
+      } catch (err) {
+        fdocErrorByObj[key] = 'Ошибка сети при загрузке Реестра ЗД';
+        showToast('Ошибка загрузки Реестра ЗД');
+        return null;
+      } finally {
+        if (fdocLoadingObj === key) fdocLoadingObj = '';
+        if (getRoute().startsWith('/factory-docs/')) render();
+      }
+    }
+
+    function renderFactoryDocsPage(objParam, q) {
+      if (!canRead('id_registry')) { renderForbidden('Реестр заводской документации'); return; }
+      const objKey = objParam === 'gmtu' ? 'gmtu' : 'gasu';
+      if (fdocActiveObj !== objKey) {
+        fdocActiveObj = objKey;
+        fdocFilters = { category: '', status: '', docType: '', sort: 'num_asc' };
+        fdocPageLimit = 60;
+      }
+      const data = fdocCache[objKey];
+      const objTitle = objKey === 'gmtu' ? 'УЛК ГМТУ' : 'УСК ГАСУ';
+
+      backBtn.style.display = 'inline-flex';
+      mobileTabs.style.display = 'none';
+      emptyState.classList.remove('visible');
+      headerExtraActions.innerHTML = '';
+      pageTitle.textContent = 'Реестр ЗД — ' + objTitle;
+      searchInput.placeholder = 'Поиск по материалу, № документа, типу, производителю, файлу...';
+
+      if (!data && fdocLoadingObj !== objKey && !fdocErrorByObj[objKey]) {
+        loadFactoryDocsData(objKey, false);
+      }
+
+      if (!data) {
+        const errMsg = fdocErrorByObj[objKey] || '';
+        appEl.innerHTML = `
+          <div class="card" style="padding:28px;text-align:center;color:var(--text-muted);">
+            ${errMsg
+              ? `<div style="color:#B3261E;font-weight:600;margin-bottom:10px;">${escapeHtml(errMsg)}</div><button type="button" class="btn btn-primary btn-sm" id="fdocRetryBtn">Повторить загрузку</button>`
+              : `Загружаем Реестр заводской документации (${escapeHtml(objTitle)})...`}
+          </div>`;
+        document.getElementById('fdocRetryBtn')?.addEventListener('click', () => loadFactoryDocsData(objKey, true));
+        return;
+      }
+
+      const allRows = data.rows || [];
+      const sum = data.summary || { total: allRows.length, active: 0, expiring_soon: 0, perpetual: 0, expired: 0, check: 0 };
+      const cats = data.categories || [];
+      const docTypeCounts = {};
+      allRows.forEach((r) => {
+        if (r.doc_type) docTypeCounts[r.doc_type] = (docTypeCounts[r.doc_type] || 0) + 1;
+      });
+      const uniqDocTypes = Object.keys(docTypeCounts).sort((a, b) => docTypeCounts[b] - docTypeCounts[a] || a.localeCompare(b, 'ru'));
+
+      let filtered = allRows.filter((r) => {
+        if (fdocFilters.category && r.category !== fdocFilters.category) return false;
+        if (fdocFilters.status) {
+          if (fdocFilters.status === 'active') {
+            if (r.status_code !== 'active' && r.status_code !== 'expiring_soon') return false;
+          } else if (r.status_code !== fdocFilters.status) {
+            return false;
+          }
+        }
+        if (fdocFilters.docType && r.doc_type !== fdocFilters.docType) return false;
+        if (q) {
+          const hay = [r.num, r.category, r.product, r.doc_type, r.doc_num, r.manufacturer, r.file_name, r.source_file, r.issue_date, r.valid_until].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (fdocFilters.sort === 'updated_desc') {
+        filtered = filtered.slice().sort((a, b) => parseRuDateSortKey(b.updated_at) - parseRuDateSortKey(a.updated_at) || Number(b.num) - Number(a.num));
+      } else if (fdocFilters.sort === 'expiry_asc') {
+        filtered = filtered.slice().sort((a, b) => {
+          const ka = parseRuDateSortKey(a.valid_until) || 999999999999;
+          const kb = parseRuDateSortKey(b.valid_until) || 999999999999;
+          return ka - kb || Number(a.num) - Number(b.num);
+        });
+      } else if (fdocFilters.sort === 'product_asc') {
+        filtered = filtered.slice().sort((a, b) => String(a.product || '').localeCompare(String(b.product || ''), 'ru'));
+      }
+
+      const hasAnyFilter = Boolean(fdocFilters.category || fdocFilters.status || fdocFilters.docType || q);
+      const visibleRows = filtered.slice(0, fdocPageLimit);
+      const remaining = Math.max(filtered.length - visibleRows.length, 0);
+
+      const sheetUrl = data.spreadsheet_url || getExternalLink(objKey === 'gmtu' ? 'gmtu_zd' : 'gasu_zd') || '';
+      const updatedLabel = data.fetched_at ? `Снимок: ${data.fetched_at}${data.cached ? ' (кэш)' : ''}` : '';
+
+      const catsHtml = cats.map((c) => {
+        const isActive = fdocFilters.category === c.name;
+        const badges = [];
+        badges.push(`<span class="fdoc-cat-cnt">${c.total}</span>`);
+        if (c.expiring_soon > 0) badges.push(`<span class="fdoc-cat-soon" title="Истекает ≤30 дн.">${c.expiring_soon}</span>`);
+        if (c.expired > 0) badges.push(`<span class="fdoc-cat-exp" title="Истёк">${c.expired}</span>`);
+        return `<button type="button" class="fdoc-cat-chip ${isActive ? 'active' : ''} ${c.total === 0 ? 'is-empty' : ''}" data-fdcat="${escapeHtml(c.name)}" title="${escapeHtml(c.name)}">
+          <span class="fdoc-cat-name">${escapeHtml(formatFdocCatLabel(c.name))}</span>
+          <span class="fdoc-cat-nums">${badges.join('')}</span>
+        </button>`;
+      }).join('');
+
+      const rowsHtml = visibleRows.map((r) => {
+        const pdfBtn = r.file_url
+          ? `<a class="fdoc-pdf-btn" href="${escapeHtml(r.file_url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(r.file_name || 'Открыть PDF')}">PDF ↗</a>`
+          : `<span style="font-size:11px;color:var(--text-muted);">нет ссылки</span>`;
+        const datesLines = [];
+        if (r.issue_date) datesLines.push(`Выдан: <b>${escapeHtml(r.issue_date)}</b>`);
+        if (r.valid_until) datesLines.push(`До: <b>${escapeHtml(r.valid_until)}</b>`);
+        return `<tr>
+          <td style="white-space:nowrap;color:var(--text-muted);font-weight:600;">${escapeHtml(r.num)}</td>
+          <td>
+            <div class="fdoc-prod-title">${escapeHtml(r.product && r.product !== '—' ? r.product : (r.doc_type || '—'))}</div>
+            <div class="fdoc-cat-sub">${escapeHtml(formatFdocCatLabel(r.category))}</div>
+          </td>
+          <td>
+            <div>${escapeHtml(r.doc_type || '—')}</div>
+            ${r.doc_num ? `<div class="fdoc-doc-num">№ ${escapeHtml(r.doc_num)}</div>` : ''}
+          </td>
+          <td>
+            <div>${fdocStatusBadge(r)}</div>
+            ${datesLines.length ? `<div class="fdoc-dates" style="margin-top:4px;">${datesLines.join('<br>')}</div>` : ''}
+          </td>
+          <td style="font-size:12px;color:var(--text-muted);max-width:190px;">${escapeHtml(r.manufacturer || '—')}</td>
+          <td style="white-space:nowrap;">
+            <div class="fdoc-file-actions">
+              ${pdfBtn}
+              <button type="button" class="fdoc-copy-btn" data-fdcopy="${r.row_index}" title="Скопировать реквизиты документа">Копия</button>
+            </div>
+            ${r.updated_at ? `<div class="fdoc-cat-sub" title="Обновлено в таблице">${escapeHtml(r.updated_at)}</div>` : ''}
+          </td>
+        </tr>`;
+      }).join('');
+
+      const mobileCardsHtml = visibleRows.map((r) => {
+        const pdfBtn = r.file_url
+          ? `<a class="fdoc-pdf-btn" href="${escapeHtml(r.file_url)}" target="_blank" rel="noopener noreferrer">Открыть PDF ↗</a>`
+          : `<span style="font-size:11.5px;color:var(--text-muted);">Нет ссылки на файл</span>`;
+        return `<div class="fdoc-m-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <div class="fdoc-prod-title">${escapeHtml(r.product && r.product !== '—' ? r.product : (r.doc_type || '—'))}</div>
+              <div class="fdoc-cat-sub">#${escapeHtml(r.num)} • ${escapeHtml(formatFdocCatLabel(r.category))}</div>
+            </div>
+            ${fdocStatusBadge(r)}
+          </div>
+          <div style="font-size:12.5px;">${escapeHtml(r.doc_type || '—')}${r.doc_num ? ` <b>№ ${escapeHtml(r.doc_num)}</b>` : ''}</div>
+          <div class="fdoc-dates">
+            ${r.issue_date ? `Выдан: <b>${escapeHtml(r.issue_date)}</b>` : ''}
+            ${r.valid_until ? ` • До: <b>${escapeHtml(r.valid_until)}</b>` : ''}
+            ${r.manufacturer ? ` • ${escapeHtml(r.manufacturer)}` : ''}
+          </div>
+          <div class="fdoc-file-actions" style="margin-top:2px;">
+            ${pdfBtn}
+            <button type="button" class="fdoc-copy-btn" data-fdcopy="${r.row_index}">Скопировать реквизиты</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      appEl.innerHTML = `
+        <div class="idreg-top">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+            <span class="fdoc-ro-pill" title="Ведение таблицы выполняется через Подручного ПТО; Навигатор работает в безопасном режиме чтения">Только просмотр • Подручный ПТО</span>
+          </div>
+          <div class="idreg-actions">
+            ${updatedLabel ? `<span style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(updatedLabel)}</span>` : ''}
+            <button type="button" class="btn btn-sm" id="fdocRefreshBtn" ${fdocLoadingObj === objKey ? 'disabled' : ''}>${fdocLoadingObj === objKey ? 'Обновляем...' : '↻ Обновить'}</button>
+            ${sheetUrl ? `<a class="btn btn-sm" href="${escapeHtml(sheetUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">Таблица Google ↗</a>` : ''}
+          </div>
+        </div>
+
+        <div class="idreg-kpi-grid">
+          <div class="idreg-kpi ${!fdocFilters.status ? 'active' : ''}" data-fdkpi="">
+            <div class="idreg-kpi-label">Всего документов</div>
+            <div class="idreg-kpi-val">${sum.total.toLocaleString('ru-RU')}</div>
+            <div class="idreg-kpi-sub">${cats.filter((c) => c.total > 0).length} активных категорий</div>
+          </div>
+          <div class="idreg-kpi kpi-ok ${fdocFilters.status === 'active' ? 'active' : ''}" data-fdkpi="active">
+            <div class="idreg-kpi-label">Действует</div>
+            <div class="idreg-kpi-val">${sum.active.toLocaleString('ru-RU')}</div>
+            <div class="idreg-kpi-sub">включая истекающие</div>
+          </div>
+          <div class="idreg-kpi kpi-part ${fdocFilters.status === 'expiring_soon' ? 'active' : ''}" data-fdkpi="expiring_soon">
+            <div class="idreg-kpi-label">Истекает ≤ 30 дн.</div>
+            <div class="idreg-kpi-val">${sum.expiring_soon.toLocaleString('ru-RU')}</div>
+            <div class="idreg-kpi-sub">требуют внимания</div>
+          </div>
+          <div class="idreg-kpi kpi-none ${fdocFilters.status === 'expired' ? 'active' : ''}" data-fdkpi="expired">
+            <div class="idreg-kpi-label">Истёк срок</div>
+            <div class="idreg-kpi-val">${sum.expired.toLocaleString('ru-RU')}</div>
+            <div class="idreg-kpi-sub">обновить сертификат</div>
+          </div>
+          <div class="idreg-kpi ${fdocFilters.status === 'perpetual' ? 'active' : ''}" data-fdkpi="perpetual">
+            <div class="idreg-kpi-label">Бессрочно</div>
+            <div class="idreg-kpi-val">${sum.perpetual.toLocaleString('ru-RU')}</div>
+            <div class="idreg-kpi-sub">паспорта / акты / письма</div>
+          </div>
+        </div>
+
+        <div class="fdoc-cats-wrap">
+          <div class="fdoc-cats-head" id="fdocCatsToggle">
+            <span class="fdoc-cats-title">Сводка по категориям (${cats.length})${fdocFilters.category ? ' — выбрано: ' + escapeHtml(formatFdocCatLabel(fdocFilters.category)) : ''}</span>
+            <span style="font-size:12px;color:var(--brand-mid);font-weight:600;">${fdocCatsExpanded ? 'Свернуть ▲' : 'Развернуть ▼'}</span>
+          </div>
+          ${fdocCatsExpanded ? `<div class="fdoc-cats-grid">${catsHtml}</div>` : ''}
+        </div>
+
+        <div class="idreg-filters">
+          <select id="fdocCatSel" aria-label="Категория">
+            <option value="">Все категории (${cats.length})</option>
+            ${cats.map((c) => `<option value="${escapeHtml(c.name)}" ${fdocFilters.category === c.name ? 'selected' : ''}>${escapeHtml(formatFdocCatLabel(c.name))} (${c.total})</option>`).join('')}
+          </select>
+          <select id="fdocStatusSel" aria-label="Статус срока">
+            <option value="">Любой статус</option>
+            <option value="active" ${fdocFilters.status === 'active' ? 'selected' : ''}>Действует (${sum.active})</option>
+            <option value="expiring_soon" ${fdocFilters.status === 'expiring_soon' ? 'selected' : ''}>Истекает ≤ 30 дн. (${sum.expiring_soon})</option>
+            <option value="expired" ${fdocFilters.status === 'expired' ? 'selected' : ''}>Истёк (${sum.expired})</option>
+            <option value="perpetual" ${fdocFilters.status === 'perpetual' ? 'selected' : ''}>Бессрочно (${sum.perpetual})</option>
+            ${sum.check > 0 ? `<option value="check" ${fdocFilters.status === 'check' ? 'selected' : ''}>Проверить (${sum.check})</option>` : ''}
+          </select>
+          <select id="fdocTypeSel" aria-label="Тип документа">
+            <option value="">Все типы документов</option>
+            ${uniqDocTypes.map((t) => `<option value="${escapeHtml(t)}" ${fdocFilters.docType === t ? 'selected' : ''}>${escapeHtml(t)} (${docTypeCounts[t]})</option>`).join('')}
+          </select>
+          <select id="fdocSortSel" aria-label="Сортировка">
+            <option value="num_asc" ${fdocFilters.sort === 'num_asc' ? 'selected' : ''}>Порядок таблицы (№ п/п)</option>
+            <option value="updated_desc" ${fdocFilters.sort === 'updated_desc' ? 'selected' : ''}>Свежие сверху (по обновлению)</option>
+            <option value="expiry_asc" ${fdocFilters.sort === 'expiry_asc' ? 'selected' : ''}>По сроку действия (ближайшие)</option>
+            <option value="product_asc" ${fdocFilters.sort === 'product_asc' ? 'selected' : ''}>По продукции (А–Я)</option>
+          </select>
+          ${hasAnyFilter ? '<button type="button" class="btn btn-sm" id="fdocResetBtn">Сбросить</button>' : ''}
+          <span style="margin-left:auto;font-size:12px;color:var(--text-muted);font-weight:600;">Найдено: ${filtered.length.toLocaleString('ru-RU')} из ${allRows.length.toLocaleString('ru-RU')}</span>
+        </div>
+
+        ${filtered.length === 0 ? `
+          <div class="card" style="padding:28px;text-align:center;color:var(--text-muted);">
+            По выбранным фильтрам документы не найдены.
+          </div>
+        ` : `
+          <div class="idreg-table-wrap">
+            <table class="idreg-table fdoc-table">
+              <thead>
+                <tr>
+                  <th style="width:54px;">№</th>
+                  <th>Продукция / категория</th>
+                  <th>Документ и №</th>
+                  <th style="width:155px;">Статус и сроки</th>
+                  <th>Производитель</th>
+                  <th style="width:145px;">Файл (Drive)</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="idreg-mobile-cards">${mobileCardsHtml}</div>
+          ${remaining > 0 ? `
+            <div class="fdoc-pager">
+              <span>Показано ${visibleRows.length.toLocaleString('ru-RU')} из ${filtered.length.toLocaleString('ru-RU')}</span>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="fdocMoreBtn">Показать ещё ${Math.min(remaining, 100)}</button>
+                ${remaining <= 500 ? `<button type="button" class="btn btn-sm" id="fdocShowAllBtn">Показать все (${filtered.length})</button>` : ''}
+              </div>
+            </div>
+          ` : ''}
+        `}
+      `;
+
+      document.getElementById('fdocRefreshBtn')?.addEventListener('click', () => loadFactoryDocsData(objKey, true));
+      document.getElementById('fdocCatsToggle')?.addEventListener('click', () => { fdocCatsExpanded = !fdocCatsExpanded; render(); });
+      appEl.querySelectorAll('[data-fdkpi]').forEach((el) => el.addEventListener('click', () => {
+        const val = el.dataset.fdkpi;
+        fdocFilters.status = (fdocFilters.status === val) ? '' : val;
+        fdocPageLimit = 60;
+        render();
+      }));
+      appEl.querySelectorAll('[data-fdcat]').forEach((el) => el.addEventListener('click', () => {
+        const val = el.dataset.fdcat;
+        fdocFilters.category = (fdocFilters.category === val) ? '' : val;
+        fdocPageLimit = 60;
+        render();
+      }));
+      document.getElementById('fdocCatSel')?.addEventListener('change', (e) => { fdocFilters.category = e.target.value; fdocPageLimit = 60; render(); });
+      document.getElementById('fdocStatusSel')?.addEventListener('change', (e) => { fdocFilters.status = e.target.value; fdocPageLimit = 60; render(); });
+      document.getElementById('fdocTypeSel')?.addEventListener('change', (e) => { fdocFilters.docType = e.target.value; fdocPageLimit = 60; render(); });
+      document.getElementById('fdocSortSel')?.addEventListener('change', (e) => { fdocFilters.sort = e.target.value; fdocPageLimit = 60; render(); });
+      document.getElementById('fdocResetBtn')?.addEventListener('click', () => {
+        fdocFilters = { category: '', status: '', docType: '', sort: fdocFilters.sort };
+        fdocPageLimit = 60;
+        if (searchInput.value) { searchInput.value = ''; }
+        render();
+      });
+      document.getElementById('fdocMoreBtn')?.addEventListener('click', () => { fdocPageLimit += 100; render(); });
+      document.getElementById('fdocShowAllBtn')?.addEventListener('click', () => { fdocPageLimit = filtered.length; render(); });
+
+      const rowByIndex = new Map(visibleRows.map((r) => [String(r.row_index), r]));
+      appEl.querySelectorAll('[data-fdcopy]').forEach((btn) => btn.addEventListener('click', async () => {
+        const row = rowByIndex.get(btn.dataset.fdcopy);
+        if (!row) return;
+        const text = buildFdocCopyText(row);
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Реквизиты скопированы');
+        } catch (e) {
+          showToast(text);
+        }
+      }));
+    }
+
     function render() {
       updateUserHeaderUI();
       backBtn.textContent = '← Навигатор';
@@ -9499,6 +10577,7 @@
       else if (route === '/approvals') renderApprovals(q);
       else if (route === '/security-lists') renderSecurityLists(q);
       else if (route.startsWith('/id-registry/')) renderIdRegistryPage(route.slice('/id-registry/'.length), q);
+      else if (route.startsWith('/factory-docs/')) renderFactoryDocsPage(route.slice('/factory-docs/'.length), q);
       else if (route === '/admin') renderAdminAccess(q);
       else if (route === '/timesheets') renderTimesheetsHub();
       else if (route.startsWith('/timesheets/')) renderTimesheetPage(route.slice('/timesheets/'.length), q);
