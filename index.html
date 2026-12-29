@@ -12,6 +12,8 @@
   <meta name="apple-mobile-web-app-title" content="Навигатор ОП СПб">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon-180.png">
   <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='48 32 302 322'%3E%3Cpolygon fill='%2300465A' points='62,235.5 112,208.7 199,255.4 286,208.7 336,235.5 199,309'/%3E%3Cpolygon fill='%23539CBC' points='62,235.5 199,309 199,339.5 62,266'/%3E%3Cpolygon fill='%23217894' points='199,309 336,235.5 336,266 199,339.5'/%3E%3Cpolygon fill='%23F48221' points='152,231.8 199,206.6 246,231.8 199,257'/%3E%3Cpolygon fill='%23FDAF17' points='152,231.8 199,257 199,273.5 152,248.3'/%3E%3Cpolygon fill='%23F7941D' points='199,257 246,231.8 246,248.3 199,273.5'/%3E%3Cpolygon fill='%2300465A' points='62,155.5 112,128.7 199,175.4 286,128.7 336,155.5 199,229'/%3E%3Cpolygon fill='%23539CBC' points='62,155.5 199,229 199,259.5 62,186'/%3E%3Cpolygon fill='%23217894' points='199,229 336,155.5 336,186 199,259.5'/%3E%3Cpolygon fill='%23F48221' points='152,151.8 199,126.6 246,151.8 199,177'/%3E%3Cpolygon fill='%23FDAF17' points='152,151.8 199,177 199,193.5 152,168.3'/%3E%3Cpolygon fill='%23F7941D' points='199,177 246,151.8 246,168.3 199,193.5'/%3E%3Cpolygon fill='%2300465A' points='62,75.5 94,58.3 199,114.6 304,58.3 336,75.5 199,149'/%3E%3Cpolygon fill='%23539CBC' points='62,75.5 199,149 199,179.5 62,106'/%3E%3Cpolygon fill='%23217894' points='199,149 336,75.5 336,106 199,179.5'/%3E%3Cpolygon fill='%23F48221' points='152,71.8 199,46.6 246,71.8 199,97'/%3E%3Cpolygon fill='%23FDAF17' points='152,71.8 199,97 199,113.5 152,88.3'/%3E%3Cpolygon fill='%23F7941D' points='199,97 246,71.8 246,88.3 199,113.5'/%3E%3C/svg%3E">
   <style>
     :root {
@@ -96,7 +98,7 @@
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       height: 42px; padding: 0 16px; border-radius: var(--radius-input); border: 1px solid transparent;
-      font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.15s ease;
+      font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
     .btn-primary { background: var(--teal-dark); color: #FFFFFF; }
     .btn-primary:hover { background: #003544; }
@@ -109,7 +111,7 @@
     .pill-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
     .pill {
       height: 36px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text-muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+      background: var(--surface); color: var(--text-muted); font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     .pill.active { background: var(--teal-dark); border-color: var(--teal-dark); color: #FFFFFF; }
 
@@ -152,7 +154,7 @@
     .tile-link {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 14px 16px; min-height: 54px; border: 1px solid var(--border); border-radius: var(--radius-tile);
-      background: var(--surface); text-decoration: none; color: var(--text); font-weight: 500; cursor: pointer; transition: all 0.15s ease;
+      background: var(--surface); text-decoration: none; color: var(--text); font-weight: 500; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
     }
     .tile-link:hover { border-color: var(--border-strong); box-shadow: var(--shadow-tile-hover); background: #FAFCFD; transform: translateY(-1px); }
     .tile-link.disabled { background: var(--surface-muted); border-color: #E2E8ED; color: var(--text-disabled); pointer-events: none; }
@@ -178,7 +180,7 @@
     .bday-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
     .bday-grid { display: grid; grid-template-columns: 1.65fr 1fr; gap: 22px; align-items: start; }
     .months-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 8px 4px 16px; }
-    .month-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface); cursor: pointer; transition: all 0.15s ease; min-height: 112px; }
+    .month-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface); cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; min-height: 112px; }
     .month-box:hover { border-color: var(--teal-mid); }
     .month-box.active { border-color: var(--teal-dark); box-shadow: 0 0 0 2px rgba(0, 70, 90, 0.12); }
     .month-box.has-bday { border-color: #F6BE8E; background: #FFFBF6; }
@@ -222,7 +224,7 @@
     .structure-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
     .summary-chips { display: flex; gap: 6px; flex-wrap: wrap; }
     .summary-chip { font-size: 12px; font-weight: 600; color: var(--text-muted); background: #F4F7F9; border: 1px solid var(--border); border-radius: 999px; padding: 3px 9px; }
-    .structure-toggle-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 10px; border: 1px solid var(--teal-light); background: #F0F7FA; color: var(--teal-dark); font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: all 0.15s ease; }
+    .structure-toggle-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 10px; border: 1px solid var(--teal-light); background: #F0F7FA; color: var(--teal-dark); font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease; }
     .structure-toggle-btn:hover { background: #E1F0F6; border-color: var(--teal-mid); }
     .structure-toggle-btn.open { background: var(--teal-dark); color: #FFFFFF; border-color: var(--teal-dark); }
     .structure-toggle-btn .chevron { transition: transform 0.2s ease; display: inline-block; }
@@ -275,7 +277,7 @@
     .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-strong); font-size: 14px; font-family: inherit; color: var(--text); background: var(--surface); }
     .drawer-footer, .drawer-actions { margin-top: auto; display: flex; gap: 10px; justify-content: flex-end; padding-top: 12px; }
 
-    .toast { position: fixed; bottom: 22px; right: 22px; z-index: 200; background: var(--teal-dark); color: #FFFFFF; padding: 11px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 500; box-shadow: 0 6px 18px rgba(0, 42, 58, 0.22); opacity: 0; transform: translateY(8px); transition: all 0.2s ease; pointer-events: none; }
+    .toast { position: fixed; bottom: 22px; right: 22px; z-index: 200; background: var(--teal-dark); color: #FFFFFF; padding: 11px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 500; box-shadow: 0 6px 18px rgba(0, 42, 58, 0.22); opacity: 0; transform: translateY(8px); transition: opacity 0.2s ease, transform 0.2s ease; pointer-events: none; }
     .toast.show { opacity: 1; transform: translateY(0); }
     .empty-state { display: none; text-align: center; padding: 48px 20px; color: var(--text-muted); font-size: 16px; }
     .empty-state.visible { display: block; }
@@ -624,7 +626,7 @@
       gap: 5px;
     }
     .oc-stat-chip strong { color: var(--text); }
-    button.oc-stat-chip { cursor: pointer; font-family: inherit; transition: all .14s ease; }
+    button.oc-stat-chip { cursor: pointer; font-family: inherit; transition: background-color .14s ease, border-color .14s ease, color .14s ease, transform .14s ease; }
     button.oc-stat-chip:hover { border-color: var(--teal-mid); color: var(--teal-dark); background: #FFFFFF; }
     button.oc-stat-chip.has-items { border-color: #F6BE8E; background: #FFF9F2; color: #9A4A07; }
     button.oc-stat-chip.has-items strong { color: #9A4A07; }
@@ -1047,12 +1049,12 @@
     /* Approvals (Согласование ПД / РД) */
     .appr-top-strip { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
     .appr-obj-tabs { display: inline-flex; background: #E6EEF2; border-radius: 12px; padding: 4px; gap: 4px; flex-wrap: wrap; }
-    .appr-obj-tab { border: none; background: transparent; color: var(--text-muted); font-size: 13.5px; font-weight: 700; padding: 8px 15px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; transition: all 0.15s ease; }
+    .appr-obj-tab { border: none; background: transparent; color: var(--text-muted); font-size: 13.5px; font-weight: 700; padding: 8px 15px; border-radius: 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; font-family: inherit; transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
     .appr-obj-tab.active { background: var(--teal-dark); color: #fff; box-shadow: 0 2px 6px rgba(0, 70, 90, 0.18); }
     .appr-obj-tab .cnt { font-size: 11.5px; padding: 1px 7px; border-radius: 999px; background: rgba(14, 42, 53, 0.09); color: var(--text); }
     .appr-obj-tab.active .cnt { background: rgba(255, 255, 255, 0.22); color: #fff; }
     .appr-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .appr-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 15px; cursor: pointer; transition: all 0.15s ease; box-shadow: var(--shadow-card); }
+    .appr-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 15px; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; box-shadow: var(--shadow-card); }
     .appr-kpi:hover { border-color: var(--teal-mid); transform: translateY(-1px); }
     .appr-kpi.active { border-color: var(--teal-dark); box-shadow: 0 0 0 2px rgba(0, 70, 90, 0.14); }
     .appr-kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
@@ -1129,7 +1131,7 @@
 
     .sb-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .sb-mode-tabs { display: inline-flex; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 2px; }
-    .sb-mode-tab { border: 0; background: transparent; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; font-family: inherit; transition: all 0.14s ease; }
+    .sb-mode-tab { border: 0; background: transparent; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; font-family: inherit; transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease; }
     .sb-mode-tab.active { background: var(--teal-dark); color: #fff; }
     .sb-period-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .sb-period-select { padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 13.5px; font-weight: 600; font-family: inherit; min-width: 190px; cursor: pointer; }
@@ -1164,7 +1166,7 @@
     .sb-org-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .sb-comment-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--teal-dark); background: #EDF6F9; border: 1px solid #CFE3EA; border-radius: 6px; padding: 1px 7px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-    .sb-st-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1px solid transparent; cursor: pointer; font-family: inherit; white-space: nowrap; transition: all 0.12s ease; }
+    .sb-st-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px; border: 1px solid transparent; cursor: pointer; font-family: inherit; white-space: nowrap; transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease; }
     .sb-st-btn:disabled { cursor: default; opacity: 0.85; }
     .sb-st-btn.st-none { background: #FDECEC; color: #B42318; border-color: #F5B5B0; }
     .sb-st-btn.st-received { background: var(--orange-soft); color: #B85A08; border-color: #F7C89E; }
@@ -1173,7 +1175,7 @@
     .sb-st-btn:not(:disabled):hover { filter: brightness(0.96); transform: translateY(-1px); }
     .sb-date-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
     .sb-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
-    .sb-act-btn { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; transition: all 0.12s ease; }
+    .sb-act-btn { padding: 5px 9px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease; }
     .sb-act-btn:hover { border-color: var(--teal-mid); color: var(--teal-dark); background: var(--surface-muted); }
     .sb-act-btn.copy-req { border-color: #F7C89E; background: #FFF9F2; color: #B85A08; }
     .sb-act-btn.copy-req:hover { background: var(--orange-soft); }
@@ -1215,8 +1217,8 @@
     .idreg-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .idreg-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .idreg-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
-    .idreg-kpi:hover { border-color: var(--brand-mid); }
-    .idreg-kpi.active { border-color: var(--brand-dark); box-shadow: 0 0 0 2px rgba(0,70,90,.12); }
+    .idreg-kpi:hover { border-color: var(--teal-mid); }
+    .idreg-kpi.active { border-color: var(--teal-dark); box-shadow: 0 0 0 2px rgba(0,70,90,.12); }
     .idreg-kpi-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
     .idreg-kpi-val { font-size: 21px; font-weight: 800; color: var(--text); margin-top: 2px; line-height: 1.15; }
     .idreg-kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
@@ -1229,13 +1231,13 @@
     .idreg-audit-box.is-ok { background: #ECF7EF; border-color: #B7DFC2; color: #137333; }
     .idreg-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: auto; }
     .idreg-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .idreg-table th { position: sticky; top: 0; background: #F5F8FA; color: var(--brand-dark); font-weight: 700; text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: 11.5px; z-index: 2; }
+    .idreg-table th { position: sticky; top: 0; background: #F5F8FA; color: var(--teal-dark); font-weight: 700; text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: 11.5px; z-index: 2; }
     .idreg-table td { padding: 8px 10px; border-bottom: 1px solid #EDF2F5; vertical-align: top; }
     .idreg-table tbody tr { cursor: pointer; transition: background .12s; }
     .idreg-table tbody tr:hover { background: #F4F9FB; }
-    .idreg-cipher-pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--brand-dark); white-space: nowrap; }
+    .idreg-cipher-pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--teal-dark); white-space: nowrap; }
     .idreg-color-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(14,42,53,.18); flex-shrink: 0; }
-    .idreg-vol-badge { display: inline-block; font-weight: 700; font-size: 12px; padding: 2px 7px; border-radius: 6px; background: #EDF3F6; color: var(--brand-dark); white-space: nowrap; }
+    .idreg-vol-badge { display: inline-block; font-weight: 700; font-size: 12px; padding: 2px 7px; border-radius: 6px; background: #EDF3F6; color: var(--teal-dark); white-space: nowrap; }
     .idreg-desc { max-width: 340px; line-height: 1.35; color: var(--text); }
     .idreg-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
     .idreg-badge.st-signed { background: #E6F4EA; color: #137333; }
@@ -1247,10 +1249,10 @@
     .idreg-metrics { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; display: flex; gap: 6px; flex-wrap: wrap; }
     .idreg-metrics b { color: var(--text); font-weight: 700; }
     .idreg-detail-group { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); margin-bottom: 10px; }
-    .idreg-detail-ghead { background: #F5F8FA; padding: 8px 12px; font-weight: 700; font-size: 12.5px; color: var(--brand-dark); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .idreg-detail-ghead { background: #F5F8FA; padding: 8px 12px; font-weight: 700; font-size: 12.5px; color: var(--teal-dark); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
     .idreg-detail-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #F0F4F7; font-size: 12.5px; }
     .idreg-detail-item:last-child { border-bottom: none; }
-    .idreg-detail-item a { color: var(--brand-mid); font-weight: 600; text-decoration: none; }
+    .idreg-detail-item a { color: var(--teal-mid); font-weight: 600; text-decoration: none; }
     .idreg-detail-item a:hover { text-decoration: underline; }
     .idreg-exon-list { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--text); }
     .idreg-cat-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
@@ -1261,31 +1263,31 @@
       .idreg-table-wrap { display: none; }
       .idreg-mobile-cards { display: flex; }
     }
-    .fdoc-ro-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--brand-dark); background: #EAF2F6; border: 1px solid #CFE0E9; border-radius: 999px; padding: 4px 10px; }
+    .fdoc-ro-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--teal-dark); background: #EAF2F6; border: 1px solid #CFE0E9; border-radius: 999px; padding: 4px 10px; }
     .fdoc-cats-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
     .fdoc-cats-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; user-select: none; }
-    .fdoc-cats-title { font-size: 12.5px; font-weight: 700; color: var(--brand-dark); }
+    .fdoc-cats-title { font-size: 12.5px; font-weight: 700; color: var(--teal-dark); }
     .fdoc-cats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 7px; margin-top: 10px; }
-    .fdoc-cat-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 9px; background: #FAFCFD; cursor: pointer; text-align: left; transition: all .14s; font-size: 12px; color: var(--text); }
-    .fdoc-cat-chip:hover { border-color: var(--brand-mid); background: #F0F6F9; }
-    .fdoc-cat-chip.active { border-color: var(--brand-dark); background: #E6F2F6; box-shadow: 0 0 0 2px rgba(0,70,90,.1); }
+    .fdoc-cat-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 9px; background: #FAFCFD; cursor: pointer; text-align: left; transition: background-color .14s, border-color .14s, box-shadow .14s; font-size: 12px; color: var(--text); }
+    .fdoc-cat-chip:hover { border-color: var(--teal-mid); background: #F0F6F9; }
+    .fdoc-cat-chip.active { border-color: var(--teal-dark); background: #E6F2F6; box-shadow: 0 0 0 2px rgba(0,70,90,.1); }
     .fdoc-cat-chip.is-empty { opacity: .55; }
     .fdoc-cat-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .fdoc-cat-nums { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-weight: 700; font-size: 11.5px; }
-    .fdoc-cat-cnt { background: #E6EEF2; color: var(--brand-dark); border-radius: 999px; padding: 1px 7px; }
+    .fdoc-cat-cnt { background: #E6EEF2; color: var(--teal-dark); border-radius: 999px; padding: 1px 7px; }
     .fdoc-cat-exp { background: #FCE8E6; color: #B3261E; border-radius: 999px; padding: 1px 6px; font-size: 10.5px; }
     .fdoc-cat-soon { background: #FFF4DC; color: #9A5500; border-radius: 999px; padding: 1px 6px; font-size: 10.5px; }
     .fdoc-table tbody tr { cursor: default; }
     .fdoc-prod-title { font-weight: 700; color: var(--text); line-height: 1.3; }
     .fdoc-cat-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-    .fdoc-doc-num { font-size: 11.5px; color: var(--brand-dark); font-weight: 600; margin-top: 2px; word-break: break-word; }
+    .fdoc-doc-num { font-size: 11.5px; color: var(--teal-dark); font-weight: 600; margin-top: 2px; word-break: break-word; }
     .fdoc-dates { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; line-height: 1.4; }
     .fdoc-dates b { color: var(--text); font-weight: 600; }
     .fdoc-file-actions { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .fdoc-pdf-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 7px; background: var(--brand-dark); color: #fff; text-decoration: none; font-size: 11.5px; font-weight: 700; white-space: nowrap; transition: background .15s; }
-    .fdoc-pdf-btn:hover { background: var(--brand-mid); }
+    .fdoc-pdf-btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 7px; background: var(--teal-dark); color: #fff; text-decoration: none; font-size: 11.5px; font-weight: 700; white-space: nowrap; transition: background .15s; }
+    .fdoc-pdf-btn:hover { background: var(--teal-mid); }
     .fdoc-copy-btn { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 7px; border: 1px solid var(--border); background: #fff; color: var(--text-muted); font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .fdoc-copy-btn:hover { border-color: var(--brand-mid); color: var(--brand-dark); }
+    .fdoc-copy-btn:hover { border-color: var(--teal-mid); color: var(--teal-dark); }
     .fdoc-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-size: 12.5px; color: var(--text-muted); }
     .fdoc-m-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 7px; }
   </style>
@@ -2111,9 +2113,9 @@
           </div>
         </div>
         <div id="idPdfProgressWrap" class="cust-drawer-sec" style="display:none;">
-          <div id="idPdfProgressText" style="font-size:12.5px;font-weight:600;color:var(--brand-dark);margin-bottom:6px;">Подготовка...</div>
+          <div id="idPdfProgressText" style="font-size:12.5px;font-weight:600;color:var(--teal-dark);margin-bottom:6px;">Подготовка...</div>
           <div style="height:7px;background:#E3ECEF;border-radius:999px;overflow:hidden;">
-            <div id="idPdfProgressBar" style="height:100%;width:0%;background:var(--brand-mid);transition:width .2s;"></div>
+            <div id="idPdfProgressBar" style="height:100%;width:0%;background:var(--teal-mid);transition:width .2s;"></div>
           </div>
         </div>
         <div class="drawer-footer">
@@ -2136,7 +2138,7 @@
             <label for="idResCipherSelect">Шифр ИД (из справочника или новый)</label>
             <input id="idResCipherSelect" list="idResCipherList" type="text" required placeholder="Выберите или введите шифр ИД..." autocomplete="off">
             <datalist id="idResCipherList"></datalist>
-            <div class="contact-meta" id="idResHint" style="margin-top:4px;color:var(--brand-mid);"></div>
+            <div class="contact-meta" id="idResHint" style="margin-top:4px;color:var(--teal-mid);"></div>
           </div>
           <div class="cust-field-row">
             <div class="field"><label for="idResVol">Том (авто)</label><input id="idResVol" type="text" placeholder="Авто по справочнику"></div>
@@ -2218,7 +2220,7 @@
           </div>
         </div>
         <details class="cust-drawer-sec" id="idEdExonWrap">
-          <summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:var(--brand-dark);">Блок Exon (M:Q — ручная корректировка)</summary>
+          <summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:var(--teal-dark);">Блок Exon (M:Q — ручная корректировка)</summary>
           <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
             <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
               <input type="checkbox" id="idEdAllowExon"> Разрешить перезапись полей Exon (обычно обновляются автосверкой)
@@ -2629,11 +2631,16 @@
       showToast._timer = setTimeout(() => t.classList.remove('show'), 2400);
     }
 
+    let _hlLastQ = '', _hlLastRe = null;
     function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
     function highlight(text, q) {
       if (!q) return escapeHtml(text);
-      const safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      return escapeHtml(text).replace(new RegExp(`(${safe})`, 'ig'), '<mark class="hl">$1</mark>');
+      if (q !== _hlLastQ) {
+        _hlLastQ = q;
+        const safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        _hlLastRe = new RegExp(`(${safe})`, 'ig');
+      }
+      return escapeHtml(text).replace(_hlLastRe, '<mark class="hl">$1</mark>');
     }
 
     function normalizePhoneHref(raw) {
@@ -2724,9 +2731,35 @@
     function getHashParams() { const raw = location.hash || ''; const idx = raw.indexOf('?'); return new URLSearchParams(idx >= 0 ? raw.slice(idx + 1) : ''); }
     function navigate(route) { location.hash = '#' + route; }
 
+    const MODAL_BACKDROP_IDS = [
+      'drawerBackdrop', 'customerDrawerBackdrop', 'objectDrawerBackdrop', 'employeeDrawerBackdrop',
+      'tsRowBackdrop', 'vacDrawerBackdrop', 'myAccessBackdrop', 'adminInviteBackdrop',
+      'backupRestoreBackdrop', 'backupTargetBackdrop', 'protTaskBackdrop', 'protHeaderBackdrop',
+      'protNewIssueBackdrop', 'vacancyDrawerBackdrop', 'apprCellBackdrop', 'apprDocBackdrop',
+      'apprAuthBackdrop', 'sbEditBackdrop', 'sbBatchBackdrop', 'sbPeriodBackdrop',
+      'sbContactCardBackdrop', 'idDetailBackdrop', 'idReserveBackdrop', 'idEditRowBackdrop',
+      'idCatalogBackdrop', 'idPdfBackdrop'
+    ];
     function hasOpenModalOrPopover() {
       if (tsActivePop) return true;
-      return ['drawerBackdrop', 'customerDrawerBackdrop', 'objectDrawerBackdrop', 'employeeDrawerBackdrop', 'tsRowBackdrop', 'vacDrawerBackdrop', 'myAccessBackdrop', 'adminInviteBackdrop', 'backupRestoreBackdrop', 'backupTargetBackdrop', 'protTaskBackdrop', 'protHeaderBackdrop', 'protNewIssueBackdrop', 'vacancyDrawerBackdrop', 'apprCellBackdrop', 'apprDocBackdrop', 'apprAuthBackdrop', 'sbEditBackdrop', 'sbBatchBackdrop', 'sbPeriodBackdrop', 'sbContactCardBackdrop', 'idDetailBackdrop', 'idReserveBackdrop', 'idEditRowBackdrop', 'idCatalogBackdrop'].some((id) => document.getElementById(id)?.classList.contains('open'));
+      return MODAL_BACKDROP_IDS.some((id) => document.getElementById(id)?.classList.contains('open'));
+    }
+
+    let _storageJsonCache = {};
+    let _tsLocalMem = null;
+    function setStorageIfChanged(key, value) {
+      const nextJson = JSON.stringify(value);
+      let prevJson = _storageJsonCache[key];
+      if (prevJson === undefined) {
+        try { prevJson = localStorage.getItem(key); } catch { prevJson = null; }
+      }
+      if (prevJson === nextJson) {
+        _storageJsonCache[key] = nextJson;
+        return false;
+      }
+      _storageJsonCache[key] = nextJson;
+      try { localStorage.setItem(key, nextJson); } catch {}
+      return true;
     }
 
     const RBAC_SECTIONS_META = [
@@ -2875,6 +2908,8 @@
     function hideAuthGate() { document.body.classList.remove('app-locked'); document.getElementById('authGate').classList.remove('visible'); showAuthError(''); }
     function clearSessionAndLock(message = '') {
       saveSession(null);
+      _storageJsonCache = {};
+      _tsLocalMem = null;
       [STORAGE_KEYS.contacts, STORAGE_KEYS.customers, STORAGE_KEYS.objects, STORAGE_KEYS.birthdays, STORAGE_KEYS.employees, STORAGE_KEYS.timesheets, STORAGE_KEYS.safety, STORAGE_KEYS.vacations, STORAGE_KEYS.protocols, STORAGE_KEYS.vacancies, STORAGE_KEYS.approvals, STORAGE_KEYS.securityLists, STORAGE_KEYS.externalLinks, STORAGE_KEYS.protocolPresets].forEach((k) => localStorage.removeItem(k));
       contacts = []; customers = []; objectsList = structuredClone(DEFAULT_OBJECTS); birthdays = []; employees = []; safetyList = []; vacationsList = []; vacanciesList = []; protocolsStore = { headers: [], tasks: [] }; approvalsStore = { authorities: structuredClone(DEFAULT_APPROVAL_AUTHORITIES), docs: [] }; securityListsStore = { periods: [], statuses: [] }; externalLinksMap = {}; protocolPresetsStore = {}; tsCache = {}; idRegCache = {}; idRegDetailCache = {}; idRegAuditResult = null; fdocCache = {}; fdocErrorByObj = {};
       showAuthGate(message);
@@ -2990,8 +3025,9 @@
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.ok === false && (data.error === 'unauthorized' || data.error === 'revoked')) { clearSessionAndLock(data.message || 'Доступ отозван администратором.'); return; }
+        let anyChanged = false;
         if (data && data.auth && currentSession) {
-          saveSession(Object.assign({}, currentSession, {
+          const nextSession = Object.assign({}, currentSession, {
             user: data.auth.user || currentSession.user,
             permissions: data.auth.permissions || currentSession.permissions || null,
             capabilities: data.auth.capabilities || currentSession.capabilities || null,
@@ -3002,48 +3038,68 @@
             max_devices: data.auth.max_devices || currentSession.max_devices || 3,
             devices_used: data.auth.devices_used || currentSession.devices_used || 1,
             devices: data.auth.devices || currentSession.devices || []
-          }));
+          });
+          if (JSON.stringify(nextSession) !== JSON.stringify(currentSession)) {
+            saveSession(nextSession);
+            anyChanged = true;
+          }
         }
         if (data && data.externalLinks && typeof data.externalLinks === 'object') {
           externalLinksMap = data.externalLinks;
-          saveExternalLinksLocal();
+          if (setStorageIfChanged(STORAGE_KEYS.externalLinks, externalLinksMap)) anyChanged = true;
         }
-        if (Array.isArray(data.contacts)) { contacts = data.contacts.map(normalizeContactRecord); localStorage.setItem(STORAGE_KEYS.contacts, JSON.stringify(contacts)); }
-        if (Array.isArray(data.customers)) { customers = data.customers.map(normalizeCustomerRecord); localStorage.setItem(STORAGE_KEYS.customers, JSON.stringify(customers)); }
-        if (Array.isArray(data.objects) && data.objects.length) { objectsList = data.objects.map(normalizeObjectRecord); localStorage.setItem(STORAGE_KEYS.objects, JSON.stringify(objectsList)); }
-        if (Array.isArray(data.birthdays)) { birthdays = data.birthdays.map(normalizeBirthdayRecord); localStorage.setItem(STORAGE_KEYS.birthdays, JSON.stringify(birthdays)); }
+        if (Array.isArray(data.contacts)) {
+          contacts = data.contacts.map(normalizeContactRecord);
+          if (setStorageIfChanged(STORAGE_KEYS.contacts, contacts)) anyChanged = true;
+        }
+        if (Array.isArray(data.customers)) {
+          customers = data.customers.map(normalizeCustomerRecord);
+          if (setStorageIfChanged(STORAGE_KEYS.customers, customers)) anyChanged = true;
+        }
+        if (Array.isArray(data.objects) && data.objects.length) {
+          objectsList = data.objects.map(normalizeObjectRecord);
+          if (setStorageIfChanged(STORAGE_KEYS.objects, objectsList)) anyChanged = true;
+        }
+        if (Array.isArray(data.birthdays)) {
+          birthdays = data.birthdays.map(normalizeBirthdayRecord);
+          if (setStorageIfChanged(STORAGE_KEYS.birthdays, birthdays)) anyChanged = true;
+        }
         if (Array.isArray(data.employees)) {
           employees = data.employees.map(normalizeEmployeeRecord);
-          localStorage.setItem(STORAGE_KEYS.employees, JSON.stringify(employees));
+          if (setStorageIfChanged(STORAGE_KEYS.employees, employees)) anyChanged = true;
           if (document.getElementById('tsRowBackdrop')?.classList.contains('open')) populateTsEmpPicker(document.getElementById('tsRowObjectId').value, document.getElementById('tsRowName').value);
           if (document.getElementById('vacDrawerBackdrop')?.classList.contains('open')) populateVacEmpPicker(document.getElementById('vacEmpName').value);
         }
         if (Array.isArray(data.safety)) {
           safetyList = data.safety;
-          try { localStorage.setItem(STORAGE_KEYS.safety, JSON.stringify(safetyList)); } catch {}
+          if (setStorageIfChanged(STORAGE_KEYS.safety, safetyList)) anyChanged = true;
         }
-        if (Array.isArray(data.vacations)) hydrateVacationsFromServer(data.vacations);
+        if (Array.isArray(data.vacations)) {
+          const prevVacJson = JSON.stringify(vacationsList);
+          hydrateVacationsFromServer(data.vacations);
+          if (JSON.stringify(vacationsList) !== prevVacJson) anyChanged = true;
+        }
         if (data.protocols && Array.isArray(data.protocols.headers) && Array.isArray(data.protocols.tasks)) {
           protocolsStore = { headers: data.protocols.headers, tasks: data.protocols.tasks };
-          saveProtocolsLocal();
+          if (setStorageIfChanged(STORAGE_KEYS.protocols, protocolsStore)) anyChanged = true;
         }
         if (data.protocolPresets && typeof data.protocolPresets === 'object') {
           protocolPresetsStore = data.protocolPresets;
-          saveProtocolPresetsLocal();
+          if (setStorageIfChanged(STORAGE_KEYS.protocolPresets, protocolPresetsStore)) anyChanged = true;
         }
         if (Array.isArray(data.vacancies)) {
           vacanciesList = data.vacancies;
-          saveVacanciesLocal();
+          if (setStorageIfChanged(STORAGE_KEYS.vacancies, vacanciesList)) anyChanged = true;
         }
         if (data.approvals && Array.isArray(data.approvals.authorities) && Array.isArray(data.approvals.docs)) {
           approvalsStore = { authorities: data.approvals.authorities, docs: data.approvals.docs };
-          saveApprovalsLocal();
+          if (setStorageIfChanged(STORAGE_KEYS.approvals, approvalsStore)) anyChanged = true;
         }
         if (data.securityLists && Array.isArray(data.securityLists.periods) && Array.isArray(data.securityLists.statuses)) {
           securityListsStore = { periods: data.securityLists.periods, statuses: data.securityLists.statuses };
-          saveSecurityListsLocal();
+          if (setStorageIfChanged(STORAGE_KEYS.securityLists, securityListsStore)) anyChanged = true;
         }
-        if (!hasOpenModalOrPopover()) render();
+        if (anyChanged && !hasOpenModalOrPopover()) render();
         checkMorningBirthdayNotification();
       } catch (err) {
         console.warn('syncFromServiceSheet error:', err);
@@ -4576,8 +4632,15 @@
     function shiftMonthStr(ym, delta) { const [y, m] = ym.split('-').map(Number); const d = new Date(y, m - 1 + delta, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
     function formatMonthTitle(ym) { const [y, m] = ym.split('-').map(Number); return (MONTHS[(m || 1) - 1] || '') + ' ' + y; }
     function daysInMonth(ym) { const [y, m] = ym.split('-').map(Number); return new Date(y, m, 0).getDate(); }
-    function loadTsLocal() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.timesheets) || '{}'); } catch { return {}; } }
-    function saveTsLocal(store) { try { localStorage.setItem(STORAGE_KEYS.timesheets, JSON.stringify(store)); } catch {} }
+    function loadTsLocal() {
+      if (_tsLocalMem !== null) return _tsLocalMem;
+      try { _tsLocalMem = JSON.parse(localStorage.getItem(STORAGE_KEYS.timesheets) || '{}') || {}; } catch { _tsLocalMem = {}; }
+      return _tsLocalMem;
+    }
+    function saveTsLocal(store) {
+      _tsLocalMem = store || {};
+      try { localStorage.setItem(STORAGE_KEYS.timesheets, JSON.stringify(_tsLocalMem)); } catch {}
+    }
     function getTsLocalKey(objectId, month) { return objectId + '::' + month; }
     function invalidateTimesheetsCache() {
       tsCache = {};
@@ -4838,6 +4901,9 @@
 
       const days = daysInMonth(month), [yy, mm] = month.split('-').map(Number), now = new Date();
       const todayDay = (now.getFullYear() === yy && (now.getMonth() + 1) === mm) ? now.getDate() : -1;
+      const isWeekendDay = new Array(days + 1).fill(false);
+      for (let d = 1; d <= days; d++) { const wd = new Date(yy, mm - 1, d).getDay(); isWeekendDay[d] = (wd === 0 || wd === 6); }
+      const daysHeaderHtml = Array.from({ length: days }, (_, i) => `<th class="${isWeekendDay[i + 1] ? 'wknd' : ''}${(i + 1) === todayDay ? ' today-col' : ''}">${i + 1}</th>`).join('');
       const shiftsToShow = shiftMode === 'both' ? ['day', 'night'] : [shiftMode], notesMap = payload.notes || {};
 
       let totalShifts = 0, totalHours = 0, specialCount = 0, hiddenEmptyCount = 0;
@@ -4900,7 +4966,7 @@
                 tds += `<td class="ts-cell ${p.code === 'V' ? 'cell-band-vac' : 'cell-band-sick'}" colspan="${end - d + 1}" data-ts-cell="1" data-row-id="${escapeHtml(row.id)}" data-shift="${sh}" data-day="${d}" data-norm="${norm}" data-named="${row.is_named ? '1' : '0'}" data-row-name="${escapeHtml(row.name)}">${p.code === 'V' ? 'Отпуск' : 'Больничный'}</td>`;
                 d = end + 1; continue;
               }
-              const wd = new Date(yy, mm - 1, d).getDay(), isWknd = wd === 0 || wd === 6, isToday = d === todayDay, hasNote = !!notesMap[`${row.id}::${sh}::${d}`];
+              const isWknd = isWeekendDay[d], isToday = d === todayDay, hasNote = !!notesMap[`${row.id}::${sh}::${d}`];
               let cls = 'ts-cell' + (isWknd ? ' wknd' : '') + (isToday ? ' today-col' : ''), inner = '·';
               if (p.code === '?') { cls += ' cell-question'; inner = '?'; }
               else if (p.shifts > 0) { rowS += p.shifts; rowH += p.hours; subDay[d] += p.shifts; grandDay[d] += p.shifts; cls += (row.is_named && p.hours > norm) ? ' cell-overtime' : ((row.is_named && p.hours < norm) ? ' cell-partial' : ' has-val'); inner = escapeHtml(p.display); }
@@ -4912,7 +4978,7 @@
           }).join('');
           grandS += subS; grandH += subH;
           const card = document.createElement('div'); card.className = 'ts-org-card' + (isNight ? ' night' : '');
-          card.innerHTML = `<div class="ts-org-head"><div class="ts-org-head-left"><span class="ts-org-chevron">▾</span><span class="ts-org-stripe"></span><span class="ts-org-name">${escapeHtml(orgName)}</span><span class="ts-chip ${isNight ? 'night-norm' : 'norm'}">Норма ×${blockNorm} ч</span></div><div class="ts-org-meta"><span class="ts-chip ${isNight ? 'night-total' : 'total'}">${(+subS.toFixed(2)).toString().replace('.', ',')} см. · ${(+subH.toFixed(1)).toString().replace('.', ',')} ч</span><button type="button" class="ts-mini-add" data-ts-add-org="${escapeHtml(orgName)}">+ строка</button></div></div><div class="ts-org-body"><table class="ts-table${isNight ? ' night-tbl' : ''}"><thead><tr><th class="ts-col-name">ФИО / Наименование</th>${Array.from({ length: days }, (_, i) => `<th class="${[0,6].includes(new Date(yy, mm - 1, i + 1).getDay()) ? 'wknd' : ''}${(i+1) === todayDay ? ' today-col' : ''}">${i + 1}</th>`).join('')}<th>См.</th><th>Часы</th></tr></thead><tbody>${rowsHtml}<tr class="ts-subtotal"><td class="ts-col-name">Всего</td>${Array.from({ length: days }, (_, i) => `<td>${subDay[i+1] ? (+subDay[i+1].toFixed(2)).toString().replace('.', ',') : '·'}</td>`).join('')}<td>${(+subS.toFixed(2)).toString().replace('.', ',')}</td><td>${(+subH.toFixed(1)).toString().replace('.', ',')}</td></tr></tbody></table></div>`;
+          card.innerHTML = `<div class="ts-org-head"><div class="ts-org-head-left"><span class="ts-org-chevron">▾</span><span class="ts-org-stripe"></span><span class="ts-org-name">${escapeHtml(orgName)}</span><span class="ts-chip ${isNight ? 'night-norm' : 'norm'}">Норма ×${blockNorm} ч</span></div><div class="ts-org-meta"><span class="ts-chip ${isNight ? 'night-total' : 'total'}">${(+subS.toFixed(2)).toString().replace('.', ',')} см. · ${(+subH.toFixed(1)).toString().replace('.', ',')} ч</span><button type="button" class="ts-mini-add" data-ts-add-org="${escapeHtml(orgName)}">+ строка</button></div></div><div class="ts-org-body"><table class="ts-table${isNight ? ' night-tbl' : ''}"><thead><tr><th class="ts-col-name">ФИО / Наименование</th>${daysHeaderHtml}<th>См.</th><th>Часы</th></tr></thead><tbody>${rowsHtml}<tr class="ts-subtotal"><td class="ts-col-name">Всего</td>${Array.from({ length: days }, (_, i) => `<td>${subDay[i+1] ? (+subDay[i+1].toFixed(2)).toString().replace('.', ',') : '·'}</td>`).join('')}<td>${(+subS.toFixed(2)).toString().replace('.', ',')}</td><td>${(+subH.toFixed(1)).toString().replace('.', ',')}</td></tr></tbody></table></div>`;
           card.querySelector('.ts-org-head').addEventListener('click', (e) => { if (!e.target.closest('.ts-mini-add')) card.classList.toggle('collapsed'); });
           card.querySelector('.ts-mini-add').addEventListener('click', (e) => { e.stopPropagation(); openTsRowDrawer(objectId, { org: orgName, norm_hours: blockNorm, category: rows[0].category, is_named: rows[0].is_named, shift: sh }); });
           frag.appendChild(card);
@@ -4926,7 +4992,9 @@
         }
       });
 
-      appEl.innerHTML = ''; appEl.appendChild(frag);
+      const tsRoot = document.createElement('div');
+      tsRoot.appendChild(frag);
+      appEl.innerHTML = ''; appEl.appendChild(tsRoot);
       const navToMonth = (newM, newS) => { tsShowEmptyRows = false; navigate(`/timesheets/${objectId}?m=${newM}` + (obj.hasNight ? `&s=${newS || shiftMode}` : '')); };
       appEl.querySelectorAll('[data-ts-obj]').forEach((b) => b.addEventListener('click', () => {
         const targetId = b.dataset.tsObj;
@@ -4945,11 +5013,23 @@
       appEl.querySelectorAll('[data-ts-empty-add]').forEach((b) => b.addEventListener('click', () => openTsRowDrawer(objectId, null)));
       document.getElementById('tsAddRowBtn')?.addEventListener('click', () => openTsRowDrawer(objectId, null));
       document.getElementById('tsPrintBtn')?.addEventListener('click', () => window.print());
-      appEl.querySelectorAll('[data-ts-edit-row]').forEach((btn) => btn.addEventListener('click', (e) => { e.stopPropagation(); const r = payload.roster.find((x) => x.id === btn.dataset.tsEditRow); if (!r) return; if (!canScopeEdit(tsSection, '', r.name)) { showToast('Режим просмотра: нет прав на изменение этой строки'); return; } openTsRowDrawer(objectId, r); }));
-      appEl.querySelectorAll('[data-ts-cell]').forEach((td) => td.addEventListener('click', () => {
-        if (!canScopeEdit(tsSection, '', td.dataset.rowName)) { showToast('Режим просмотра: нет прав на редактирование этой строки'); return; }
-        openTsPopover(td, { objectId, month, rowId: td.dataset.rowId, shift: td.dataset.shift, day: Number(td.dataset.day), normHours: Number(td.dataset.norm) || obj.defaultNorm, isNamed: td.dataset.named === '1', rowName: td.dataset.rowName, rawVal: payload.cells[`${td.dataset.rowId}::${td.dataset.shift}::${td.dataset.day}`] });
-      }));
+      const rosterById = new Map(payload.roster.map((x) => [x.id, x]));
+      tsRoot.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-ts-edit-row]');
+        if (editBtn) {
+          e.stopPropagation();
+          const r = rosterById.get(editBtn.dataset.tsEditRow);
+          if (!r) return;
+          if (!canScopeEdit(tsSection, '', r.name)) { showToast('Режим просмотра: нет прав на изменение этой строки'); return; }
+          openTsRowDrawer(objectId, r);
+          return;
+        }
+        const td = e.target.closest('[data-ts-cell]');
+        if (td) {
+          if (!canScopeEdit(tsSection, '', td.dataset.rowName)) { showToast('Режим просмотра: нет прав на редактирование этой строки'); return; }
+          openTsPopover(td, { objectId, month, rowId: td.dataset.rowId, shift: td.dataset.shift, day: Number(td.dataset.day), normHours: Number(td.dataset.norm) || obj.defaultNorm, isNamed: td.dataset.named === '1', rowName: td.dataset.rowName, rawVal: payload.cells[`${td.dataset.rowId}::${td.dataset.shift}::${td.dataset.day}`] });
+        }
+      });
     }
 
     async function applyTsCellUpdate(ctx, val) {
@@ -8851,6 +8931,43 @@
       return API_CONFIG.endpoint + '?' + params.toString();
     }
 
+    function prepareIdRegistryData(data) {
+      if (!data || data._prepared) return data;
+      const allRows = data.rows || [];
+      const catalog = data.catalog || [];
+      const catColorMap = {};
+      catalog.forEach((c) => { if (c.cipher_id && c.color_hex) catColorMap[c.cipher_id.toLowerCase()] = c.color_hex; });
+      let cntSigned = 0, cntWork = 0, cntExFull = 0, cntExPart = 0, cntExNone = 0;
+      let sumActsDone = 0, sumActsTot = 0, sumSchDone = 0, sumSchTot = 0;
+      const uniqCiphersSet = new Set(), uniqOrgsSet = new Set(), uniqKs2Set = new Set();
+      allRows.forEach((r) => {
+        const stLow = (r.status || '').toLowerCase();
+        r._stLow = stLow;
+        if (stLow.includes('подписан')) cntSigned++; else if (stLow) cntWork++;
+        const exLow = (r.exon_status || '').toLowerCase();
+        r._exLow = exLow;
+        if (exLow === 'полностью') cntExFull++;
+        else if (exLow === 'частично') cntExPart++;
+        else if (exLow === 'не загружен') cntExNone++;
+        const ra = parseIdExonRatio(r.exon_acts); sumActsDone += ra.done; sumActsTot += ra.total;
+        const rs = parseIdExonRatio(r.exon_schemes); sumSchDone += rs.done; sumSchTot += rs.total;
+        if (r.cipher) uniqCiphersSet.add(r.cipher);
+        if (r.org) uniqOrgsSet.add(r.org);
+        if (r.ks2) uniqKs2Set.add(r.ks2);
+        r._hay = [r.cipher, r.volume, r.section, r.description, r.ks2, r.org, r.status, r.exon_status, r.exon_notes].join(' ').toLowerCase();
+      });
+      data._meta = {
+        catColorMap,
+        cntSigned, cntWork, cntExFull, cntExPart, cntExNone,
+        sumActsDone, sumActsTot, sumSchDone, sumSchTot,
+        uniqCiphers: Array.from(uniqCiphersSet).sort(),
+        uniqOrgs: Array.from(uniqOrgsSet).sort(),
+        uniqKs2: Array.from(uniqKs2Set).sort()
+      };
+      data._prepared = true;
+      return data;
+    }
+
     async function loadIdRegistryData(objKey, forceRefresh) {
       const key = objKey === 'gmtu' ? 'gmtu' : 'gasu';
       if (!forceRefresh && idRegCache[key]) return idRegCache[key];
@@ -8870,7 +8987,7 @@
           showToast(msg);
           return null;
         }
-        idRegCache[key] = data;
+        idRegCache[key] = prepareIdRegistryData(data);
         delete idRegErrorByObj[key];
         if (forceRefresh) {
           Object.keys(idRegDetailCache).forEach((k) => { if (k.startsWith(key + '|')) delete idRegDetailCache[k]; });
@@ -8946,40 +9063,18 @@
         return;
       }
 
+      prepareIdRegistryData(data);
       const allRows = data.rows || [];
       const catalog = data.catalog || [];
-      const catColorMap = {};
-      catalog.forEach((c) => { if (c.cipher_id && c.color_hex) catColorMap[c.cipher_id.toLowerCase()] = c.color_hex; });
-
-      // KPI по всем строкам объекта
-      let cntSigned = 0, cntWork = 0, cntExFull = 0, cntExPart = 0, cntExNone = 0;
-      let sumActsDone = 0, sumActsTot = 0, sumSchDone = 0, sumSchTot = 0;
-      const uniqCiphers = new Set(), uniqOrgs = new Set(), uniqKs2 = new Set();
-
-      allRows.forEach((r) => {
-        const stLow = (r.status || '').toLowerCase();
-        if (stLow.includes('подписан')) cntSigned++; else if (stLow) cntWork++;
-        const exLow = (r.exon_status || '').toLowerCase();
-        if (exLow === 'полностью') cntExFull++;
-        else if (exLow === 'частично') cntExPart++;
-        else if (exLow === 'не загружен') cntExNone++;
-        const ra = parseIdExonRatio(r.exon_acts); sumActsDone += ra.done; sumActsTot += ra.total;
-        const rs = parseIdExonRatio(r.exon_schemes); sumSchDone += rs.done; sumSchTot += rs.total;
-        if (r.cipher) uniqCiphers.add(r.cipher);
-        if (r.org) uniqOrgs.add(r.org);
-        if (r.ks2) uniqKs2.add(r.ks2);
-      });
+      const { catColorMap, cntSigned, cntWork, cntExFull, cntExPart, cntExNone, sumActsDone, sumActsTot, sumSchDone, sumSchTot, uniqCiphers, uniqOrgs, uniqKs2 } = data._meta;
 
       const filtered = allRows.filter((r) => {
-        if (idRegFilters.status && (r.status || '').toLowerCase() !== idRegFilters.status) return false;
-        if (idRegFilters.exon && (r.exon_status || '').toLowerCase() !== idRegFilters.exon) return false;
+        if (idRegFilters.status && r._stLow !== idRegFilters.status) return false;
+        if (idRegFilters.exon && r._exLow !== idRegFilters.exon) return false;
         if (idRegFilters.cipher && r.cipher !== idRegFilters.cipher) return false;
         if (idRegFilters.org && r.org !== idRegFilters.org) return false;
         if (idRegFilters.ks2 && r.ks2 !== idRegFilters.ks2) return false;
-        if (q) {
-          const hay = [r.cipher, r.volume, r.section, r.description, r.ks2, r.org, r.status, r.exon_status, r.exon_notes].join(' ').toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !r._hay.includes(q)) return false;
         return true;
       });
 
@@ -8999,64 +9094,93 @@
         ? `<div class="idreg-audit-box">Запись в таблицу (выдача номеров, редактирование, справочник) активируется после прописывания <code>PTO_GATEWAY_URL</code> и <code>PTO_GATEWAY_TOKEN</code> в <code>ScriptProperties</code> проекта Apps Script Навигатора. Чтение и просмотр PDF уже работают.</div>`
         : '';
 
-      const tableRowsHtml = filtered.map((r, idx) => {
-        const dotColor = r.row_bg || catColorMap[(r.cipher || '').toLowerCase()] || '#DCE4EA';
-        const volSec = (r.volume || r.section) ? `Т${r.volume || '?'}·Р${r.section || '?'}` : '—';
-        const dates = [r.start_date, r.end_date].filter(Boolean).join(' – ');
-        const scanCell = r.scan_url
-          ? `<a href="${escapeHtml(r.scan_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:11.5px;">Скан ↗</a>`
-          : `<span style="color:var(--text-muted);">${escapeHtml(r.scan_text || '—')}</span>`;
-        const detailMark = r.detail_sheet
-          ? `<span style="color:var(--brand-mid);font-weight:700;font-size:11.5px;" title="Есть подробный лист: ${escapeHtml(r.detail_sheet)}">Лист ▸</span>`
-          : `<span style="color:#B0BEC5;font-size:11.5px;">—</span>`;
+      const isCompact = compactViewportMq.matches;
+      let listBlockHtml = '';
+      if (!isCompact) {
+        const tableRowsHtml = filtered.map((r, idx) => {
+          const dotColor = r.row_bg || catColorMap[(r.cipher || '').toLowerCase()] || '#DCE4EA';
+          const volSec = (r.volume || r.section) ? `Т${r.volume || '?'}·Р${r.section || '?'}` : '—';
+          const dates = [r.start_date, r.end_date].filter(Boolean).join(' – ');
+          const scanCell = r.scan_url
+            ? `<a href="${escapeHtml(r.scan_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:11.5px;">Скан ↗</a>`
+            : `<span style="color:var(--text-muted);">${escapeHtml(r.scan_text || '—')}</span>`;
+          const detailMark = r.detail_sheet
+            ? `<span style="color:var(--teal-mid);font-weight:700;font-size:11.5px;" title="Есть подробный лист: ${escapeHtml(r.detail_sheet)}">Лист ▸</span>`
+            : `<span style="color:#B0BEC5;font-size:11.5px;">—</span>`;
 
-        return `<tr data-idrow-idx="${idx}">
-          <td>${detailMark}</td>
-          <td>
-            <div class="idreg-cipher-pill"><span class="idreg-color-dot" style="background:${escapeHtml(dotColor)};"></span>${escapeHtml(r.cipher || '—')}</div>
-            ${dates ? `<div class="contact-meta" style="margin-top:3px;">${escapeHtml(dates)}</div>` : ''}
-          </td>
-          <td><span class="idreg-vol-badge">${escapeHtml(volSec)}</span></td>
-          <td><div class="idreg-desc">${escapeHtml(r.description || '—')}</div></td>
-          <td style="white-space:nowrap;">${escapeHtml(r.ks2 || '—')}</td>
-          <td>${escapeHtml(r.org || '—')}</td>
-          <td>${idRegStatusBadge(r.status)}</td>
-          <td>${scanCell}</td>
-          <td>
-            <div style="display:flex;flex-direction:column;gap:4px;">
-              <div>${idRegExonBadge(r.exon_status)}</div>
-              <div class="idreg-metrics">
-                <span>А: <b>${escapeHtml(r.exon_acts || '-')}</b></span>
-                <span>С: <b>${escapeHtml(r.exon_schemes || '-')}</b></span>
-                <span>П: <b>${escapeHtml(r.exon_apps || '-')}</b></span>
+          return `<tr data-idrow-idx="${idx}">
+            <td>${detailMark}</td>
+            <td>
+              <div class="idreg-cipher-pill"><span class="idreg-color-dot" style="background:${escapeHtml(dotColor)};"></span>${escapeHtml(r.cipher || '—')}</div>
+              ${dates ? `<div class="contact-meta" style="margin-top:3px;">${escapeHtml(dates)}</div>` : ''}
+            </td>
+            <td><span class="idreg-vol-badge">${escapeHtml(volSec)}</span></td>
+            <td><div class="idreg-desc">${escapeHtml(r.description || '—')}</div></td>
+            <td style="white-space:nowrap;">${escapeHtml(r.ks2 || '—')}</td>
+            <td>${escapeHtml(r.org || '—')}</td>
+            <td>${idRegStatusBadge(r.status)}</td>
+            <td>${scanCell}</td>
+            <td>
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <div>${idRegExonBadge(r.exon_status)}</div>
+                <div class="idreg-metrics">
+                  <span>А: <b>${escapeHtml(r.exon_acts || '-')}</b></span>
+                  <span>С: <b>${escapeHtml(r.exon_schemes || '-')}</b></span>
+                  <span>П: <b>${escapeHtml(r.exon_apps || '-')}</b></span>
+                </div>
               </div>
+            </td>
+          </tr>`;
+        }).join('');
+        listBlockHtml = `
+          <div class="idreg-table-wrap" id="idRegListContainer">
+            <table class="idreg-table">
+              <thead>
+                <tr>
+                  <th style="width:54px;">Лист</th>
+                  <th>Шифр ИД</th>
+                  <th>Том / Раздел</th>
+                  <th>Описание вида работ</th>
+                  <th>№ КС-2</th>
+                  <th>Организация</th>
+                  <th>Статус</th>
+                  <th>Скан ИД</th>
+                  <th>Загрузка в Exon</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${tableRowsHtml || `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">Ничего не найдено по текущим фильтрам.</td></tr>`}
+              </tbody>
+            </table>
+          </div>`;
+      } else {
+        const mobileCardsHtml = filtered.map((r, idx) => {
+          const dotColor = r.row_bg || catColorMap[(r.cipher || '').toLowerCase()] || '#DCE4EA';
+          const volSec = (r.volume || r.section) ? `Том ${r.volume || '?'} · Раздел ${r.section || '?'}` : '—';
+          return `<div class="idreg-m-card" data-idrow-idx="${idx}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="idreg-cipher-pill"><span class="idreg-color-dot" style="background:${escapeHtml(dotColor)};"></span>${escapeHtml(r.cipher || '—')}</div>
+              <span class="idreg-vol-badge">${escapeHtml(volSec)}</span>
             </div>
-          </td>
-        </tr>`;
-      }).join('');
-
-      const mobileCardsHtml = filtered.map((r, idx) => {
-        const dotColor = r.row_bg || catColorMap[(r.cipher || '').toLowerCase()] || '#DCE4EA';
-        const volSec = (r.volume || r.section) ? `Том ${r.volume || '?'} · Раздел ${r.section || '?'}` : '—';
-        return `<div class="idreg-m-card" data-idrow-idx="${idx}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div class="idreg-cipher-pill"><span class="idreg-color-dot" style="background:${escapeHtml(dotColor)};"></span>${escapeHtml(r.cipher || '—')}</div>
-            <span class="idreg-vol-badge">${escapeHtml(volSec)}</span>
-          </div>
-          <div style="font-size:13px;line-height:1.35;">${escapeHtml(r.description || '—')}</div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-            ${idRegStatusBadge(r.status)}
-            ${idRegExonBadge(r.exon_status)}
-            ${r.ks2 ? `<span class="idreg-badge st-other">КС-2: ${escapeHtml(r.ks2)}</span>` : ''}
-            ${r.org ? `<span class="contact-meta">${escapeHtml(r.org)}</span>` : ''}
-          </div>
-          <div class="idreg-metrics">
-            <span>Акты: <b>${escapeHtml(r.exon_acts || '-')}</b></span>
-            <span>Схемы: <b>${escapeHtml(r.exon_schemes || '-')}</b></span>
-            <span>Прил.: <b>${escapeHtml(r.exon_apps || '-')}</b></span>
-          </div>
-        </div>`;
-      }).join('');
+            <div style="font-size:13px;line-height:1.35;">${escapeHtml(r.description || '—')}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              ${idRegStatusBadge(r.status)}
+              ${idRegExonBadge(r.exon_status)}
+              ${r.ks2 ? `<span class="idreg-badge st-other">КС-2: ${escapeHtml(r.ks2)}</span>` : ''}
+              ${r.org ? `<span class="contact-meta">${escapeHtml(r.org)}</span>` : ''}
+            </div>
+            <div class="idreg-metrics">
+              <span>Акты: <b>${escapeHtml(r.exon_acts || '-')}</b></span>
+              <span>Схемы: <b>${escapeHtml(r.exon_schemes || '-')}</b></span>
+              <span>Прил.: <b>${escapeHtml(r.exon_apps || '-')}</b></span>
+            </div>
+          </div>`;
+        }).join('');
+        listBlockHtml = `
+          <div class="idreg-mobile-cards" id="idRegListContainer">
+            ${mobileCardsHtml || `<div class="card" style="padding:20px;text-align:center;color:var(--text-muted);">Ничего не найдено.</div>`}
+          </div>`;
+      }
 
       appEl.innerHTML = `
         <div class="idreg-top">
@@ -9103,8 +9227,8 @@
 
         <div class="idreg-filters">
           <select id="idFiltCipher">
-            <option value="">Все шифры (${uniqCiphers.size})</option>
-            ${Array.from(uniqCiphers).sort().map((c) => `<option value="${escapeHtml(c)}" ${idRegFilters.cipher === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            <option value="">Все шифры (${uniqCiphers.length})</option>
+            ${uniqCiphers.map((c) => `<option value="${escapeHtml(c)}" ${idRegFilters.cipher === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
           </select>
           <select id="idFiltStatus">
             <option value="">Статус ИД: все</option>
@@ -9119,41 +9243,18 @@
             <option value="не загружен" ${idRegFilters.exon === 'не загружен' ? 'selected' : ''}>Не загружен</option>
           </select>
           <select id="idFiltOrg">
-            <option value="">Все подрядчики (${uniqOrgs.size})</option>
-            ${Array.from(uniqOrgs).sort().map((o) => `<option value="${escapeHtml(o)}" ${idRegFilters.org === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
+            <option value="">Все подрядчики (${uniqOrgs.length})</option>
+            ${uniqOrgs.map((o) => `<option value="${escapeHtml(o)}" ${idRegFilters.org === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
           </select>
           <select id="idFiltKs2">
-            <option value="">Все КС-2 (${uniqKs2.size})</option>
-            ${Array.from(uniqKs2).sort().map((k) => `<option value="${escapeHtml(k)}" ${idRegFilters.ks2 === k ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('')}
+            <option value="">Все КС-2 (${uniqKs2.length})</option>
+            ${uniqKs2.map((k) => `<option value="${escapeHtml(k)}" ${idRegFilters.ks2 === k ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('')}
           </select>
           ${hasAnyFilter ? `<button type="button" class="btn btn-ghost btn-sm" id="idFiltReset">Сбросить</button>` : ''}
           <span class="contact-meta" style="margin-left:auto;">Показано: ${filtered.length} из ${allRows.length} · Обновлено: ${escapeHtml(data.updated_at || '')}</span>
         </div>
 
-        <div class="idreg-table-wrap">
-          <table class="idreg-table">
-            <thead>
-              <tr>
-                <th style="width:54px;">Лист</th>
-                <th>Шифр ИД</th>
-                <th>Том / Раздел</th>
-                <th>Описание вида работ</th>
-                <th>№ КС-2</th>
-                <th>Организация</th>
-                <th>Статус</th>
-                <th>Скан ИД</th>
-                <th>Загрузка в Exon</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${tableRowsHtml || `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">Ничего не найдено по текущим фильтрам.</td></tr>`}
-            </tbody>
-          </table>
-        </div>
-
-        <div class="idreg-mobile-cards">
-          ${mobileCardsHtml || `<div class="card" style="padding:20px;text-align:center;color:var(--text-muted);">Ничего не найдено.</div>`}
-        </div>
+        ${listBlockHtml}
       `;
 
       appEl.querySelectorAll('[data-idk]').forEach((k) => k.addEventListener('click', () => {
@@ -9183,11 +9284,11 @@
       document.getElementById('idRegCatalogBtn')?.addEventListener('click', () => openIdCatalogDrawer(objKey));
       document.getElementById('idRegAuditBtn')?.addEventListener('click', () => runIdRegistryAudit(objKey));
 
-      appEl.querySelectorAll('[data-idrow-idx]').forEach((el) => {
-        el.addEventListener('click', () => {
-          const r = filtered[Number(el.dataset.idrowIdx)];
-          if (r) openIdDetailDrawer(objKey, r);
-        });
+      document.getElementById('idRegListContainer')?.addEventListener('click', (e) => {
+        const rowEl = e.target.closest('[data-idrow-idx]');
+        if (!rowEl) return;
+        const r = filtered[Number(rowEl.dataset.idrowIdx)];
+        if (r) openIdDetailDrawer(objKey, r);
       });
     }
 
@@ -9273,7 +9374,7 @@
           ${g.items.map((it) => `
             <div class="idreg-detail-item">
               <div style="flex:1;min-width:0;">
-                <div style="font-weight:700;color:var(--brand-dark);">
+                <div style="font-weight:700;color:var(--teal-dark);">
                   ${it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.num || 'Документ')} ↗</a>` : escapeHtml(it.num || '—')}
                   ${it.date ? `<span class="contact-meta" style="margin-left:6px;font-weight:500;">от ${escapeHtml(it.date)}</span>` : ''}
                 </div>
@@ -10228,6 +10329,27 @@
       return parts.join(' ').trim() || row.file_name || '';
     }
 
+    function prepareFactoryDocsData(data) {
+      if (!data || data._prepared) return data;
+      const allRows = data.rows || [];
+      const docTypeCounts = {};
+      allRows.forEach((r) => {
+        if (r.doc_type) docTypeCounts[r.doc_type] = (docTypeCounts[r.doc_type] || 0) + 1;
+        r._hay = [r.num, r.category, r.product, r.doc_type, r.doc_num, r.manufacturer, r.file_name, r.source_file, r.issue_date, r.valid_until].join(' ').toLowerCase();
+        r._updatedTs = parseRuDateSortKey(r.updated_at);
+        r._expiryTs = parseRuDateSortKey(r.valid_until) || 999999999999;
+        r._numVal = Number(r.num) || 0;
+      });
+      const uniqDocTypes = Object.keys(docTypeCounts).sort((a, b) => docTypeCounts[b] - docTypeCounts[a] || a.localeCompare(b, 'ru'));
+      data._meta = {
+        docTypeCounts,
+        uniqDocTypes,
+        activeCatsCount: (data.categories || []).filter((c) => c.total > 0).length
+      };
+      data._prepared = true;
+      return data;
+    }
+
     async function loadFactoryDocsData(objKey, forceRefresh) {
       const key = objKey === 'gmtu' ? 'gmtu' : 'gasu';
       if (!forceRefresh && fdocCache[key]) return fdocCache[key];
@@ -10247,7 +10369,7 @@
           showToast(msg);
           return null;
         }
-        fdocCache[key] = data;
+        fdocCache[key] = prepareFactoryDocsData(data);
         delete fdocErrorByObj[key];
         return data;
       } catch (err) {
@@ -10294,14 +10416,11 @@
         return;
       }
 
+      prepareFactoryDocsData(data);
       const allRows = data.rows || [];
       const sum = data.summary || { total: allRows.length, active: 0, expiring_soon: 0, perpetual: 0, expired: 0, check: 0 };
       const cats = data.categories || [];
-      const docTypeCounts = {};
-      allRows.forEach((r) => {
-        if (r.doc_type) docTypeCounts[r.doc_type] = (docTypeCounts[r.doc_type] || 0) + 1;
-      });
-      const uniqDocTypes = Object.keys(docTypeCounts).sort((a, b) => docTypeCounts[b] - docTypeCounts[a] || a.localeCompare(b, 'ru'));
+      const { docTypeCounts, uniqDocTypes, activeCatsCount } = data._meta;
 
       let filtered = allRows.filter((r) => {
         if (fdocFilters.category && r.category !== fdocFilters.category) return false;
@@ -10313,21 +10432,14 @@
           }
         }
         if (fdocFilters.docType && r.doc_type !== fdocFilters.docType) return false;
-        if (q) {
-          const hay = [r.num, r.category, r.product, r.doc_type, r.doc_num, r.manufacturer, r.file_name, r.source_file, r.issue_date, r.valid_until].join(' ').toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !r._hay.includes(q)) return false;
         return true;
       });
 
       if (fdocFilters.sort === 'updated_desc') {
-        filtered = filtered.slice().sort((a, b) => parseRuDateSortKey(b.updated_at) - parseRuDateSortKey(a.updated_at) || Number(b.num) - Number(a.num));
+        filtered = filtered.slice().sort((a, b) => b._updatedTs - a._updatedTs || b._numVal - a._numVal);
       } else if (fdocFilters.sort === 'expiry_asc') {
-        filtered = filtered.slice().sort((a, b) => {
-          const ka = parseRuDateSortKey(a.valid_until) || 999999999999;
-          const kb = parseRuDateSortKey(b.valid_until) || 999999999999;
-          return ka - kb || Number(a.num) - Number(b.num);
-        });
+        filtered = filtered.slice().sort((a, b) => a._expiryTs - b._expiryTs || a._numVal - b._numVal);
       } else if (fdocFilters.sort === 'product_asc') {
         filtered = filtered.slice().sort((a, b) => String(a.product || '').localeCompare(String(b.product || ''), 'ru'));
       }
@@ -10339,7 +10451,7 @@
       const sheetUrl = data.spreadsheet_url || getExternalLink(objKey === 'gmtu' ? 'gmtu_zd' : 'gasu_zd') || '';
       const updatedLabel = data.fetched_at ? `Снимок: ${data.fetched_at}${data.cached ? ' (кэш)' : ''}` : '';
 
-      const catsHtml = cats.map((c) => {
+      const catsHtml = fdocCatsExpanded ? cats.map((c) => {
         const isActive = fdocFilters.category === c.name;
         const badges = [];
         badges.push(`<span class="fdoc-cat-cnt">${c.total}</span>`);
@@ -10349,64 +10461,87 @@
           <span class="fdoc-cat-name">${escapeHtml(formatFdocCatLabel(c.name))}</span>
           <span class="fdoc-cat-nums">${badges.join('')}</span>
         </button>`;
-      }).join('');
+      }).join('') : '';
 
-      const rowsHtml = visibleRows.map((r) => {
-        const pdfBtn = r.file_url
-          ? `<a class="fdoc-pdf-btn" href="${escapeHtml(r.file_url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(r.file_name || 'Открыть PDF')}">PDF ↗</a>`
-          : `<span style="font-size:11px;color:var(--text-muted);">нет ссылки</span>`;
-        const datesLines = [];
-        if (r.issue_date) datesLines.push(`Выдан: <b>${escapeHtml(r.issue_date)}</b>`);
-        if (r.valid_until) datesLines.push(`До: <b>${escapeHtml(r.valid_until)}</b>`);
-        return `<tr>
-          <td style="white-space:nowrap;color:var(--text-muted);font-weight:600;">${escapeHtml(r.num)}</td>
-          <td>
-            <div class="fdoc-prod-title">${escapeHtml(r.product && r.product !== '—' ? r.product : (r.doc_type || '—'))}</div>
-            <div class="fdoc-cat-sub">${escapeHtml(formatFdocCatLabel(r.category))}</div>
-          </td>
-          <td>
-            <div>${escapeHtml(r.doc_type || '—')}</div>
-            ${r.doc_num ? `<div class="fdoc-doc-num">№ ${escapeHtml(r.doc_num)}</div>` : ''}
-          </td>
-          <td>
-            <div>${fdocStatusBadge(r)}</div>
-            ${datesLines.length ? `<div class="fdoc-dates" style="margin-top:4px;">${datesLines.join('<br>')}</div>` : ''}
-          </td>
-          <td style="font-size:12px;color:var(--text-muted);max-width:190px;">${escapeHtml(r.manufacturer || '—')}</td>
-          <td style="white-space:nowrap;">
-            <div class="fdoc-file-actions">
-              ${pdfBtn}
-              <button type="button" class="fdoc-copy-btn" data-fdcopy="${r.row_index}" title="Скопировать реквизиты документа">Копия</button>
-            </div>
-            ${r.updated_at ? `<div class="fdoc-cat-sub" title="Обновлено в таблице">${escapeHtml(r.updated_at)}</div>` : ''}
-          </td>
-        </tr>`;
-      }).join('');
-
-      const mobileCardsHtml = visibleRows.map((r) => {
-        const pdfBtn = r.file_url
-          ? `<a class="fdoc-pdf-btn" href="${escapeHtml(r.file_url)}" target="_blank" rel="noopener noreferrer">Открыть PDF ↗</a>`
-          : `<span style="font-size:11.5px;color:var(--text-muted);">Нет ссылки на файл</span>`;
-        return `<div class="fdoc-m-card">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-            <div>
-              <div class="fdoc-prod-title">${escapeHtml(r.product && r.product !== '—' ? r.product : (r.doc_type || '—'))}</div>
-              <div class="fdoc-cat-sub">#${escapeHtml(r.num)} • ${escapeHtml(formatFdocCatLabel(r.category))}</div>
-            </div>
-            ${fdocStatusBadge(r)}
-          </div>
-          <div style="font-size:12.5px;">${escapeHtml(r.doc_type || '—')}${r.doc_num ? ` <b>№ ${escapeHtml(r.doc_num)}</b>` : ''}</div>
-          <div class="fdoc-dates">
-            ${r.issue_date ? `Выдан: <b>${escapeHtml(r.issue_date)}</b>` : ''}
-            ${r.valid_until ? ` • До: <b>${escapeHtml(r.valid_until)}</b>` : ''}
-            ${r.manufacturer ? ` • ${escapeHtml(r.manufacturer)}` : ''}
-          </div>
-          <div class="fdoc-file-actions" style="margin-top:2px;">
-            ${pdfBtn}
-            <button type="button" class="fdoc-copy-btn" data-fdcopy="${r.row_index}">Скопировать реквизиты</button>
-          </div>
-        </div>`;
-      }).join('');
+      const isCompact = compactViewportMq.matches;
+      let fdocListHtml = '';
+      if (filtered.length > 0) {
+        if (!isCompact) {
+          const rowsHtml = visibleRows.map((r) => {
+            const pdfBtn = r.file_url
+              ? `<a class="fdoc-pdf-btn" href="${escapeHtml(r.file_url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(r.file_name || 'Открыть PDF')}">PDF ↗</a>`
+              : `<span style="font-size:11px;color:var(--text-muted);">нет ссылки</span>`;
+            const datesLines = [];
+            if (r.issue_date) datesLines.push(`Выдан: <b>${escapeHtml(r.issue_date)}</b>`);
+            if (r.valid_until) datesLines.push(`До: <b>${escapeHtml(r.valid_until)}</b>`);
+            return `<tr>
+              <td style="white-space:nowrap;color:var(--text-muted);font-weight:600;">${escapeHtml(r.num)}</td>
+              <td>
+                <div class="fdoc-prod-title">${escapeHtml(r.product && r.product !== '—' ? r.product : (r.doc_type || '—'))}</div>
+                <div class="fdoc-cat-sub">${escapeHtml(formatFdocCatLabel(r.category))}</div>
+              </td>
+              <td>
+                <div>${escapeHtml(r.doc_type || '—')}</div>
+                ${r.doc_num ? `<div class="fdoc-doc-num">№ ${escapeHtml(r.doc_num)}</div>` : ''}
+              </td>
+              <td>
+                <div>${fdocStatusBadge(r)}</div>
+                ${datesLines.length ? `<div class="fdoc-dates" style="margin-top:4px;">${datesLines.join('<br>')}</div>` : ''}
+              </td>
+              <td style="font-size:12px;color:var(--text-muted);max-width:190px;">${escapeHtml(r.manufacturer || '—')}</td>
+              <td style="white-space:nowrap;">
+                <div class="fdoc-file-actions">
+                  ${pdfBtn}
+                  <button type="button" class="fdoc-copy-btn" data-fdcopy="${r.row_index}" title="Скопировать реквизиты документа">Копия</button>
+                </div>
+                ${r.updated_at ? `<div class="fdoc-cat-sub" title="Обновлено в таблице">${escapeHtml(r.updated_at)}</div>` : ''}
+              </td>
+            </tr>`;
+          }).join('');
+          fdocListHtml = `
+            <div class="idreg-table-wrap" id="fdocListContainer">
+              <table class="idreg-table fdoc-table">
+                <thead>
+                  <tr>
+                    <th style="width:54px;">№</th>
+                    <th>Продукция / категория</th>
+                    <th>Документ и №</th>
+                    <th style="width:155px;">Статус и сроки</th>
+                    <th>Производитель</th>
+                    <th style="width:145px;">Файл (Drive)</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>`;
+        } else {
+          const mobileCardsHtml = visibleRows.map((r) => {
+            const pdfBtn = r.file_url
+              ? `<a class="fdoc-pdf-btn" href="${escapeHtml(r.file_url)}" target="_blank" rel="noopener noreferrer">Открыть PDF ↗</a>`
+              : `<span style="font-size:11.5px;color:var(--text-muted);">Нет ссылки на файл</span>`;
+            return `<div class="fdoc-m-card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+                <div>
+                  <div class="fdoc-prod-title">${escapeHtml(r.product && r.product !== '—' ? r.product : (r.doc_type || '—'))}</div>
+                  <div class="fdoc-cat-sub">#${escapeHtml(r.num)} • ${escapeHtml(formatFdocCatLabel(r.category))}</div>
+                </div>
+                ${fdocStatusBadge(r)}
+              </div>
+              <div style="font-size:12.5px;">${escapeHtml(r.doc_type || '—')}${r.doc_num ? ` <b>№ ${escapeHtml(r.doc_num)}</b>` : ''}</div>
+              <div class="fdoc-dates">
+                ${r.issue_date ? `Выдан: <b>${escapeHtml(r.issue_date)}</b>` : ''}
+                ${r.valid_until ? ` • До: <b>${escapeHtml(r.valid_until)}</b>` : ''}
+                ${r.manufacturer ? ` • ${escapeHtml(r.manufacturer)}` : ''}
+              </div>
+              <div class="fdoc-file-actions" style="margin-top:2px;">
+                ${pdfBtn}
+                <button type="button" class="fdoc-copy-btn" data-fdcopy="${r.row_index}">Скопировать реквизиты</button>
+              </div>
+            </div>`;
+          }).join('');
+          fdocListHtml = `<div class="idreg-mobile-cards" id="fdocListContainer">${mobileCardsHtml}</div>`;
+        }
+      }
 
       appEl.innerHTML = `
         <div class="idreg-top">
@@ -10424,7 +10559,7 @@
           <div class="idreg-kpi ${!fdocFilters.status ? 'active' : ''}" data-fdkpi="">
             <div class="idreg-kpi-label">Всего документов</div>
             <div class="idreg-kpi-val">${sum.total.toLocaleString('ru-RU')}</div>
-            <div class="idreg-kpi-sub">${cats.filter((c) => c.total > 0).length} активных категорий</div>
+            <div class="idreg-kpi-sub">${activeCatsCount} активных категорий</div>
           </div>
           <div class="idreg-kpi kpi-ok ${fdocFilters.status === 'active' ? 'active' : ''}" data-fdkpi="active">
             <div class="idreg-kpi-label">Действует</div>
@@ -10451,7 +10586,7 @@
         <div class="fdoc-cats-wrap">
           <div class="fdoc-cats-head" id="fdocCatsToggle">
             <span class="fdoc-cats-title">Сводка по категориям (${cats.length})${fdocFilters.category ? ' — выбрано: ' + escapeHtml(formatFdocCatLabel(fdocFilters.category)) : ''}</span>
-            <span style="font-size:12px;color:var(--brand-mid);font-weight:600;">${fdocCatsExpanded ? 'Свернуть ▲' : 'Развернуть ▼'}</span>
+            <span style="font-size:12px;color:var(--teal-mid);font-weight:600;">${fdocCatsExpanded ? 'Свернуть ▲' : 'Развернуть ▼'}</span>
           </div>
           ${fdocCatsExpanded ? `<div class="fdoc-cats-grid">${catsHtml}</div>` : ''}
         </div>
@@ -10488,22 +10623,7 @@
             По выбранным фильтрам документы не найдены.
           </div>
         ` : `
-          <div class="idreg-table-wrap">
-            <table class="idreg-table fdoc-table">
-              <thead>
-                <tr>
-                  <th style="width:54px;">№</th>
-                  <th>Продукция / категория</th>
-                  <th>Документ и №</th>
-                  <th style="width:155px;">Статус и сроки</th>
-                  <th>Производитель</th>
-                  <th style="width:145px;">Файл (Drive)</th>
-                </tr>
-              </thead>
-              <tbody>${rowsHtml}</tbody>
-            </table>
-          </div>
-          <div class="idreg-mobile-cards">${mobileCardsHtml}</div>
+          ${fdocListHtml}
           ${remaining > 0 ? `
             <div class="fdoc-pager">
               <span>Показано ${visibleRows.length.toLocaleString('ru-RU')} из ${filtered.length.toLocaleString('ru-RU')}</span>
@@ -10544,17 +10664,19 @@
       document.getElementById('fdocShowAllBtn')?.addEventListener('click', () => { fdocPageLimit = filtered.length; render(); });
 
       const rowByIndex = new Map(visibleRows.map((r) => [String(r.row_index), r]));
-      appEl.querySelectorAll('[data-fdcopy]').forEach((btn) => btn.addEventListener('click', async () => {
+      document.getElementById('fdocListContainer')?.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-fdcopy]');
+        if (!btn) return;
         const row = rowByIndex.get(btn.dataset.fdcopy);
         if (!row) return;
         const text = buildFdocCopyText(row);
         try {
           await navigator.clipboard.writeText(text);
           showToast('Реквизиты скопированы');
-        } catch (e) {
+        } catch (err) {
           showToast(text);
         }
-      }));
+      });
     }
 
     function render() {
@@ -10584,9 +10706,22 @@
       else renderNavigator(q);
     }
 
+    const compactViewportMq = window.matchMedia('(max-width: 960px)');
+    const onCompactViewportChange = () => {
+      const r = getRoute();
+      if (r.startsWith('/id-registry/') || r.startsWith('/factory-docs/')) render();
+    };
+    if (compactViewportMq.addEventListener) compactViewportMq.addEventListener('change', onCompactViewportChange);
+    else if (compactViewportMq.addListener) compactViewportMq.addListener(onCompactViewportChange);
+
+    let _searchDebounceTimer = null;
     backBtn.addEventListener('click', () => { closeTsPopover(); if (getRoute() === '/vacancies') navigate('/protocol'); else navigate('/navigator'); });
-    searchInput.addEventListener('input', render);
-    searchClear.addEventListener('click', () => { searchInput.value = ''; searchInput.focus(); render(); });
+    searchInput.addEventListener('input', () => {
+      searchClear.classList.toggle('visible', searchInput.value.trim().length > 0);
+      clearTimeout(_searchDebounceTimer);
+      _searchDebounceTimer = setTimeout(render, 140);
+    });
+    searchClear.addEventListener('click', () => { clearTimeout(_searchDebounceTimer); searchInput.value = ''; searchInput.focus(); render(); });
     document.querySelectorAll('.mobile-tab').forEach((tab) => tab.addEventListener('click', () => { document.querySelectorAll('.mobile-tab').forEach((t) => t.classList.remove('active')); tab.classList.add('active'); activeNavFilter = tab.dataset.filter; render(); }));
     let _lastRoute = getRoute();
     window.addEventListener('hashchange', () => { closeTsPopover(); const nextRoute = getRoute(); if (nextRoute === '/vacations' && _lastRoute !== '/vacations') { selectedVacYear = new Date().getFullYear(); selectedVacMonth = null; } _lastRoute = nextRoute; render(); });
@@ -10598,23 +10733,72 @@
     document.getElementById('authActivateBtn').addEventListener('click', activatePendingInvite);
     document.getElementById('authManualForm').addEventListener('submit', (e) => { e.preventDefault(); const code = extractInviteCode(document.getElementById('authInviteInput').value); if (!code) { showAuthError('Введите корректную ссылку или код вида inv_...'); return; } checkInviteCode(code); });
 
+    let _swReg = null, _pendingSwUpdate = false, _pendingSwTimer = null, _lastSwCheckAt = Date.now();
+    function triggerAppUpdateReload() {
+      try {
+        const lastReload = Number(sessionStorage.getItem('spb_nav_sw_reloaded_at') || 0);
+        if (lastReload && (Date.now() - lastReload < 15000)) return;
+      } catch {}
+      if (hasOpenModalOrPopover()) {
+        if (!_pendingSwUpdate) {
+          _pendingSwUpdate = true;
+          showToast('Доступно обновление — применится после закрытия окна');
+          _pendingSwTimer = setInterval(() => {
+            if (!hasOpenModalOrPopover()) {
+              clearInterval(_pendingSwTimer);
+              _pendingSwTimer = null;
+              _pendingSwUpdate = false;
+              triggerAppUpdateReload();
+            }
+          }, 1000);
+        }
+        return;
+      }
+      try { sessionStorage.setItem('spb_nav_sw_reloaded_at', String(Date.now())); } catch {}
+      showToast('Загружена новая версия — обновляем...');
+      setTimeout(() => location.reload(), 350);
+    }
+
+    function setupServiceWorkerAutoUpdate() {
+      if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController) triggerAppUpdateReload();
+      });
+      navigator.serviceWorker.addEventListener('message', (ev) => {
+        if (ev.data && ev.data.type === 'SW_APP_UPDATED') triggerAppUpdateReload();
+      });
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+        _swReg = reg;
+        reg.update().catch(() => {});
+      }).catch(() => {});
+    }
+
     async function initApp() {
-      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(() => {});
+      setupServiceWorkerAutoUpdate();
       const inviteFromHash = extractInviteCode(location.hash);
       if (inviteFromHash) { await checkInviteCode(inviteFromHash); return; }
       if (API_CONFIG.authRequired) {
         if (!currentSession || !currentSession.token) { clearSessionAndLock(''); return; }
-        hideAuthGate(); render();
-        if (!await verifyCurrentSession()) return;
+        hideAuthGate();
       }
-      render(); checkMorningBirthdayNotification();
+      render();
+      checkMorningBirthdayNotification();
       let lastCheckedDay = new Date().toDateString();
       const checkNewDayRefresh = () => {
         const curDay = new Date().toDateString();
         if (curDay !== lastCheckedDay) { lastCheckedDay = curDay; if (getRoute() === '/protocol' && !hasOpenModalOrPopover()) render(); }
       };
       setInterval(() => { checkMorningBirthdayNotification(); checkNewDayRefresh(); }, 3600000);
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNewDayRefresh(); });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          checkNewDayRefresh();
+          if (_swReg && (Date.now() - _lastSwCheckAt > 120000)) {
+            _lastSwCheckAt = Date.now();
+            _swReg.update().catch(() => {});
+          }
+        }
+      });
       syncFromServiceSheet();
     }
     initApp();
