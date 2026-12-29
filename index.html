@@ -1209,6 +1209,62 @@
       .sb-list-table { display: none; }
       .sb-mobile-cards { display: flex; }
     }
+
+    /* ID Registry (Реестр ИД — гибридный режим) */
+    .idreg-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .idreg-obj-tabs { display: inline-flex; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
+    .idreg-obj-tab { border: none; background: transparent; color: var(--text-muted); font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 9px; cursor: pointer; transition: all .15s; }
+    .idreg-obj-tab:hover { color: var(--brand-dark); background: #F0F5F8; }
+    .idreg-obj-tab.active { background: var(--brand-dark); color: #fff; }
+    .idreg-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .idreg-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .idreg-kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+    .idreg-kpi:hover { border-color: var(--brand-mid); }
+    .idreg-kpi.active { border-color: var(--brand-dark); box-shadow: 0 0 0 2px rgba(0,70,90,.12); }
+    .idreg-kpi-label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+    .idreg-kpi-val { font-size: 21px; font-weight: 800; color: var(--text); margin-top: 2px; line-height: 1.15; }
+    .idreg-kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .idreg-kpi.kpi-ok .idreg-kpi-val { color: #137333; }
+    .idreg-kpi.kpi-part .idreg-kpi-val { color: #B85A08; }
+    .idreg-kpi.kpi-none .idreg-kpi-val { color: #C5221F; }
+    .idreg-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+    .idreg-filters select { height: 34px; border: 1px solid var(--border); border-radius: 8px; padding: 0 10px; font-size: 12.5px; background: #fff; color: var(--text); max-width: 210px; }
+    .idreg-audit-box { background: #FFF8EB; border: 1px solid #F2D091; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 13px; color: #7A4300; }
+    .idreg-audit-box.is-ok { background: #ECF7EF; border-color: #B7DFC2; color: #137333; }
+    .idreg-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: auto; }
+    .idreg-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .idreg-table th { position: sticky; top: 0; background: #F5F8FA; color: var(--brand-dark); font-weight: 700; text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: 11.5px; z-index: 2; }
+    .idreg-table td { padding: 8px 10px; border-bottom: 1px solid #EDF2F5; vertical-align: top; }
+    .idreg-table tbody tr { cursor: pointer; transition: background .12s; }
+    .idreg-table tbody tr:hover { background: #F4F9FB; }
+    .idreg-cipher-pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--brand-dark); white-space: nowrap; }
+    .idreg-color-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(14,42,53,.18); flex-shrink: 0; }
+    .idreg-vol-badge { display: inline-block; font-weight: 700; font-size: 12px; padding: 2px 7px; border-radius: 6px; background: #EDF3F6; color: var(--brand-dark); white-space: nowrap; }
+    .idreg-desc { max-width: 340px; line-height: 1.35; color: var(--text); }
+    .idreg-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .idreg-badge.st-signed { background: #E6F4EA; color: #137333; }
+    .idreg-badge.st-work { background: #E8F3F8; color: #0B5D7A; }
+    .idreg-badge.st-other { background: #F0F3F6; color: #526570; }
+    .idreg-badge.ex-full { background: #E6F4EA; color: #137333; border: 1px solid #B7DFC2; }
+    .idreg-badge.ex-part { background: #FFF4DC; color: #9A5500; border: 1px solid #F3D18A; }
+    .idreg-badge.ex-none { background: #FCE8E6; color: #B3261E; border: 1px solid #F4B9B4; }
+    .idreg-metrics { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; display: flex; gap: 6px; flex-wrap: wrap; }
+    .idreg-metrics b { color: var(--text); font-weight: 700; }
+    .idreg-detail-group { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); margin-bottom: 10px; }
+    .idreg-detail-ghead { background: #F5F8FA; padding: 8px 12px; font-weight: 700; font-size: 12.5px; color: var(--brand-dark); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .idreg-detail-item { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #F0F4F7; font-size: 12.5px; }
+    .idreg-detail-item:last-child { border-bottom: none; }
+    .idreg-detail-item a { color: var(--brand-mid); font-weight: 600; text-decoration: none; }
+    .idreg-detail-item a:hover { text-decoration: underline; }
+    .idreg-exon-list { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--text); }
+    .idreg-cat-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    .idreg-mobile-cards { display: none; flex-direction: column; gap: 10px; }
+    .idreg-m-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 7px; cursor: pointer; }
+    @media (max-width: 960px) {
+      .idreg-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .idreg-table-wrap { display: none; }
+      .idreg-mobile-cards { display: flex; }
+    }
   </style>
 </head>
 <body>
@@ -1973,6 +2029,186 @@
     </aside>
   </div>
 
+  <!-- ID Registry Drawers -->
+  <div class="drawer-backdrop" id="idDetailBackdrop" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="idDetailTitle" style="max-width:640px;">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="idDetailTitle">Карточка тома ИД</h2>
+          <div class="contact-meta" id="idDetailSub" style="margin-top:2px;"></div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="idDetailClose">✕</button>
+      </div>
+      <div id="idDetailBody" style="display:flex;flex-direction:column;gap:12px;flex:1;overflow:auto;"></div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-ghost" id="idDetailEditBtn" style="display:none;">Редактировать строку</button>
+        <button type="button" class="btn btn-primary" id="idDetailCloseFooter">Закрыть</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="drawer-backdrop" id="idReserveBackdrop" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="idReserveTitle" style="max-width:520px;">
+      <div class="drawer-head">
+        <h2 class="drawer-title" id="idReserveTitle">Выдать новый номер ИД</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="idReserveClose">✕</button>
+      </div>
+      <form id="idReserveForm" style="display:flex;flex-direction:column;gap:12px;flex:1;">
+        <div class="cust-drawer-sec">
+          <div class="field">
+            <label for="idResCipherSelect">Шифр ИД (из справочника или новый)</label>
+            <input id="idResCipherSelect" list="idResCipherList" type="text" required placeholder="Выберите или введите шифр ИД..." autocomplete="off">
+            <datalist id="idResCipherList"></datalist>
+            <div class="contact-meta" id="idResHint" style="margin-top:4px;color:var(--brand-mid);"></div>
+          </div>
+          <div class="cust-field-row">
+            <div class="field"><label for="idResVol">Том (авто)</label><input id="idResVol" type="text" placeholder="Авто по справочнику"></div>
+            <div class="field"><label for="idResSec">Раздел (авто)</label><input id="idResSec" type="text" placeholder="Следующий свободный"></div>
+          </div>
+          <div class="field"><label for="idResDesc">Описание вида работ *</label><textarea id="idResDesc" rows="3" required placeholder="Кратко опишите вид работ, оси и отметки..."></textarea></div>
+          <div class="cust-field-row">
+            <div class="field"><label for="idResOrg">Организация</label><input id="idResOrg" type="text" placeholder="ООО ..."></div>
+            <div class="field"><label for="idResKs2">№ КС-2</label><input id="idResKs2" type="text" placeholder="Например: №15"></div>
+          </div>
+          <div class="cust-field-row">
+            <div class="field"><label for="idResStart">Начало работ</label><input id="idResStart" type="text" placeholder="ДД.ММ.ГГГГ"></div>
+            <div class="field"><label for="idResEnd">Конец работ</label><input id="idResEnd" type="text" placeholder="ДД.ММ.ГГГГ"></div>
+          </div>
+          <div class="cust-field-row">
+            <div class="field">
+              <label for="idResStatus">Статус выполнения</label>
+              <select id="idResStatus">
+                <option value="В работе">В работе</option>
+                <option value="Подписан">Подписан</option>
+                <option value="На согласовании">На согласовании</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="idResPpr">ППР</label>
+              <select id="idResPpr">
+                <option value="-">-</option>
+                <option value="+">+</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-footer">
+          <button type="button" class="btn btn-ghost" id="idReserveCancel">Отмена</button>
+          <button type="submit" class="btn btn-orange" id="idReserveSubmitBtn">Выдать номер и записать</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <div class="drawer-backdrop" id="idEditRowBackdrop" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="idEditRowTitle" style="max-width:540px;">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="idEditRowTitle">Редактирование строки ИД</h2>
+          <div class="contact-meta" id="idEditRowSub" style="margin-top:2px;"></div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="idEditRowClose">✕</button>
+      </div>
+      <form id="idEditRowForm" style="display:flex;flex-direction:column;gap:12px;flex:1;">
+        <div class="cust-drawer-sec">
+          <div class="field"><label for="idEdDesc">Описание вида работ</label><textarea id="idEdDesc" rows="3"></textarea></div>
+          <div class="cust-field-row">
+            <div class="field"><label for="idEdOrg">Организация</label><input id="idEdOrg" type="text"></div>
+            <div class="field"><label for="idEdKs2">№ КС-2</label><input id="idEdKs2" type="text"></div>
+          </div>
+          <div class="cust-field-row">
+            <div class="field"><label for="idEdStart">Начало работ</label><input id="idEdStart" type="text" placeholder="ДД.ММ.ГГГГ"></div>
+            <div class="field"><label for="idEdEnd">Конец работ</label><input id="idEdEnd" type="text" placeholder="ДД.ММ.ГГГГ"></div>
+          </div>
+          <div class="cust-field-row">
+            <div class="field">
+              <label for="idEdStatus">Статус выполнения</label>
+              <select id="idEdStatus">
+                <option value="В работе">В работе</option>
+                <option value="Подписан">Подписан</option>
+                <option value="На согласовании">На согласовании</option>
+                <option value="">—</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="idEdPpr">ППР</label>
+              <select id="idEdPpr">
+                <option value="-">-</option>
+                <option value="+">+</option>
+                <option value="">—</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <details class="cust-drawer-sec" id="idEdExonWrap">
+          <summary style="cursor:pointer;font-weight:700;font-size:12.5px;color:var(--brand-dark);">Блок Exon (M:Q — ручная корректировка)</summary>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="idEdAllowExon"> Разрешить перезапись полей Exon (обычно обновляются автосверкой)
+            </label>
+            <div class="field">
+              <label for="idEdExonStatus">Статус загрузки в Exon</label>
+              <select id="idEdExonStatus">
+                <option value="Не загружен">Не загружен</option>
+                <option value="Частично">Частично</option>
+                <option value="Полностью">Полностью</option>
+              </select>
+            </div>
+            <div class="appr-field-row-3">
+              <div class="field"><label for="idEdExonActs">Акты (X/Y)</label><input id="idEdExonActs" type="text" placeholder="3/3"></div>
+              <div class="field"><label for="idEdExonSchemes">Схемы (X/Y)</label><input id="idEdExonSchemes" type="text" placeholder="1/1"></div>
+              <div class="field"><label for="idEdExonApps">Прил. (X/Y)</label><input id="idEdExonApps" type="text" placeholder="2/2"></div>
+            </div>
+            <div class="field"><label for="idEdExonNotes">Примечания по загрузке в Exon</label><textarea id="idEdExonNotes" rows="3"></textarea></div>
+          </div>
+        </details>
+        <div class="drawer-footer">
+          <button type="button" class="btn btn-ghost" id="idEditRowCancel">Отмена</button>
+          <button type="submit" class="btn btn-primary" id="idEditRowSubmitBtn">Сохранить изменения</button>
+        </div>
+      </form>
+    </aside>
+  </div>
+
+  <div class="drawer-backdrop" id="idCatalogBackdrop" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="idCatalogTitle" style="max-width:600px;">
+      <div class="drawer-head">
+        <div>
+          <h2 class="drawer-title" id="idCatalogTitle">Справочник шифров ИД</h2>
+          <div class="contact-meta" id="idCatalogSub" style="margin-top:2px;"></div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="idCatalogClose">✕</button>
+      </div>
+      <div id="idCatalogFormWrap" style="display:none;margin-bottom:10px;">
+        <form id="idCatalogForm" class="cust-drawer-sec" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="cust-drawer-sec-title" id="idCatFormTitle">Добавить шифр</div>
+          <div class="cust-field-row">
+            <div class="field"><label for="idCatCipherId">Шифр ИД *</label><input id="idCatCipherId" type="text" required placeholder="...-КЖ2-ИД"></div>
+            <div class="field"><label for="idCatCipherRd">Шифр РД</label><input id="idCatCipherRd" type="text" placeholder="Авто без -ИД"></div>
+          </div>
+          <div class="cust-field-row">
+            <div class="field"><label for="idCatVol">Закреплённый Том</label><input id="idCatVol" type="text" placeholder="Например: 5"></div>
+            <div class="field"><label for="idCatColor">Цвет (HEX)</label><input id="idCatColor" type="text" placeholder="#CFE2F3"></div>
+          </div>
+          <div class="field"><label for="idCatTitle">Описание раздела (по титульному листу РД)</label><input id="idCatTitle" type="text"></div>
+          <div class="cust-field-row">
+            <div class="field"><label for="idCatContractor">Подрядчик по умолчанию</label><input id="idCatContractor" type="text"></div>
+            <div class="field"><label for="idCatNote">Примечание</label><input id="idCatNote" type="text"></div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="idCatFormCancel">Отмена</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="idCatFormSubmit">Сохранить шифр</button>
+          </div>
+        </form>
+      </div>
+      <div id="idCatalogList" style="display:flex;flex-direction:column;gap:8px;flex:1;overflow:auto;"></div>
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-orange" id="idCatalogAddBtn" style="display:none;">+ Добавить шифр</button>
+        <button type="button" class="btn btn-ghost" id="idCatalogCloseFooter">Закрыть</button>
+      </div>
+    </aside>
+  </div>
+
   <div id="protocolPrintSheet" aria-hidden="true"></div>
   <div id="vacancyPrintSheet" aria-hidden="true"></div>
 
@@ -2068,7 +2304,7 @@
       {
         id: 'gasu', title: 'УСК ГАСУ', headerClass: 'teal-mid', headerIcon: 'building', layout: 'tiles',
         items: [
-          { title: 'Реестр исполнительной документации', linkKey: 'gasu_id', icon: 'folderCheck' },
+          { title: 'Реестр исполнительной документации', route: '/id-registry/gasu', icon: 'folderCheck' },
           { title: 'Реестр заводской документации', linkKey: 'gasu_zd', icon: 'factory' },
           { title: 'Сводная ведомость объемов', linkKey: 'gasu_svo', icon: 'table' }
         ]
@@ -2076,7 +2312,7 @@
       {
         id: 'gmtu', title: 'УЛК ГМТУ', headerClass: 'orange', headerIcon: 'building', layout: 'tiles',
         items: [
-          { title: 'Реестр исполнительной документации', linkKey: 'gmtu_id', icon: 'folderCheck' },
+          { title: 'Реестр исполнительной документации', route: '/id-registry/gmtu', icon: 'folderCheck' },
           { title: 'Реестр заводской документации', linkKey: 'gmtu_zd', icon: 'factory' },
           { title: 'Сводная ведомость объемов', linkKey: 'gmtu_svo', icon: 'table' }
         ]
@@ -2397,6 +2633,9 @@
       if (h.startsWith('#/protocol')) return '/protocol';
       if (h.startsWith('#/approvals')) return '/approvals';
       if (h.startsWith('#/security-lists')) return '/security-lists';
+      if (h === '#/id-registry' || h === '#/id-registry/') return '/id-registry/gasu';
+      const idRegMatch = h.match(/^#\/id-registry\/([a-z0-9_-]+)/i);
+      if (idRegMatch) return '/id-registry/' + idRegMatch[1].toLowerCase();
       if (h.startsWith('#/admin')) return '/admin';
       if (h === '#/timesheets' || h === '#/timesheets/') return '/timesheets';
       const tsMatch = h.match(/^#\/timesheets\/([a-z0-9_-]+)/i);
@@ -2407,7 +2646,7 @@
 
     function hasOpenModalOrPopover() {
       if (tsActivePop) return true;
-      return ['drawerBackdrop', 'customerDrawerBackdrop', 'objectDrawerBackdrop', 'employeeDrawerBackdrop', 'tsRowBackdrop', 'vacDrawerBackdrop', 'myAccessBackdrop', 'adminInviteBackdrop', 'backupRestoreBackdrop', 'backupTargetBackdrop', 'protTaskBackdrop', 'protHeaderBackdrop', 'protNewIssueBackdrop', 'vacancyDrawerBackdrop', 'apprCellBackdrop', 'apprDocBackdrop', 'apprAuthBackdrop', 'sbEditBackdrop', 'sbBatchBackdrop', 'sbPeriodBackdrop', 'sbContactCardBackdrop'].some((id) => document.getElementById(id)?.classList.contains('open'));
+      return ['drawerBackdrop', 'customerDrawerBackdrop', 'objectDrawerBackdrop', 'employeeDrawerBackdrop', 'tsRowBackdrop', 'vacDrawerBackdrop', 'myAccessBackdrop', 'adminInviteBackdrop', 'backupRestoreBackdrop', 'backupTargetBackdrop', 'protTaskBackdrop', 'protHeaderBackdrop', 'protNewIssueBackdrop', 'vacancyDrawerBackdrop', 'apprCellBackdrop', 'apprDocBackdrop', 'apprAuthBackdrop', 'sbEditBackdrop', 'sbBatchBackdrop', 'sbPeriodBackdrop', 'sbContactCardBackdrop', 'idDetailBackdrop', 'idReserveBackdrop', 'idEditRowBackdrop', 'idCatalogBackdrop'].some((id) => document.getElementById(id)?.classList.contains('open'));
     }
 
     const RBAC_SECTIONS_META = [
@@ -2422,6 +2661,7 @@
       { key: 'protocol', label: 'Протокол совещания' },
       { key: 'approvals', label: 'Согласование ПД / РД' },
       { key: 'security_lists', label: 'Списки и приказы (СБ)' },
+      { key: 'id_registry', label: 'Реестры ИД (ГАСУ / ГМТУ)' },
       { key: 'timesheets.gmtu', label: 'Табель УЛК ГМТУ' },
       { key: 'timesheets.gasu', label: 'Табель УСК ГАСУ' },
       { key: 'timesheets.office', label: 'Табель Офис ОП СПб' }
@@ -2439,6 +2679,8 @@
       '/protocol': 'protocol',
       '/approvals': 'approvals',
       '/security-lists': 'security_lists',
+      '/id-registry/gasu': 'id_registry',
+      '/id-registry/gmtu': 'id_registry',
       '/timesheets/gmtu': 'timesheets.gmtu',
       '/timesheets/gasu': 'timesheets.gasu',
       '/timesheets/office': 'timesheets.office'
@@ -2484,7 +2726,7 @@
       const p = getUserPerms();
       if (!p) return true;
       if (p['admin.invites']) return true;
-      if ((section === 'customers' || section === 'objects' || section === 'approvals') && (p[section] === undefined || p[section] === '')) return true;
+      if ((section === 'customers' || section === 'objects' || section === 'approvals' || section === 'id_registry') && (p[section] === undefined || p[section] === '')) return true;
       const lvl = p[section] || 'none';
       return lvl === 'read' || lvl === 'scope_edit' || lvl === 'edit';
     }
@@ -2552,7 +2794,7 @@
     function clearSessionAndLock(message = '') {
       saveSession(null);
       [STORAGE_KEYS.contacts, STORAGE_KEYS.customers, STORAGE_KEYS.objects, STORAGE_KEYS.birthdays, STORAGE_KEYS.employees, STORAGE_KEYS.timesheets, STORAGE_KEYS.safety, STORAGE_KEYS.vacations, STORAGE_KEYS.protocols, STORAGE_KEYS.vacancies, STORAGE_KEYS.approvals, STORAGE_KEYS.securityLists, STORAGE_KEYS.externalLinks, STORAGE_KEYS.protocolPresets].forEach((k) => localStorage.removeItem(k));
-      contacts = []; customers = []; objectsList = structuredClone(DEFAULT_OBJECTS); birthdays = []; employees = []; safetyList = []; vacationsList = []; vacanciesList = []; protocolsStore = { headers: [], tasks: [] }; approvalsStore = { authorities: structuredClone(DEFAULT_APPROVAL_AUTHORITIES), docs: [] }; securityListsStore = { periods: [], statuses: [] }; externalLinksMap = {}; protocolPresetsStore = {}; tsCache = {};
+      contacts = []; customers = []; objectsList = structuredClone(DEFAULT_OBJECTS); birthdays = []; employees = []; safetyList = []; vacationsList = []; vacanciesList = []; protocolsStore = { headers: [], tasks: [] }; approvalsStore = { authorities: structuredClone(DEFAULT_APPROVAL_AUTHORITIES), docs: [] }; securityListsStore = { periods: [], statuses: [] }; externalLinksMap = {}; protocolPresetsStore = {}; tsCache = {}; idRegCache = {}; idRegDetailCache = {}; idRegAuditResult = null;
       showAuthGate(message);
     }
     function extractInviteCode(raw) { const m = String(raw || '').trim().match(/inv_[A-Za-z0-9_-]+/); return m ? m[0] : ''; }
@@ -8497,6 +8739,720 @@
       showToast(`Запрос для «${contact.org}» скопирован`);
     });
 
+    /* ==================== ID REGISTRY (РЕЕСТР ИД — ГИБРИДНЫЙ РЕЖИМ) ==================== */
+    let idRegCache = {};
+    let idRegDetailCache = {};
+    let idRegLoadingObj = '';
+    let idRegActiveObj = 'gasu';
+    let idRegFilters = { status: '', exon: '', cipher: '', org: '', ks2: '' };
+    let idRegAuditResult = null;
+    let idRegAuditBusy = false;
+    let idRegSelectedRow = null;
+    let idRegEditingRow = null;
+    let idRegEditingCatRow = null;
+    let idRegSaving = false;
+
+    const idDetailBackdrop = document.getElementById('idDetailBackdrop');
+    const idReserveBackdrop = document.getElementById('idReserveBackdrop');
+    const idEditRowBackdrop = document.getElementById('idEditRowBackdrop');
+    const idCatalogBackdrop = document.getElementById('idCatalogBackdrop');
+
+    function closeIdDetailDrawer() { idDetailBackdrop?.classList.remove('open'); }
+    function closeIdReserveDrawer() { idReserveBackdrop?.classList.remove('open'); }
+    function closeIdEditRowDrawer() { idEditRowBackdrop?.classList.remove('open'); }
+    function closeIdCatalogDrawer() { idCatalogBackdrop?.classList.remove('open'); }
+
+    async function loadIdRegistryData(objKey, forceRefresh) {
+      const key = objKey === 'gmtu' ? 'gmtu' : 'gasu';
+      if (!forceRefresh && idRegCache[key]) return idRegCache[key];
+      idRegLoadingObj = key;
+      if (getRoute().startsWith('/id-registry/')) render();
+      try {
+        const res = await fetch(buildApiUrl('id_registry', { object: key, refresh: forceRefresh ? '1' : '0' }), { cache: 'no-store' });
+        const data = await res.json();
+        if (handleAuthFailureResponse(data)) return null;
+        if (!data || !data.ok) {
+          showToast(data?.error || 'Не удалось загрузить Реестр ИД');
+          return null;
+        }
+        idRegCache[key] = data;
+        if (forceRefresh) {
+          Object.keys(idRegDetailCache).forEach((k) => { if (k.startsWith(key + '|')) delete idRegDetailCache[k]; });
+        }
+        return data;
+      } catch (err) {
+        showToast('Ошибка загрузки Реестра ИД');
+        return null;
+      } finally {
+        if (idRegLoadingObj === key) idRegLoadingObj = '';
+        if (getRoute().startsWith('/id-registry/')) render();
+      }
+    }
+
+    function parseIdExonRatio(val) {
+      const m = String(val || '').trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+      return m ? { done: Number(m[1]), total: Number(m[2]) } : { done: 0, total: 0 };
+    }
+
+    function idRegStatusBadge(st) {
+      const s = String(st || '').trim();
+      const low = s.toLowerCase();
+      if (!s) return '<span class="idreg-badge st-other">—</span>';
+      if (low.includes('подписан')) return `<span class="idreg-badge st-signed">${escapeHtml(s)}</span>`;
+      if (low.includes('работ') || low.includes('согласов')) return `<span class="idreg-badge st-work">${escapeHtml(s)}</span>`;
+      return `<span class="idreg-badge st-other">${escapeHtml(s)}</span>`;
+    }
+
+    function idRegExonBadge(st) {
+      const s = String(st || '').trim();
+      const low = s.toLowerCase();
+      if (!s) return '<span class="idreg-badge st-other">—</span>';
+      if (low === 'полностью') return `<span class="idreg-badge ex-full">${escapeHtml(s)}</span>`;
+      if (low === 'частично') return `<span class="idreg-badge ex-part">${escapeHtml(s)}</span>`;
+      if (low === 'не загружен') return `<span class="idreg-badge ex-none">${escapeHtml(s)}</span>`;
+      return `<span class="idreg-badge st-other">${escapeHtml(s)}</span>`;
+    }
+
+    function renderIdRegistryPage(objParam, q) {
+      if (!canRead('id_registry')) { renderForbidden('Реестр исполнительной документации'); return; }
+      const objKey = objParam === 'gmtu' ? 'gmtu' : 'gasu';
+      if (idRegActiveObj !== objKey) {
+        idRegActiveObj = objKey;
+        idRegFilters = { status: '', exon: '', cipher: '', org: '', ks2: '' };
+        idRegAuditResult = null;
+      }
+      const data = idRegCache[objKey];
+      const objTitle = objKey === 'gmtu' ? 'УЛК ГМТУ' : 'УСК ГАСУ';
+      const canEditId = canEdit('id_registry');
+      const canReserveId = canEditId || canScopeEdit('id_registry', '', '');
+
+      backBtn.classList.add('visible');
+      mobileTabs.style.display = 'none';
+      pageTitle.textContent = 'Реестр исполнительной документации — ' + objTitle;
+      pageSubtitle.textContent = 'Гибридный режим: живые данные Google Таблиц, быстрые фильтры, карточка тома и синхронизация с «Подручным ПТО»';
+      searchInput.placeholder = 'Поиск по шифру, описанию, КС-2, подрядчику, примечаниям Exon...';
+
+      if (!data && idRegLoadingObj !== objKey) {
+        loadIdRegistryData(objKey, false);
+      }
+
+      if (!data) {
+        content.innerHTML = `
+          <div class="idreg-top">
+            <div class="idreg-obj-tabs">
+              <button type="button" class="idreg-obj-tab ${objKey === 'gasu' ? 'active' : ''}" data-idobj="gasu">УСК ГАСУ</button>
+              <button type="button" class="idreg-obj-tab ${objKey === 'gmtu' ? 'active' : ''}" data-idobj="gmtu">УЛК ГМТУ</button>
+            </div>
+          </div>
+          <div class="card" style="padding:28px;text-align:center;color:var(--text-muted);">
+            Загружаем Реестр ИД (${escapeHtml(objTitle)})...
+          </div>`;
+        content.querySelectorAll('[data-idobj]').forEach((b) => b.addEventListener('click', () => navigate('/id-registry/' + b.dataset.idobj)));
+        return;
+      }
+
+      const allRows = data.rows || [];
+      const catalog = data.catalog || [];
+      const catColorMap = {};
+      catalog.forEach((c) => { if (c.cipher_id && c.color_hex) catColorMap[c.cipher_id.toLowerCase()] = c.color_hex; });
+
+      // KPI по всем строкам объекта
+      let cntSigned = 0, cntWork = 0, cntExFull = 0, cntExPart = 0, cntExNone = 0;
+      let sumActsDone = 0, sumActsTot = 0, sumSchDone = 0, sumSchTot = 0;
+      const uniqCiphers = new Set(), uniqOrgs = new Set(), uniqKs2 = new Set();
+
+      allRows.forEach((r) => {
+        const stLow = (r.status || '').toLowerCase();
+        if (stLow.includes('подписан')) cntSigned++; else if (stLow) cntWork++;
+        const exLow = (r.exon_status || '').toLowerCase();
+        if (exLow === 'полностью') cntExFull++;
+        else if (exLow === 'частично') cntExPart++;
+        else if (exLow === 'не загружен') cntExNone++;
+        const ra = parseIdExonRatio(r.exon_acts); sumActsDone += ra.done; sumActsTot += ra.total;
+        const rs = parseIdExonRatio(r.exon_schemes); sumSchDone += rs.done; sumSchTot += rs.total;
+        if (r.cipher) uniqCiphers.add(r.cipher);
+        if (r.org) uniqOrgs.add(r.org);
+        if (r.ks2) uniqKs2.add(r.ks2);
+      });
+
+      const filtered = allRows.filter((r) => {
+        if (idRegFilters.status && (r.status || '').toLowerCase() !== idRegFilters.status) return false;
+        if (idRegFilters.exon && (r.exon_status || '').toLowerCase() !== idRegFilters.exon) return false;
+        if (idRegFilters.cipher && r.cipher !== idRegFilters.cipher) return false;
+        if (idRegFilters.org && r.org !== idRegFilters.org) return false;
+        if (idRegFilters.ks2 && r.ks2 !== idRegFilters.ks2) return false;
+        if (q) {
+          const hay = [r.cipher, r.volume, r.section, r.description, r.ks2, r.org, r.status, r.exon_status, r.exon_notes].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const hasAnyFilter = Boolean(idRegFilters.status || idRegFilters.exon || idRegFilters.cipher || idRegFilters.org || idRegFilters.ks2 || q);
+
+      let auditHtml = '';
+      if (idRegAuditResult && idRegAuditResult.object_key === objKey) {
+        const iss = idRegAuditResult.issues || [];
+        if (iss.length === 0) {
+          auditHtml = `<div class="idreg-audit-box is-ok"><b>Проверка пройдена (${idRegAuditResult.total_rows || allRows.length} строк):</b> дубликатов разделов и конфликтов томов не обнаружено.</div>`;
+        } else {
+          auditHtml = `<div class="idreg-audit-box"><b>Найдены замечания (${iss.length}):</b><ul class="idreg-exon-list">${iss.map((it) => `<li>${escapeHtml(it.message || String(it))}</li>`).join('')}</ul></div>`;
+        }
+      }
+
+      const gwWarnHtml = (!data.gateway_configured && (canReserveId || canEditId))
+        ? `<div class="idreg-audit-box">Запись в таблицу (выдача номеров, редактирование, справочник) активируется после прописывания <code>PTO_GATEWAY_URL</code> и <code>PTO_GATEWAY_TOKEN</code> в <code>ScriptProperties</code> проекта Apps Script Навигатора. Чтение и просмотр PDF уже работают.</div>`
+        : '';
+
+      const tableRowsHtml = filtered.map((r, idx) => {
+        const dotColor = r.row_bg || catColorMap[(r.cipher || '').toLowerCase()] || '#DCE4EA';
+        const volSec = (r.volume || r.section) ? `Т${r.volume || '?'}·Р${r.section || '?'}` : '—';
+        const dates = [r.start_date, r.end_date].filter(Boolean).join(' – ');
+        const scanCell = r.scan_url
+          ? `<a href="${escapeHtml(r.scan_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:11.5px;">Скан ↗</a>`
+          : `<span style="color:var(--text-muted);">${escapeHtml(r.scan_text || '—')}</span>`;
+        const detailMark = r.detail_sheet
+          ? `<span style="color:var(--brand-mid);font-weight:700;font-size:11.5px;" title="Есть подробный лист: ${escapeHtml(r.detail_sheet)}">Лист ▸</span>`
+          : `<span style="color:#B0BEC5;font-size:11.5px;">—</span>`;
+
+        return `<tr data-idrow-idx="${idx}">
+          <td>${detailMark}</td>
+          <td>
+            <div class="idreg-cipher-pill"><span class="idreg-color-dot" style="background:${escapeHtml(dotColor)};"></span>${escapeHtml(r.cipher || '—')}</div>
+            ${dates ? `<div class="contact-meta" style="margin-top:3px;">${escapeHtml(dates)}</div>` : ''}
+          </td>
+          <td><span class="idreg-vol-badge">${escapeHtml(volSec)}</span></td>
+          <td><div class="idreg-desc">${escapeHtml(r.description || '—')}</div></td>
+          <td style="white-space:nowrap;">${escapeHtml(r.ks2 || '—')}</td>
+          <td>${escapeHtml(r.org || '—')}</td>
+          <td>${idRegStatusBadge(r.status)}</td>
+          <td>${scanCell}</td>
+          <td>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <div>${idRegExonBadge(r.exon_status)}</div>
+              <div class="idreg-metrics">
+                <span>А: <b>${escapeHtml(r.exon_acts || '-')}</b></span>
+                <span>С: <b>${escapeHtml(r.exon_schemes || '-')}</b></span>
+                <span>П: <b>${escapeHtml(r.exon_apps || '-')}</b></span>
+              </div>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      const mobileCardsHtml = filtered.map((r, idx) => {
+        const dotColor = r.row_bg || catColorMap[(r.cipher || '').toLowerCase()] || '#DCE4EA';
+        const volSec = (r.volume || r.section) ? `Том ${r.volume || '?'} · Раздел ${r.section || '?'}` : '—';
+        return `<div class="idreg-m-card" data-idrow-idx="${idx}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div class="idreg-cipher-pill"><span class="idreg-color-dot" style="background:${escapeHtml(dotColor)};"></span>${escapeHtml(r.cipher || '—')}</div>
+            <span class="idreg-vol-badge">${escapeHtml(volSec)}</span>
+          </div>
+          <div style="font-size:13px;line-height:1.35;">${escapeHtml(r.description || '—')}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            ${idRegStatusBadge(r.status)}
+            ${idRegExonBadge(r.exon_status)}
+            ${r.ks2 ? `<span class="idreg-badge st-other">КС-2: ${escapeHtml(r.ks2)}</span>` : ''}
+            ${r.org ? `<span class="contact-meta">${escapeHtml(r.org)}</span>` : ''}
+          </div>
+          <div class="idreg-metrics">
+            <span>Акты: <b>${escapeHtml(r.exon_acts || '-')}</b></span>
+            <span>Схемы: <b>${escapeHtml(r.exon_schemes || '-')}</b></span>
+            <span>Прил.: <b>${escapeHtml(r.exon_apps || '-')}</b></span>
+          </div>
+        </div>`;
+      }).join('');
+
+      content.innerHTML = `
+        <div class="idreg-top">
+          <div class="idreg-obj-tabs">
+            <button type="button" class="idreg-obj-tab ${objKey === 'gasu' ? 'active' : ''}" data-idobj="gasu">УСК ГАСУ</button>
+            <button type="button" class="idreg-obj-tab ${objKey === 'gmtu' ? 'active' : ''}" data-idobj="gmtu">УЛК ГМТУ</button>
+          </div>
+          <div class="idreg-actions">
+            ${canReserveId ? `<button type="button" class="btn btn-orange btn-sm" id="idRegReserveBtn">+ Выдать номер ИД</button>` : ''}
+            <button type="button" class="btn btn-ghost btn-sm" id="idRegCatalogBtn">Справочник шифров (${catalog.length})</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="idRegAuditBtn" ${idRegAuditBusy ? 'disabled' : ''}>${idRegAuditBusy ? 'Проверяем...' : 'Проверить дубли'}</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="idRegRefreshBtn" ${idRegLoadingObj === objKey ? 'disabled' : ''}>↻ Обновить</button>
+            ${data.spreadsheet_url ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(data.spreadsheet_url)}" target="_blank" rel="noopener noreferrer">Таблица Sheets ↗</a>` : ''}
+          </div>
+        </div>
+
+        ${gwWarnHtml}
+        ${auditHtml}
+
+        <div class="idreg-kpi-grid">
+          <div class="idreg-kpi ${!idRegFilters.exon && !idRegFilters.status ? 'active' : ''}" data-idk="all">
+            <div class="idreg-kpi-label">Всего разделов</div>
+            <div class="idreg-kpi-val">${allRows.length}</div>
+            <div class="idreg-kpi-sub">Подписано: ${cntSigned} · В работе: ${cntWork}</div>
+          </div>
+          <div class="idreg-kpi kpi-ok ${idRegFilters.exon === 'полностью' ? 'active' : ''}" data-idk="ex_full">
+            <div class="idreg-kpi-label">Exon: Полностью</div>
+            <div class="idreg-kpi-val">${cntExFull}</div>
+            <div class="idreg-kpi-sub">из ${allRows.length} разделов</div>
+          </div>
+          <div class="idreg-kpi kpi-part ${idRegFilters.exon === 'частично' ? 'active' : ''}" data-idk="ex_part">
+            <div class="idreg-kpi-label">Exon: Частично</div>
+            <div class="idreg-kpi-val">${cntExPart}</div>
+            <div class="idreg-kpi-sub">требуют дозагрузки</div>
+          </div>
+          <div class="idreg-kpi kpi-none ${idRegFilters.exon === 'не загружен' ? 'active' : ''}" data-idk="ex_none">
+            <div class="idreg-kpi-label">Exon: Не загружен</div>
+            <div class="idreg-kpi-val">${cntExNone}</div>
+            <div class="idreg-kpi-sub">ожидают загрузки</div>
+          </div>
+          <div class="idreg-kpi" data-idk="none">
+            <div class="idreg-kpi-label">Сводка Exon</div>
+            <div class="idreg-kpi-val" style="font-size:16px;">Акты ${sumActsDone}/${sumActsTot}</div>
+            <div class="idreg-kpi-sub">Схемы ${sumSchDone}/${sumSchTot} · Листов: ${data.detail_sheets_count || 0}</div>
+          </div>
+        </div>
+
+        <div class="idreg-filters">
+          <select id="idFiltCipher">
+            <option value="">Все шифры (${uniqCiphers.size})</option>
+            ${Array.from(uniqCiphers).sort().map((c) => `<option value="${escapeHtml(c)}" ${idRegFilters.cipher === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+          </select>
+          <select id="idFiltStatus">
+            <option value="">Статус ИД: все</option>
+            <option value="подписан" ${idRegFilters.status === 'подписан' ? 'selected' : ''}>Подписан</option>
+            <option value="в работе" ${idRegFilters.status === 'в работе' ? 'selected' : ''}>В работе</option>
+            <option value="на согласовании" ${idRegFilters.status === 'на согласовании' ? 'selected' : ''}>На согласовании</option>
+          </select>
+          <select id="idFiltExon">
+            <option value="">Exon: все</option>
+            <option value="полностью" ${idRegFilters.exon === 'полностью' ? 'selected' : ''}>Полностью</option>
+            <option value="частично" ${idRegFilters.exon === 'частично' ? 'selected' : ''}>Частично</option>
+            <option value="не загружен" ${idRegFilters.exon === 'не загружен' ? 'selected' : ''}>Не загружен</option>
+          </select>
+          <select id="idFiltOrg">
+            <option value="">Все подрядчики (${uniqOrgs.size})</option>
+            ${Array.from(uniqOrgs).sort().map((o) => `<option value="${escapeHtml(o)}" ${idRegFilters.org === o ? 'selected' : ''}>${escapeHtml(o)}</option>`).join('')}
+          </select>
+          <select id="idFiltKs2">
+            <option value="">Все КС-2 (${uniqKs2.size})</option>
+            ${Array.from(uniqKs2).sort().map((k) => `<option value="${escapeHtml(k)}" ${idRegFilters.ks2 === k ? 'selected' : ''}>${escapeHtml(k)}</option>`).join('')}
+          </select>
+          ${hasAnyFilter ? `<button type="button" class="btn btn-ghost btn-sm" id="idFiltReset">Сбросить</button>` : ''}
+          <span class="contact-meta" style="margin-left:auto;">Показано: ${filtered.length} из ${allRows.length} · Обновлено: ${escapeHtml(data.updated_at || '')}</span>
+        </div>
+
+        <div class="idreg-table-wrap">
+          <table class="idreg-table">
+            <thead>
+              <tr>
+                <th style="width:54px;">Лист</th>
+                <th>Шифр ИД</th>
+                <th>Том / Раздел</th>
+                <th>Описание вида работ</th>
+                <th>№ КС-2</th>
+                <th>Организация</th>
+                <th>Статус</th>
+                <th>Скан ИД</th>
+                <th>Загрузка в Exon</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${tableRowsHtml || `<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--text-muted);">Ничего не найдено по текущим фильтрам.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="idreg-mobile-cards">
+          ${mobileCardsHtml || `<div class="card" style="padding:20px;text-align:center;color:var(--text-muted);">Ничего не найдено.</div>`}
+        </div>
+      `;
+
+      content.querySelectorAll('[data-idobj]').forEach((b) => b.addEventListener('click', () => navigate('/id-registry/' + b.dataset.idobj)));
+      content.querySelectorAll('[data-idk]').forEach((k) => k.addEventListener('click', () => {
+        const mode = k.dataset.idk;
+        if (mode === 'none') return;
+        if (mode === 'all') { idRegFilters.exon = ''; idRegFilters.status = ''; }
+        else if (mode === 'ex_full') idRegFilters.exon = idRegFilters.exon === 'полностью' ? '' : 'полностью';
+        else if (mode === 'ex_part') idRegFilters.exon = idRegFilters.exon === 'частично' ? '' : 'частично';
+        else if (mode === 'ex_none') idRegFilters.exon = idRegFilters.exon === 'не загружен' ? '' : 'не загружен';
+        render();
+      }));
+
+      document.getElementById('idFiltCipher')?.addEventListener('change', (e) => { idRegFilters.cipher = e.target.value; render(); });
+      document.getElementById('idFiltStatus')?.addEventListener('change', (e) => { idRegFilters.status = e.target.value; render(); });
+      document.getElementById('idFiltExon')?.addEventListener('change', (e) => { idRegFilters.exon = e.target.value; render(); });
+      document.getElementById('idFiltOrg')?.addEventListener('change', (e) => { idRegFilters.org = e.target.value; render(); });
+      document.getElementById('idFiltKs2')?.addEventListener('change', (e) => { idRegFilters.ks2 = e.target.value; render(); });
+      document.getElementById('idFiltReset')?.addEventListener('click', () => {
+        idRegFilters = { status: '', exon: '', cipher: '', org: '', ks2: '' };
+        searchInput.value = '';
+        render();
+      });
+
+      document.getElementById('idRegRefreshBtn')?.addEventListener('click', () => loadIdRegistryData(objKey, true));
+      document.getElementById('idRegReserveBtn')?.addEventListener('click', () => openIdReserveDrawer(objKey));
+      document.getElementById('idRegCatalogBtn')?.addEventListener('click', () => openIdCatalogDrawer(objKey));
+      document.getElementById('idRegAuditBtn')?.addEventListener('click', () => runIdRegistryAudit(objKey));
+
+      content.querySelectorAll('[data-idrow-idx]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const r = filtered[Number(el.dataset.idrowIdx)];
+          if (r) openIdDetailDrawer(objKey, r);
+        });
+      });
+    }
+
+    async function openIdDetailDrawer(objKey, row) {
+      idRegSelectedRow = { objKey, row };
+      document.getElementById('idDetailTitle').textContent = `${row.cipher || 'Том ИД'} (Том ${row.volume || '?'}, Раздел ${row.section || '?'})`;
+      document.getElementById('idDetailSub').textContent = [row.org, row.ks2 ? ('КС-2 ' + row.ks2) : '', [row.start_date, row.end_date].filter(Boolean).join(' – ')].filter(Boolean).join(' · ');
+      document.getElementById('idDetailEditBtn').style.display = canEdit('id_registry') ? 'inline-flex' : 'none';
+
+      const notesParts = String(row.exon_notes || '').split(';').map((s) => s.trim()).filter(Boolean);
+      const exonNotesHtml = notesParts.length
+        ? `<ul class="idreg-exon-list">${notesParts.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}</ul>`
+        : `<div class="contact-meta" style="margin-top:4px;">Примечаний по Exon нет.</div>`;
+
+      const baseHtml = `
+        <div class="cust-drawer-sec">
+          <div style="font-size:13.5px;line-height:1.45;margin-bottom:8px;">${escapeHtml(row.description || '—')}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            ${idRegStatusBadge(row.status)}
+            ${idRegExonBadge(row.exon_status)}
+            ${row.ppr && row.ppr !== '-' ? `<span class="idreg-badge st-work">ППР: ${escapeHtml(row.ppr)}</span>` : ''}
+            ${row.scan_url ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(row.scan_url)}" target="_blank" rel="noopener noreferrer">Скан ИД на Диске ↗</a>` : ''}
+            <span id="idDetailFolderBtnWrap"></span>
+          </div>
+        </div>
+        <div class="cust-drawer-sec">
+          <div class="cust-drawer-sec-title">Сверка с Exon</div>
+          <div class="idreg-metrics" style="font-size:13px;">
+            <span>Акты: <b>${escapeHtml(row.exon_acts || '-')}</b></span>
+            <span>Схемы: <b>${escapeHtml(row.exon_schemes || '-')}</b></span>
+            <span>Приложения: <b>${escapeHtml(row.exon_apps || '-')}</b></span>
+          </div>
+          ${exonNotesHtml}
+        </div>
+        <div id="idDetailDocsWrap">
+          ${row.detail_sheet
+            ? `<div class="card" style="padding:16px;text-align:center;color:var(--text-muted);">Загружаем подробный лист «${escapeHtml(row.detail_sheet)}»...</div>`
+            : `<div class="card" style="padding:14px;color:var(--text-muted);font-size:13px;">Подробный лист для этого раздела ещё не создан (появится после разбора комплекта в «Подручном ПТО»).</div>`}
+        </div>
+      `;
+      document.getElementById('idDetailBody').innerHTML = baseHtml;
+      idDetailBackdrop.classList.add('open');
+
+      if (!row.detail_sheet) return;
+      const cacheKey = objKey + '|' + row.detail_sheet;
+      let detail = idRegDetailCache[cacheKey];
+      if (!detail) {
+        try {
+          const res = await fetch(buildApiUrl('id_registry_detail', { object: objKey, sheet: row.detail_sheet }), { cache: 'no-store' });
+          const data = await res.json();
+          if (handleAuthFailureResponse(data)) return;
+          if (data && data.ok) {
+            detail = data;
+            idRegDetailCache[cacheKey] = data;
+          } else {
+            document.getElementById('idDetailDocsWrap').innerHTML = `<div class="idreg-audit-box">${escapeHtml(data?.error || 'Не удалось загрузить подробный лист.')}</div>`;
+            return;
+          }
+        } catch (err) {
+          document.getElementById('idDetailDocsWrap').innerHTML = `<div class="idreg-audit-box">Ошибка загрузки подробного листа.</div>`;
+          return;
+        }
+      }
+
+      if (!idRegSelectedRow || idRegSelectedRow.row.row_index !== row.row_index) return;
+      const folderWrap = document.getElementById('idDetailFolderBtnWrap');
+      if (folderWrap && detail.folder_url) {
+        folderWrap.innerHTML = `<a class="btn btn-primary btn-sm" href="${escapeHtml(detail.folder_url)}" target="_blank" rel="noopener noreferrer">Папка тома на Диске ↗</a>`;
+      }
+      const docsWrap = document.getElementById('idDetailDocsWrap');
+      if (!docsWrap) return;
+      const groups = detail.groups || [];
+      if (!groups.length) {
+        docsWrap.innerHTML = `<div class="card" style="padding:14px;color:var(--text-muted);font-size:13px;">В подробном листе «${escapeHtml(detail.sheet_name)}» пока нет записей.</div>`;
+        return;
+      }
+      docsWrap.innerHTML = groups.map((g) => `
+        <div class="idreg-detail-group">
+          <div class="idreg-detail-ghead"><span>${escapeHtml(g.title)}</span><span class="contact-meta">${g.items.length}</span></div>
+          ${g.items.map((it) => `
+            <div class="idreg-detail-item">
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:700;color:var(--brand-dark);">
+                  ${it.url ? `<a href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(it.num || 'Документ')} ↗</a>` : escapeHtml(it.num || '—')}
+                  ${it.date ? `<span class="contact-meta" style="margin-left:6px;font-weight:500;">от ${escapeHtml(it.date)}</span>` : ''}
+                </div>
+                ${it.desc ? `<div style="margin-top:2px;color:var(--text);line-height:1.35;">${escapeHtml(it.desc)}</div>` : ''}
+              </div>
+              ${it.url ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(it.url)}" target="_blank" rel="noopener noreferrer" style="flex-shrink:0;">PDF ↗</a>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function openIdReserveDrawer(objKey) {
+      const data = idRegCache[objKey];
+      if (!data) return;
+      const catalog = data.catalog || [];
+      const rows = data.rows || [];
+      document.getElementById('idReserveTitle').textContent = 'Выдать номер ИД — ' + (objKey === 'gmtu' ? 'УЛК ГМТУ' : 'УСК ГАСУ');
+      document.getElementById('idResCipherList').innerHTML = catalog.map((c) => `<option value="${escapeHtml(c.cipher_id)}">${escapeHtml([c.volume ? ('Том ' + c.volume) : '', c.title].filter(Boolean).join(' · '))}</option>`).join('');
+      document.getElementById('idReserveForm').reset();
+      document.getElementById('idResHint').textContent = 'Выберите шифр — Том, следующий Раздел и подрядчик подскажутся автоматически.';
+
+      const updateHint = () => {
+        const val = document.getElementById('idResCipherSelect').value.trim().toLowerCase();
+        if (!val) { document.getElementById('idResHint').textContent = ''; return; }
+        const cat = catalog.find((c) => (c.cipher_id || '').toLowerCase() === val);
+        const usedVol = (cat && cat.volume) || (rows.find((r) => (r.cipher || '').toLowerCase() === val)?.volume) || '';
+        if (usedVol) {
+          const usedSecs = new Set(rows.filter((r) => String(r.volume) === String(usedVol)).map((r) => Number(r.section)).filter((n) => !isNaN(n) && n > 0));
+          let nextSec = 1; while (usedSecs.has(nextSec)) nextSec++;
+          document.getElementById('idResVol').placeholder = 'Том ' + usedVol;
+          document.getElementById('idResSec').placeholder = 'Раздел ' + nextSec;
+          document.getElementById('idResHint').textContent = `Будет выдан: Том №${usedVol}, Раздел №${nextSec}` + (cat && cat.title ? ` (${cat.title})` : '');
+          if (cat && cat.contractor && !document.getElementById('idResOrg').value) {
+            document.getElementById('idResOrg').value = cat.contractor;
+          }
+        } else {
+          document.getElementById('idResHint').textContent = 'Новый шифр: будет автоматически назначен следующий свободный Том и Раздел №1.';
+        }
+      };
+      document.getElementById('idResCipherSelect').oninput = updateHint;
+      idReserveBackdrop.classList.add('open');
+      setTimeout(() => document.getElementById('idResCipherSelect')?.focus(), 40);
+    }
+
+    function openIdEditRowDrawer(objKey, row) {
+      idRegEditingRow = { objKey, row };
+      document.getElementById('idEditRowTitle').textContent = 'Редактировать строку ИД';
+      document.getElementById('idEditRowSub').textContent = `${row.cipher || '—'} · Том ${row.volume || '?'}, Раздел ${row.section || '?'}`;
+      document.getElementById('idEdDesc').value = row.description || '';
+      document.getElementById('idEdOrg').value = row.org || '';
+      document.getElementById('idEdKs2').value = row.ks2 || '';
+      document.getElementById('idEdStart').value = row.start_date || '';
+      document.getElementById('idEdEnd').value = row.end_date || '';
+      document.getElementById('idEdStatus').value = row.status || '';
+      document.getElementById('idEdPpr').value = row.ppr || '-';
+      document.getElementById('idEdAllowExon').checked = false;
+      document.getElementById('idEdExonStatus').value = row.exon_status || 'Не загружен';
+      document.getElementById('idEdExonActs').value = row.exon_acts || '-';
+      document.getElementById('idEdExonSchemes').value = row.exon_schemes || '-';
+      document.getElementById('idEdExonApps').value = row.exon_apps || '-';
+      document.getElementById('idEdExonNotes').value = row.exon_notes || '';
+      document.getElementById('idEdExonWrap').open = false;
+      idEditRowBackdrop.classList.add('open');
+    }
+
+    function openIdCatalogDrawer(objKey) {
+      const data = idRegCache[objKey];
+      if (!data) return;
+      const canEditId = canEdit('id_registry');
+      document.getElementById('idCatalogSub').textContent = (objKey === 'gmtu' ? 'УЛК ГМТУ' : 'УСК ГАСУ') + ' · ' + (data.catalog || []).length + ' шифров';
+      document.getElementById('idCatalogAddBtn').style.display = canEditId ? 'inline-flex' : 'none';
+      document.getElementById('idCatalogFormWrap').style.display = 'none';
+      idRegEditingCatRow = null;
+      renderIdCatalogList(objKey);
+      idCatalogBackdrop.classList.add('open');
+    }
+
+    function renderIdCatalogList(objKey) {
+      const data = idRegCache[objKey];
+      const list = (data && data.catalog) || [];
+      const canEditId = canEdit('id_registry');
+      const wrap = document.getElementById('idCatalogList');
+      if (!wrap) return;
+      wrap.innerHTML = list.map((c, idx) => `
+        <div class="idreg-cat-row">
+          <div style="min-width:0;flex:1;">
+            <div class="idreg-cipher-pill">
+              <span class="idreg-color-dot" style="background:${escapeHtml(c.color_hex || '#DCE4EA')};"></span>
+              <span>${escapeHtml(c.cipher_id)}</span>
+              ${c.volume ? `<span class="idreg-vol-badge">Том ${escapeHtml(c.volume)}</span>` : ''}
+            </div>
+            ${c.title ? `<div style="font-size:12.5px;margin-top:3px;color:var(--text);">${escapeHtml(c.title)}</div>` : ''}
+            <div class="contact-meta" style="margin-top:2px;">${[c.cipher_rd ? ('РД: ' + c.cipher_rd) : '', c.contractor, c.note].filter(Boolean).map(escapeHtml).join(' · ')}</div>
+          </div>
+          ${canEditId ? `<button type="button" class="btn btn-ghost btn-sm" data-cat-edit="${idx}">Изменить</button>` : ''}
+        </div>
+      `).join('') || `<div class="card" style="padding:16px;text-align:center;color:var(--text-muted);">Справочник пуст.</div>`;
+
+      wrap.querySelectorAll('[data-cat-edit]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const item = list[Number(b.dataset.catEdit)];
+          if (!item) return;
+          idRegEditingCatRow = item.row_index;
+          document.getElementById('idCatFormTitle').textContent = 'Редактировать шифр';
+          document.getElementById('idCatCipherId').value = item.cipher_id || '';
+          document.getElementById('idCatCipherRd').value = item.cipher_rd || '';
+          document.getElementById('idCatVol').value = item.volume || '';
+          document.getElementById('idCatColor').value = item.color_hex || '';
+          document.getElementById('idCatTitle').value = item.title || '';
+          document.getElementById('idCatContractor').value = item.contractor || '';
+          document.getElementById('idCatNote').value = item.note || '';
+          document.getElementById('idCatalogFormWrap').style.display = 'block';
+        });
+      });
+    }
+
+    async function runIdRegistryAudit(objKey) {
+      if (idRegAuditBusy) return;
+      idRegAuditBusy = true;
+      render();
+      try {
+        const res = await apiPost('idRegistryAudit', { object: objKey });
+        if (!res || !res.ok) { showToast(res?.error || 'Не удалось выполнить проверку'); return; }
+        idRegAuditResult = Object.assign({ object_key: objKey }, res);
+        showToast((res.issues || []).length === 0 ? 'Проверка пройдена: дублей нет' : `Найдено замечаний: ${res.issues.length}`);
+      } catch (err) {
+        showToast('Ошибка проверки дублей');
+      } finally {
+        idRegAuditBusy = false;
+        render();
+      }
+    }
+
+    document.getElementById('idDetailClose')?.addEventListener('click', closeIdDetailDrawer);
+    document.getElementById('idDetailCloseFooter')?.addEventListener('click', closeIdDetailDrawer);
+    idDetailBackdrop?.addEventListener('click', (e) => { if (e.target === idDetailBackdrop) closeIdDetailDrawer(); });
+    document.getElementById('idDetailEditBtn')?.addEventListener('click', () => {
+      if (!idRegSelectedRow) return;
+      const { objKey, row } = idRegSelectedRow;
+      closeIdDetailDrawer();
+      openIdEditRowDrawer(objKey, row);
+    });
+
+    document.getElementById('idReserveClose')?.addEventListener('click', closeIdReserveDrawer);
+    document.getElementById('idReserveCancel')?.addEventListener('click', closeIdReserveDrawer);
+    idReserveBackdrop?.addEventListener('click', (e) => { if (e.target === idReserveBackdrop) closeIdReserveDrawer(); });
+    document.getElementById('idReserveForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (idRegSaving) return;
+      idRegSaving = true;
+      const btn = document.getElementById('idReserveSubmitBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await apiPost('idRegistryReserve', {
+          object: idRegActiveObj,
+          cipher: document.getElementById('idResCipherSelect').value.trim(),
+          volume: document.getElementById('idResVol').value.trim(),
+          section: document.getElementById('idResSec').value.trim(),
+          description: document.getElementById('idResDesc').value.trim(),
+          org: document.getElementById('idResOrg').value.trim(),
+          ks2: document.getElementById('idResKs2').value.trim(),
+          start_date: document.getElementById('idResStart').value.trim(),
+          end_date: document.getElementById('idResEnd').value.trim(),
+          status: document.getElementById('idResStatus').value,
+          ppr: document.getElementById('idResPpr').value
+        });
+        if (!res || !res.ok) { showToast(res?.error || 'Ошибка выдачи номера'); return; }
+        if (res.registry) idRegCache[idRegActiveObj] = res.registry;
+        closeIdReserveDrawer();
+        showToast(`Выдан ${res.cipher} (Том №${res.volume}, Раздел №${res.section})`);
+        render();
+      } catch (err) {
+        showToast('Ошибка связи с сервером');
+      } finally {
+        idRegSaving = false;
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    document.getElementById('idEditRowClose')?.addEventListener('click', closeIdEditRowDrawer);
+    document.getElementById('idEditRowCancel')?.addEventListener('click', closeIdEditRowDrawer);
+    idEditRowBackdrop?.addEventListener('click', (e) => { if (e.target === idEditRowBackdrop) closeIdEditRowDrawer(); });
+    document.getElementById('idEditRowForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (idRegSaving || !idRegEditingRow) return;
+      idRegSaving = true;
+      const btn = document.getElementById('idEditRowSubmitBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const { objKey, row } = idRegEditingRow;
+        const allowExon = document.getElementById('idEdAllowExon').checked;
+        const patch = {
+          description: document.getElementById('idEdDesc').value.trim(),
+          org: document.getElementById('idEdOrg').value.trim(),
+          ks2: document.getElementById('idEdKs2').value.trim(),
+          start_date: document.getElementById('idEdStart').value.trim(),
+          end_date: document.getElementById('idEdEnd').value.trim(),
+          status: document.getElementById('idEdStatus').value,
+          ppr: document.getElementById('idEdPpr').value
+        };
+        if (allowExon) {
+          patch.exon_status = document.getElementById('idEdExonStatus').value;
+          patch.exon_acts = document.getElementById('idEdExonActs').value.trim();
+          patch.exon_schemes = document.getElementById('idEdExonSchemes').value.trim();
+          patch.exon_apps = document.getElementById('idEdExonApps').value.trim();
+          patch.exon_notes = document.getElementById('idEdExonNotes').value.trim();
+        }
+        const res = await apiPost('idRegistryUpdateRow', {
+          object: objKey,
+          row_index: row.row_index,
+          expected_cipher: row.cipher,
+          expected_volume: row.volume,
+          expected_section: row.section,
+          patch,
+          allow_exon_edit: allowExon
+        });
+        if (!res || !res.ok) { showToast(res?.error || 'Не удалось сохранить строку'); return; }
+        if (res.registry) idRegCache[objKey] = res.registry;
+        closeIdEditRowDrawer();
+        showToast('Строка Реестра ИД обновлена');
+        render();
+      } catch (err) {
+        showToast('Ошибка связи с сервером');
+      } finally {
+        idRegSaving = false;
+        if (btn) btn.disabled = false;
+      }
+    });
+
+    document.getElementById('idCatalogClose')?.addEventListener('click', closeIdCatalogDrawer);
+    document.getElementById('idCatalogCloseFooter')?.addEventListener('click', closeIdCatalogDrawer);
+    idCatalogBackdrop?.addEventListener('click', (e) => { if (e.target === idCatalogBackdrop) closeIdCatalogDrawer(); });
+    document.getElementById('idCatalogAddBtn')?.addEventListener('click', () => {
+      idRegEditingCatRow = null;
+      document.getElementById('idCatFormTitle').textContent = 'Добавить шифр в справочник';
+      document.getElementById('idCatalogForm').reset();
+      document.getElementById('idCatalogFormWrap').style.display = 'block';
+    });
+    document.getElementById('idCatFormCancel')?.addEventListener('click', () => {
+      document.getElementById('idCatalogFormWrap').style.display = 'none';
+    });
+    document.getElementById('idCatalogForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (idRegSaving) return;
+      idRegSaving = true;
+      const btn = document.getElementById('idCatFormSubmit');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await apiPost('idRegistryCatalogSave', {
+          object: idRegActiveObj,
+          row_index: idRegEditingCatRow || 0,
+          cipher_id: document.getElementById('idCatCipherId').value.trim(),
+          cipher_rd: document.getElementById('idCatCipherRd').value.trim(),
+          volume: document.getElementById('idCatVol').value.trim(),
+          color_hex: document.getElementById('idCatColor').value.trim(),
+          title: document.getElementById('idCatTitle').value.trim(),
+          contractor: document.getElementById('idCatContractor').value.trim(),
+          note: document.getElementById('idCatNote').value.trim()
+        });
+        if (!res || !res.ok) { showToast(res?.error || 'Не удалось сохранить шифр'); return; }
+        if (res.registry) idRegCache[idRegActiveObj] = res.registry;
+        document.getElementById('idCatalogFormWrap').style.display = 'none';
+        renderIdCatalogList(idRegActiveObj);
+        showToast('Справочник шифров обновлён');
+        render();
+      } catch (err) {
+        showToast('Ошибка связи с сервером');
+      } finally {
+        idRegSaving = false;
+        if (btn) btn.disabled = false;
+      }
+    });
+
     function render() {
       updateUserHeaderUI();
       backBtn.textContent = '← Навигатор';
@@ -8516,6 +9472,7 @@
       else if (route === '/protocol') renderProtocol(q);
       else if (route === '/approvals') renderApprovals(q);
       else if (route === '/security-lists') renderSecurityLists(q);
+      else if (route.startsWith('/id-registry/')) renderIdRegistryPage(route.slice('/id-registry/'.length), q);
       else if (route === '/admin') renderAdminAccess(q);
       else if (route === '/timesheets') renderTimesheetsHub();
       else if (route.startsWith('/timesheets/')) renderTimesheetPage(route.slice('/timesheets/'.length), q);
@@ -8531,7 +9488,7 @@
     document.addEventListener('keydown', (e) => {
       const tag = document.activeElement.tagName;
       if ((e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA') || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) { e.preventDefault(); searchInput.focus(); }
-      else if (e.key === 'Escape') { closeTsPopover(); closeDrawer(); closeCustomerDrawer(); closeObjectDrawer(); closeEmployeeDrawer(); closeTsRowDrawer(); closeVacDrawer(); closeMyAccessDrawer(); closeAdminInviteDrawer(); closeBackupRestoreDrawer(); closeBackupTargetDrawer(); closeProtTaskDrawer(); closeProtHeaderDrawer(); closeProtNewIssueDrawer(); closeVacancyDrawer(); closeApprCellDrawer(); closeApprDocDrawer(); closeApprAuthDrawer(); closeSbEditDrawer(); closeSbBatchDrawer(); closeSbPeriodDrawer(); closeSbContactCardDrawer(); }
+      else if (e.key === 'Escape') { closeTsPopover(); closeDrawer(); closeCustomerDrawer(); closeObjectDrawer(); closeEmployeeDrawer(); closeTsRowDrawer(); closeVacDrawer(); closeMyAccessDrawer(); closeAdminInviteDrawer(); closeBackupRestoreDrawer(); closeBackupTargetDrawer(); closeProtTaskDrawer(); closeProtHeaderDrawer(); closeProtNewIssueDrawer(); closeVacancyDrawer(); closeApprCellDrawer(); closeApprDocDrawer(); closeApprAuthDrawer(); closeSbEditDrawer(); closeSbBatchDrawer(); closeSbPeriodDrawer(); closeSbContactCardDrawer(); closeIdDetailDrawer(); closeIdReserveDrawer(); closeIdEditRowDrawer(); closeIdCatalogDrawer(); }
     });
     document.getElementById('authActivateBtn').addEventListener('click', activatePendingInvite);
     document.getElementById('authManualForm').addEventListener('submit', (e) => { e.preventDefault(); const code = extractInviteCode(document.getElementById('authInviteInput').value); if (!code) { showAuthError('Введите корректную ссылку или код вида inv_...'); return; } checkInviteCode(code); });
