@@ -8742,6 +8742,7 @@
     /* ==================== ID REGISTRY (РЕЕСТР ИД — ГИБРИДНЫЙ РЕЖИМ) ==================== */
     let idRegCache = {};
     let idRegDetailCache = {};
+    let idRegErrorByObj = {};
     let idRegLoadingObj = '';
     let idRegActiveObj = 'gasu';
     let idRegFilters = { status: '', exon: '', cipher: '', org: '', ks2: '' };
@@ -8762,25 +8763,39 @@
     function closeIdEditRowDrawer() { idEditRowBackdrop?.classList.remove('open'); }
     function closeIdCatalogDrawer() { idCatalogBackdrop?.classList.remove('open'); }
 
+    function buildIdRegGetUrl(action, extraParams) {
+      const params = new URLSearchParams(Object.assign({ action }, extraParams || {}));
+      if (currentSession && currentSession.token) params.set('token', currentSession.token);
+      return API_CONFIG.endpoint + '?' + params.toString();
+    }
+
     async function loadIdRegistryData(objKey, forceRefresh) {
       const key = objKey === 'gmtu' ? 'gmtu' : 'gasu';
       if (!forceRefresh && idRegCache[key]) return idRegCache[key];
       idRegLoadingObj = key;
+      delete idRegErrorByObj[key];
       if (getRoute().startsWith('/id-registry/')) render();
       try {
-        const res = await fetch(buildApiUrl('id_registry', { object: key, refresh: forceRefresh ? '1' : '0' }), { cache: 'no-store' });
+        const res = await fetch(buildIdRegGetUrl('id_registry', { object: key, refresh: forceRefresh ? '1' : '0' }), { cache: 'no-store' });
         const data = await res.json();
-        if (handleAuthFailureResponse(data)) return null;
+        if (data && data.ok === false && (data.error === 'unauthorized' || data.error === 'revoked')) {
+          clearSessionAndLock(data.message || 'Доступ отозван администратором.');
+          return null;
+        }
         if (!data || !data.ok) {
-          showToast(data?.error || 'Не удалось загрузить Реестр ИД');
+          const msg = data?.error || data?.message || 'Не удалось загрузить Реестр ИД';
+          idRegErrorByObj[key] = msg;
+          showToast(msg);
           return null;
         }
         idRegCache[key] = data;
+        delete idRegErrorByObj[key];
         if (forceRefresh) {
           Object.keys(idRegDetailCache).forEach((k) => { if (k.startsWith(key + '|')) delete idRegDetailCache[k]; });
         }
         return data;
       } catch (err) {
+        idRegErrorByObj[key] = 'Ошибка сети при загрузке Реестра ИД';
         showToast('Ошибка загрузки Реестра ИД');
         return null;
       } finally {
@@ -8826,18 +8841,20 @@
       const canEditId = canEdit('id_registry');
       const canReserveId = canEditId || canScopeEdit('id_registry', '', '');
 
-      backBtn.classList.add('visible');
+      backBtn.style.display = 'inline-flex';
       mobileTabs.style.display = 'none';
-      pageTitle.textContent = 'Реестр исполнительной документации — ' + objTitle;
-      pageSubtitle.textContent = 'Гибридный режим: живые данные Google Таблиц, быстрые фильтры, карточка тома и синхронизация с «Подручным ПТО»';
+      emptyState.classList.remove('visible');
+      headerExtraActions.innerHTML = '';
+      pageTitle.textContent = 'Реестр ИД — ' + objTitle;
       searchInput.placeholder = 'Поиск по шифру, описанию, КС-2, подрядчику, примечаниям Exon...';
 
-      if (!data && idRegLoadingObj !== objKey) {
+      if (!data && idRegLoadingObj !== objKey && !idRegErrorByObj[objKey]) {
         loadIdRegistryData(objKey, false);
       }
 
       if (!data) {
-        content.innerHTML = `
+        const errMsg = idRegErrorByObj[objKey] || '';
+        appEl.innerHTML = `
           <div class="idreg-top">
             <div class="idreg-obj-tabs">
               <button type="button" class="idreg-obj-tab ${objKey === 'gasu' ? 'active' : ''}" data-idobj="gasu">УСК ГАСУ</button>
@@ -8845,9 +8862,12 @@
             </div>
           </div>
           <div class="card" style="padding:28px;text-align:center;color:var(--text-muted);">
-            Загружаем Реестр ИД (${escapeHtml(objTitle)})...
+            ${errMsg
+              ? `<div style="color:#B3261E;font-weight:600;margin-bottom:10px;">${escapeHtml(errMsg)}</div><button type="button" class="btn btn-primary btn-sm" id="idRegRetryBtn">Повторить загрузку</button>`
+              : `Загружаем Реестр ИД (${escapeHtml(objTitle)})...`}
           </div>`;
-        content.querySelectorAll('[data-idobj]').forEach((b) => b.addEventListener('click', () => navigate('/id-registry/' + b.dataset.idobj)));
+        appEl.querySelectorAll('[data-idobj]').forEach((b) => b.addEventListener('click', () => navigate('/id-registry/' + b.dataset.idobj)));
+        document.getElementById('idRegRetryBtn')?.addEventListener('click', () => loadIdRegistryData(objKey, true));
         return;
       }
 
@@ -8963,7 +8983,7 @@
         </div>`;
       }).join('');
 
-      content.innerHTML = `
+      appEl.innerHTML = `
         <div class="idreg-top">
           <div class="idreg-obj-tabs">
             <button type="button" class="idreg-obj-tab ${objKey === 'gasu' ? 'active' : ''}" data-idobj="gasu">УСК ГАСУ</button>
@@ -9064,8 +9084,8 @@
         </div>
       `;
 
-      content.querySelectorAll('[data-idobj]').forEach((b) => b.addEventListener('click', () => navigate('/id-registry/' + b.dataset.idobj)));
-      content.querySelectorAll('[data-idk]').forEach((k) => k.addEventListener('click', () => {
+      appEl.querySelectorAll('[data-idobj]').forEach((b) => b.addEventListener('click', () => navigate('/id-registry/' + b.dataset.idobj)));
+      appEl.querySelectorAll('[data-idk]').forEach((k) => k.addEventListener('click', () => {
         const mode = k.dataset.idk;
         if (mode === 'none') return;
         if (mode === 'all') { idRegFilters.exon = ''; idRegFilters.status = ''; }
@@ -9091,7 +9111,7 @@
       document.getElementById('idRegCatalogBtn')?.addEventListener('click', () => openIdCatalogDrawer(objKey));
       document.getElementById('idRegAuditBtn')?.addEventListener('click', () => runIdRegistryAudit(objKey));
 
-      content.querySelectorAll('[data-idrow-idx]').forEach((el) => {
+      appEl.querySelectorAll('[data-idrow-idx]').forEach((el) => {
         el.addEventListener('click', () => {
           const r = filtered[Number(el.dataset.idrowIdx)];
           if (r) openIdDetailDrawer(objKey, r);
@@ -9144,9 +9164,12 @@
       let detail = idRegDetailCache[cacheKey];
       if (!detail) {
         try {
-          const res = await fetch(buildApiUrl('id_registry_detail', { object: objKey, sheet: row.detail_sheet }), { cache: 'no-store' });
+          const res = await fetch(buildIdRegGetUrl('id_registry_detail', { object: objKey, sheet: row.detail_sheet }), { cache: 'no-store' });
           const data = await res.json();
-          if (handleAuthFailureResponse(data)) return;
+          if (data && data.ok === false && (data.error === 'unauthorized' || data.error === 'revoked')) {
+            clearSessionAndLock(data.message || 'Доступ отозван администратором.');
+            return;
+          }
           if (data && data.ok) {
             detail = data;
             idRegDetailCache[cacheKey] = data;
@@ -9301,8 +9324,8 @@
       idRegAuditBusy = true;
       render();
       try {
-        const res = await apiPost('idRegistryAudit', { object: objKey });
-        if (!res || !res.ok) { showToast(res?.error || 'Не удалось выполнить проверку'); return; }
+        const res = await postToServiceSheet({ action: 'idRegistryAudit', object: objKey });
+        if (!res || !res.ok) return;
         idRegAuditResult = Object.assign({ object_key: objKey }, res);
         showToast((res.issues || []).length === 0 ? 'Проверка пройдена: дублей нет' : `Найдено замечаний: ${res.issues.length}`);
       } catch (err) {
@@ -9333,7 +9356,8 @@
       const btn = document.getElementById('idReserveSubmitBtn');
       if (btn) btn.disabled = true;
       try {
-        const res = await apiPost('idRegistryReserve', {
+        const res = await postToServiceSheet({
+          action: 'idRegistryReserve',
           object: idRegActiveObj,
           cipher: document.getElementById('idResCipherSelect').value.trim(),
           volume: document.getElementById('idResVol').value.trim(),
@@ -9346,7 +9370,7 @@
           status: document.getElementById('idResStatus').value,
           ppr: document.getElementById('idResPpr').value
         });
-        if (!res || !res.ok) { showToast(res?.error || 'Ошибка выдачи номера'); return; }
+        if (!res || !res.ok) return;
         if (res.registry) idRegCache[idRegActiveObj] = res.registry;
         closeIdReserveDrawer();
         showToast(`Выдан ${res.cipher} (Том №${res.volume}, Раздел №${res.section})`);
@@ -9387,7 +9411,8 @@
           patch.exon_apps = document.getElementById('idEdExonApps').value.trim();
           patch.exon_notes = document.getElementById('idEdExonNotes').value.trim();
         }
-        const res = await apiPost('idRegistryUpdateRow', {
+        const res = await postToServiceSheet({
+          action: 'idRegistryUpdateRow',
           object: objKey,
           row_index: row.row_index,
           expected_cipher: row.cipher,
@@ -9396,7 +9421,7 @@
           patch,
           allow_exon_edit: allowExon
         });
-        if (!res || !res.ok) { showToast(res?.error || 'Не удалось сохранить строку'); return; }
+        if (!res || !res.ok) return;
         if (res.registry) idRegCache[objKey] = res.registry;
         closeIdEditRowDrawer();
         showToast('Строка Реестра ИД обновлена');
@@ -9428,7 +9453,8 @@
       const btn = document.getElementById('idCatFormSubmit');
       if (btn) btn.disabled = true;
       try {
-        const res = await apiPost('idRegistryCatalogSave', {
+        const res = await postToServiceSheet({
+          action: 'idRegistryCatalogSave',
           object: idRegActiveObj,
           row_index: idRegEditingCatRow || 0,
           cipher_id: document.getElementById('idCatCipherId').value.trim(),
@@ -9439,7 +9465,7 @@
           contractor: document.getElementById('idCatContractor').value.trim(),
           note: document.getElementById('idCatNote').value.trim()
         });
-        if (!res || !res.ok) { showToast(res?.error || 'Не удалось сохранить шифр'); return; }
+        if (!res || !res.ok) return;
         if (res.registry) idRegCache[idRegActiveObj] = res.registry;
         document.getElementById('idCatalogFormWrap').style.display = 'none';
         renderIdCatalogList(idRegActiveObj);
